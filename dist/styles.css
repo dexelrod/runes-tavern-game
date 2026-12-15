@@ -410,7 +410,7 @@ bdi{unicode-bidi:isolate}
 @media (orientation:landscape) and (min-width:640px){
   .round-slip,.final-slip{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);align-items:center;column-gap:1.5em;width:min(100%,38em)}
   .round-slip{grid-template-areas:"k k" "t t" "y s" "n s" "a a"}
-  .final-slip{grid-template-areas:"k k" "t t" "l l" "s a" "r r"}.evening-story{grid-area:l}.evening-rounds{grid-area:r}
+  .final-slip{grid-template-areas:"k k" "t t" "l l" "w w" "s a" "r r"}.evening-story{grid-area:l}.evening-rounds{grid-area:r}
   .result-slip>small{grid-area:k}.result-slip>h2{grid-area:t}.tally{grid-area:y}.tie-note{grid-area:n}.result-slip .standings{grid-area:s;margin-bottom:.375em}.result-actions{grid-area:a}
 }
 .flying-coin{position:fixed;z-index:120;width:18px;height:18px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#f7dd94,#c79a45 60%,#8a6425);box-shadow:inset 0 0 0 2px #a87d34,0 2px 3px #0008;pointer-events:none}
@@ -595,6 +595,7 @@ input[type=range]::-moz-range-thumb{width:14px;height:26px;border:0;border-radiu
 /* 15. Breakpoints ------------------------------------------------------ */
 /* Very small phones */
 @media (max-width:359px){
+  .home-tools{gap:0}.home-tools .tool-button{padding-inline:7px;font-size:15px}
   .screen-game{--seat-h:72px;--card-w:66px;--pile-w:70px}
   .seats-4 .seat-name b,.seats-5 .seat-name b{font-size:11px}
   .house-pin{display:none}
@@ -755,7 +756,7 @@ input[type=range]::-moz-range-thumb{width:14px;height:26px;border:0;border-radiu
   .seats-3 .seat{--seat-w:32%}
   .head-score{display:flex}
   .hand-area{padding-bottom:calc(4px + var(--safe-bottom))}
-  .evening-rounds{display:none}
+  .evening-rounds,.keepsake-row{display:none}
   .table-notes{position:absolute;inset-inline-end:10px;bottom:4px;max-width:calc(50vw - var(--pile-w) * 1.3 - 18px)}
   .crossbow-panel{gap:8px;padding:5px 5px 5px 10px}
   .crossbow-panel b{font-size:14px}
@@ -1111,4 +1112,45 @@ input[type=range]::-moz-range-thumb{width:14px;height:26px;border:0;border-radiu
 @keyframes lucky-ring{0%{opacity:0;scale:.5}20%{opacity:.95}100%{opacity:0;scale:1.9}}
 @keyframes lucky-word{0%,26%{opacity:0;scale:1.25}38%,76%{opacity:1;scale:1}90%,100%{opacity:0;scale:1}}
 .lucky-draw.still>:not(.lucky-word){display:none}.lucky-draw.still .lucky-word{animation:none}
+
+/* ── v121: The Living Tavern ── */
+/* The room answers when something big happens: the fire leaps, the lamp swings a little brighter, and it settles again. */
+.mood-flare .fire-glow{animation:mood-fire 2.6s ease-out var(--mood-t,0ms) both}
+.mood-flare .table-light{animation:mood-lamp 2.6s ease-out var(--mood-t,0ms) both}
+@keyframes mood-fire{0%{opacity:.16}14%{opacity:.95}40%{opacity:.6}100%{opacity:.16}}
+@keyframes mood-lamp{0%{filter:none}16%{filter:brightness(1.7)}100%{filter:none}}
+.reduced-motion .fire-glow,.reduced-motion .table-light{animation:none}
+/* The last word on the final slip, in the speaker's own hand, and what they may have left beside it. */
+.closing-words{display:grid;gap:.45em;margin:0 0 .7em}
+.parting{margin:0;font:italic 500 1.0625em/1.3 var(--display);text-wrap:balance}
+.parting q{quotes:"“" "”"}html[lang=he] .parting q{quotes:"״" "״"}
+.parting cite{display:block;margin-top:.1em;color:var(--wax);font:700 .82em/1.2 var(--display)}
+.keepsake-note{display:flex;align-items:center;justify-content:center;gap:.6em;margin:0;padding:.4em .6em;border-block:1px solid #6a4b2c44;text-align:start}
+.keepsake-note img{width:2.9em;height:2.9em;object-fit:contain;filter:drop-shadow(0 3px 3px #0006)}
+.keepsake-note span{display:grid;font:italic 500 .875em/1.25 var(--display)}.keepsake-note b{font-style:normal;font-weight:700}
+.closing-words{grid-area:w}
+/* Things the regulars left with you lie on your table. */
+.keepsake-row{display:flex;align-items:flex-end;justify-content:center;gap:clamp(4px,1.4vw,18px);margin:10px auto 0;padding:6px 12px;border:0;background:none}
+.keepsake{width:clamp(36px,6vmin,64px);height:clamp(36px,6vmin,64px);object-fit:contain;filter:drop-shadow(0 5px 4px #000a) brightness(.96);transition:translate .18s ease,filter .18s ease}
+.keepsake:nth-child(odd){rotate:-7deg}.keepsake:nth-child(3n){rotate:9deg}
+.keepsake-row:hover .keepsake,.keepsake-row:focus-visible .keepsake{translate:0 -2px;filter:drop-shadow(0 7px 6px #000a) brightness(1.08)}
+.home-tools .tool-button{white-space:nowrap}
+/* The book */
+.book-sheet{width:min(94vw,780px)}
+.book-people,.book-pages,.book-lines,.book-keepsakes{margin:0;padding:0;list-style:none}
+.book-people{display:grid;gap:2px 22px;grid-template-columns:repeat(auto-fit,minmax(min(100%,270px),1fr))}
+.book-people li{display:flex;align-items:center;gap:12px;min-width:0;padding:7px 0;border-bottom:1px solid #6a4b2c30}
+.book-face{position:relative;flex:0 0 46px;width:46px;height:60px;overflow:hidden}
+.book-person{display:grid;flex:1;min-width:0;gap:1px}
+.book-person b{font:700 17px/1.15 var(--display)}.book-person em{color:var(--ink);font:italic 500 15px/1.25 var(--display)}.book-person small{color:var(--ink-soft);font:500 13.5px/1.25 var(--display)}
+.book-keepsake{flex:none;width:36px;height:36px;object-fit:contain;filter:drop-shadow(0 2px 2px #0006)}
+.book-section{margin-top:18px}.book-section h3{margin:0 0 6px;color:var(--ink-soft);font:italic 600 16px/1.2 var(--display)}
+.book-pages li{display:grid;grid-template-columns:4.6em 1fr;gap:10px;padding:5px 0;font:500 16px/1.35 var(--display)}
+.book-pages time{color:var(--ink-soft);font-size:14px;line-height:1.55}
+.book-lines li{padding:2px 0;font:500 16px/1.35 var(--display)}
+.book-keepsakes{display:grid;gap:6px 22px;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr))}
+.book-keepsakes li{display:flex;align-items:center;gap:10px}.book-keepsakes img{width:40px;height:40px;object-fit:contain;filter:drop-shadow(0 2px 2px #0006)}
+.book-keepsakes span{display:grid;font:italic 500 15px/1.3 var(--display)}.book-keepsakes b{font:700 16px/1.2 var(--display)}
+.book-bests{margin:18px 0 0;color:var(--ink-soft);font:500 14.5px/1.5 var(--display);text-align:center;text-wrap:balance}
+.forget-link{opacity:.75;font-size:14px}.forget-ask{margin:6px 0 0;font:500 15px/1.5 var(--display);text-align:center}
 

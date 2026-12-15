@@ -2,7 +2,7 @@ import { ACTIONS, crossbowAwaitsPickup, currentPlayer, getLegalCards, luckyDrawC
 import { COLORS, TYPES } from './game-engine/cards.js';
 import { VOICED_GUEST_KEYS, createDuelSession, createQuickSession, createTavernMatch, finishRound, restoreSession, standings, startNextRound } from './game-engine/match.js';
 import { LocalGameTransport } from './platform/transport.js';
-import { clearMatch, feedback, loadMatch, loadSettings, saveMatch, saveSettings, tapFeedback } from './platform/storage.js';
+import { clearMatch as clearSavedMatch, feedback, loadMatch, loadSettings, saveMatch, saveSettings, tapFeedback } from './platform/storage.js';
 import { audioSystem } from './platform/audio.js';
 import { chooseBotAction, chooseColor, lastBotDecision } from './game-ai/bot.js';
 import { cardHTML, cardLabel, sigilHTML } from './ui/card.js';
@@ -15,6 +15,11 @@ import { RAGNA_DOUBLE_LINES, debugMarkRagnaVoiceMissing, ragnaEventFor } from '.
 import { debugMarkKeshVoiceMissing, keshDebugMissingVoices, keshDecisionIsMajor, keshEventFor, keshExpressionURL, keshTellFor, keshUnrecorded } from './duel/kesh.js';
 import { allTavernVoices, createTavernDirector, recommendTavernCompany } from './duel/tavern-director.js';
 import { eveningStory, storyLine, tableLead } from './game-engine/story.js';
+import { adoptRecords, forgetLiving, loadLiving, rememberMatch, rememberWalkout, saveLiving } from './living/memory.js';
+import { nextHand, observe, openTrack, summarise } from './living/observer.js';
+import { createLivingDirector, homeGuest, homeLine, readOf } from './living/director.js';
+import { bondWords, bookOf } from './living/book.js';
+import { KEEPSAKES } from './living/lines.js';
 import { nextLesson } from './ui/lessons.js';
 import { drawEvening, shareEvening } from './ui/share-card.js';
 import { duelEventFor } from './duel/authored-pack.js';
@@ -37,6 +42,20 @@ const DISPLAY_COLORS=Object.freeze(['red','green','yellow','blue']);
 // The four inks live in styles.css (:root, and .hc-cards for High Card Contrast).
 const colorHex={red:'var(--red)',blue:'var(--blue)',green:'var(--green)',yellow:'var(--yellow)'};
 let settings=loadSettings(),session=null,state=null,transport=null,view='home',sheet=null,hint='',selected=null;
+// ── The Living Tavern (v121) ────────────────────────────────────────────────
+// `tavernMemory` is everything the regulars remember (living/memory.js). The match in
+// progress carries its own notes in session.living, so a reload loses nothing.
+const livingStore=loadLiving(localStorage,{records:settings.duelRecords});
+let tavernMemory=livingStore.memory,livingDirector=null,livingMoment=null,humanTurnSince=0,mood=null,moodTimer=null,forgetAsked=false;
+const saveTavern=()=>{if(!livingStore.readOnly)saveLiving(tavernMemory);};
+const livingVoice=()=>!!settings.dialogue&&!!settings.captions; // these lines exist as words only
+const personIds=match=>(match?.roster||[]).filter(p=>p.id!=='p0').map(p=>p.duelOpponentId||p.nameKey).filter(Boolean);
+// Leaving an unfinished match for a new one: the company notices.
+function clearMatch(){
+  const saved=session&&view==='game'?session:loadMatch();
+  if(saved&&['duel','tavern'].includes(saved.mode)&&saved.phase!=='matchFinished'&&((saved.results?.length||0)>0||(saved.game?.turn||0)>8)&&rememberWalkout(tavernMemory,{id:`${saved.mode}:${saved.seed}`,people:personIds(saved),at:Date.now()}))saveTavern();
+  clearSavedMatch();
+}
 const isPaused=()=>view==='game'&&(Boolean(sheet)||document.hidden);
 const isEnglish=()=>settings.language==='en';
 const direction=()=>isEnglish()?'ltr':'rtl';
@@ -81,7 +100,7 @@ const dialogueEn={
 const tavernBanterHe=['יפה.','לא רע.','באמת?','כמובן.','ידעתי.','נו באמת.','זה היה אישי.','טעות.','בחירה מפוקפקת.','יש לך מזל.','עוד לא סיימתי.','היית חייב?','אני צריך עוד משקה.','הקלפים שונאים אותי.','מרשים. מעצבן, אבל מרשים.','שקט. אני חושב.','יש לי תוכנית.','לא הייתה לי תוכנית.','בדיוק לפי התוכנית.'];
 const tavernBanterEn=['Nicely done.','Not bad.','Really?','Of course.','I knew it.','Come on.','That was personal.','A mistake.','Questionable choice.','Lucky.','I’m not done.','Did you have to?','I need another drink.','The cards hate me.','Impressive. Annoying, but impressive.','Quiet. I’m thinking.','I’ve got a plan.','I didn’t have a plan.','Exactly as planned.'];
 
-function persist(){if(session){if(isAuthoredDuel()&&characterController)session.characterPersonality=characterController.snapshot();if(tavernGuests)session.tavernDirector=tavernGuests.director.snapshot();saveMatch(session);}}
+function persist(){if(session){if(isAuthoredDuel()&&characterController)session.characterPersonality=characterController.snapshot();if(tavernGuests)session.tavernDirector=tavernGuests.director.snapshot();if(livingDirector&&session.living)session.living.director=livingDirector.snapshot();saveMatch(session);}}
 function currentDuelOpponent(){return displayOpponent(getDuelOpponent(session?.opponentId||settings.duelOpponent));}
 // One framework for every authored duel character (Bramm, Edrin): the pack in
 // duel/characters.js says what differs; staging, bubbles and voice are shared.
@@ -110,6 +129,61 @@ function shieldBlockHTML(){
   const en=isEnglish(),by=state.players.find(p=>p.id===shieldBlock.by),name=by&&by.id!=='p0'?displayName(by):'';
   const title=en?'Blocked':'נחסמתם',sub=name?(en?`${name}’s Shield`:`המגן של ${name}`):(en?'Shield':'מגן');
   return `<div class="shield-block" aria-hidden="true"><span class="shield-block-seal"></span><span class="shield-block-label"><b>${title}</b><small>${sub}</small></span></div>`;
+}
+// How long a written line stays up: time to notice it, then time to read it.
+const readingTime=text=>Math.max(2100,1100+text.length*58);
+function livingWords(reaction){const locale=settings.language==='he'?'he':'en',caption=reaction.captions[locale];return {...reaction,locale,caption,voice:null,duration:readingTime(caption)};}
+const livingReaction=line=>({id:`living_${line.id}`,category:'living',voice:null,caption:line.captions.en,captions:line.captions,expression:line.face,priority:'HIGH',duration:readingTime(line.captions.en)});
+// One floor for everybody: these words wait for the recorded voices, and the voices wait for them.
+const floorTaken=()=>!!audioSystem.voiceSource||!!characterSpeaking||!!tavernGuests&&(tavernGuests.speaking||Date.now()<(tavernGuests.quietUntil||0)||!!tavernGuests.seats[quip?.player]);
+function sayLiving(lines){
+  if(!lines?.length||!livingVoice()||view!=='game'||isPaused())return false;
+  saveTavern();
+  if(tavernGuests){if(guestsMuted())return false;performGuestLines(lines.map(line=>({seat:guestSeatOf(line.guest),guest:line.guest,voice:null,reaction:livingReaction(line),...(line.pause?{pause:line.pause}:{})})),{hush:4000});return true;}
+  const line=lines[0];
+  if(isAuthoredDuel()){performCharacterReaction(livingReaction(line));return true;}
+  const caption=line.captions[settings.language==='he'?'he':'en'];setDuelReaction(['pleased','annoyed','surprised','drink'].includes(line.face)?line.face:'pleased');showQuip('p1',caption,true);clearTimeout(quipTimer);const epoch=sessionEpoch;quipTimer=setTimeout(()=>{if(epoch!==sessionEpoch)return;quip=null;render();},readingTime(caption));return true;
+}
+const companyIds=()=>session?.mode==='duel'?[session.opponentId]:tavernGuests?Object.values(tavernGuests.seats).map(seat=>seat.id):[];
+function livingGreet(){
+  if(!livingDirector||!livingVoice()||floorTaken())return false;
+  // An immediate rematch needs no second welcome most of the time.
+  const last=session.mode==='duel'?tavernMemory.people[session.opponentId]?.lastAt||0:0;if(Date.now()-last<240000&&Math.random()<.6)return false;
+  return sayLiving(livingDirector.greet(companyIds()));
+}
+// Across a Duel table the recorded introduction always comes first; what they remember of you follows it.
+function greetWhenQuiet(deadline=activeNow()+9000){
+  const epoch=sessionEpoch;characterSequenceTimers.push(setTimeout(()=>{if(epoch!==sessionEpoch||session?.phase!=='round'||activeNow()>deadline)return;if(isPaused()||floorTaken()||motionLocked)greetWhenQuiet(deadline);else livingGreet();},settings.reducedMotion?250:700));
+}
+function livingScene(){
+  if(!livingDirector||!tavernGuests||!livingVoice()||guestsMuted()||isPaused()||session.phase!=='round'||floorTaken()||state.players.some(p=>p.hand.length<=2))return false;
+  return sayLiving(livingDirector.scene(companyIds()));
+}
+// The strongest thing that just happened: the room answers, and perhaps somebody does.
+function stageMoment(){
+  const event=livingMoment;livingMoment=null;if(!event||!livingDirector)return false;
+  if(event.w>=3)setMood('flare');
+  if(!livingVoice())return false;
+  const seats=session.mode==='duel'?{p1:session.opponentId}:tavernGuests?Object.fromEntries(Object.entries(tavernGuests.seats).map(([seat,guest])=>[seat,guest.id])):{};
+  return sayLiving(livingDirector.moment(event,seats,{quietTable:!floorTaken()}));
+}
+const MOOD_MS=2600;
+function setMood(kind){mood={kind,at:performance.now()};clearTimeout(moodTimer);const epoch=sessionEpoch;moodTimer=setTimeout(()=>{if(epoch!==sessionEpoch)return;mood=null;if(view==='game'&&!motionLocked)render();},MOOD_MS);}
+// The match is over: it is written down once, before anyone speaks, and the slip gets its parting word.
+function closeEvening(){
+  if(session.phase!=='matchFinished'||!session.living||session.living.closing)return;
+  try{
+    const summary=summarise(session,session.living.track,{memory:tavernMemory});if(!summary)return;
+    const change=rememberMatch(tavernMemory,summary),parting=livingDirector?livingDirector.parting(companyIds(),summary,{champion:summary.champion}):null;
+    session.living.closing={parting,keepsakes:change.keepsakes};saveTavern();
+  }catch(error){console.error('The evening could not be written down',error);session.living.closing={parting:null,keepsakes:[]};}
+}
+const personName=id=>displayOpponent(getDuelOpponent(id)).name.replace('\u00a0',' ');
+function partingHTML(){
+  const closing=session.living?.closing;if(!closing)return'';const en=isEnglish(),he=!en,parts=[];
+  if(closing.parting&&settings.dialogue)parts.push(`<p class="parting"><q>${closing.parting.captions[he?'he':'en']}</q><cite>${personName(closing.parting.guest)}</cite></p>`);
+  for(const id of closing.keepsakes||[])parts.push(`<p class="keepsake-note"><img src="./assets/props/${KEEPSAKES[id].art}" alt=""><span><b>${KEEPSAKES[id].name[he?'he':'en']}</b>${KEEPSAKES[id].why[he?'he':'en']}</span></p>`);
+  return parts.length?`<div class="closing-words">${parts.join('')}</div>`:'';
 }
 // v119: learning at the table. `lessonShown` is the slip on the table now; acting on it files it away.
 let lessonShown=null;
@@ -170,7 +244,7 @@ function performCharacterReaction(reaction,{voiceDelay=0}={}){
   // A result line owns the stage: nothing lesser replaces its face or bubble, and
   // a gameplay line still waiting on its lead beat is dropped once the hand is over.
   if(reaction.priority!=='CRITICAL'&&(characterSpeaking?.priority==='CRITICAL'||session?.phase!=='round'))return null;
-  const localized=pack.resolveReaction(reaction,settings.language);
+  const localized=reaction.category==='living'?livingWords(reaction):pack.resolveReaction(reaction,settings.language);
   setCharacterExpression(localized.expression);characterCaptionLine=localized.caption||'';characterCaptionLocale=localized.locale;characterSpeaking=localized.caption||localized.voice?{priority:localized.priority,id:localized.id}:null;const speaking=characterSpeaking;render();
   // A result line is a moment: the character leans in over the table rail for a beat.
   if(localized.category==='result'&&!settings.reducedMotion){const stage=root.querySelector('.character-art-stage.character-table');if(stage)stage.animate([{transform:'none'},{transform:'translateY(-1.8%) scale(1.008)',offset:.35},{transform:'translateY(-1.8%) scale(1.008)',offset:.7},{transform:'none'}],{duration:2400,easing:'ease-in-out'});}
@@ -213,14 +287,17 @@ function setSession(next){
   sessionEpoch++;clearTimeout(eventTimer);clearTimeout(quipTimer);clearTimeout(roundEndTimer);clearTimeout(duelReactionTimer);clearTimeout(duelIdleTimer);clearCharacterTimers();audioSystem.stopVoice();
   quip=null;duelReaction='idle';captionLine='';roundResultVisible=next.phase!=='round';session=next;state=session.game;ragnaSlip=false;
   const pack=authoredPack();
-  setupTavernGuests();keshPlan=null;keshTellPending=false;
+  setupTavernGuests();keshPlan=null;keshTellPending=false;livingMoment=null;mood=null;
+  session.living={...(session.living||{}),track:session.living?.track||openTrack(state)};
+  livingDirector=session.mode==='quick'?null:createLivingDirector({memory:tavernMemory,clock:activeNow,colourName:colorName,initial:session.living.director||null});humanTurnSince=activeNow();
   if(pack){if(!characterController||characterControllerFor!==pack.id){characterController=pack.createController({initial:next.characterPersonality||next.brammPersonality||null,settings,now:pack.activeClock?activeNow:undefined});characterControllerFor=pack.id;}characterExpression=characterController.defaultExpression();characterPreviousExpression=characterExpression;}else{characterController=null;characterControllerFor=null;characterExpression='01_default_smug';characterPreviousExpression=characterExpression;}
   transport?.disconnect();transport=new LocalGameTransport(state);lastLogLength=state.log.length;lastCounts=Object.fromEntries(state.players.map(p=>[p.id,p.hand.length]));lastHands=Object.fromEntries(state.players.map(p=>[p.id,p.hand.map(card=>card.id)]));lastRenderedTopId=null;landingCards.clear();propRattled.clear();eventBanner=null;shieldBlock=null;clearTimeout(shieldBlockTimer);
   transport.subscribeToState((nextState,action)=>{
-    state=nextState;session.game=nextState;
+    const before=state;state=nextState;session.game=nextState;
+    if(action.type!=='init')try{const seen=observe(session.living.track,before,nextState,{thinkMs:activeNow()-humanTurnSince});session.living.track=seen.track;livingMoment=seen.moments.toSorted((a,b)=>b.w-a.w)[0]||null;humanTurnSince=activeNow();}catch(error){livingMoment=null;console.error('The tavern missed a moment',error);}
     try{onState(action);}catch(error){console.error('Non-blocking game presentation error',error);screenReaderLine='';captionLine='';}
     if(nextState.phase==='finished'&&session.phase==='round'){
-      session=finishRound(session);const opponentWon=session.results.at(-1)?.winnerId==='p1',finalDuel=session.mode==='duel'&&session.phase==='matchFinished';
+      session=finishRound(session);closeEvening();const opponentWon=session.results.at(-1)?.winnerId==='p1',finalDuel=session.mode==='duel'&&session.phase==='matchFinished';
       // An authored character speaks exactly one result line, chosen from the real match state:
       // round win / round loss while the match continues, match win / match loss at the end.
       if(isBrammDuel()&&finalDuel){
@@ -260,9 +337,9 @@ let coinsAnimatedFor=-1;
 function revealRoundResult(){roundResultVisible=true;recordDuelResult();feedback('round',settings);persist();render();}
 function startNextHand(){
   feedback('shuffle',settings);deckSettling=true;if(isAuthoredDuel())characterController?.beginRound();resetKeshTellMemory(true);gorvanSfx.pulsed.clear();
-  setSession(startNextRound(session));blockAiUntil=Date.now()+1300;callLastRound();if(tavernGuests){tavernGuests.director.beginRound();for(const seat of Object.keys(tavernGuests.seats))setGuestFace(seat,null);
+  const upcoming=startNextRound(session);if(upcoming.living)upcoming.living.track=nextHand(upcoming.living.track,upcoming.game);livingDirector?.beginHand();persist();upcoming.living={...upcoming.living,director:livingDirector?.snapshot()||null};setSession(upcoming);blockAiUntil=Date.now()+1300;callLastRound();if(tavernGuests){tavernGuests.director.beginRound();for(const seat of Object.keys(tavernGuests.seats))setGuestFace(seat,null);
     // v109: a new hand is a natural moment for a word or a longer conversation (the game does not wait for it).
-    const epoch=sessionEpoch,timer=setTimeout(()=>{if(epoch===sessionEpoch&&!isPaused())tavernEvent('round_start',{});},settings.reducedMotion?400:1500);characterSequenceTimers.push(timer);}
+    const epoch=sessionEpoch,timer=setTimeout(()=>{if(epoch===sessionEpoch&&!isPaused()&&!livingScene())tavernEvent('round_start',{});},settings.reducedMotion?400:1500);characterSequenceTimers.push(timer);}
   if(session.mode==='duel')setDuelReaction('drink',duelLine('drink'),true);
   if(settings.music)audioSystem.startMusic({newRound:true});
   render();beginDeckArrival();scheduleGame();
@@ -292,13 +369,15 @@ async function startSession(mode='tavern',saved=null,{guests=null}={}){
   characterController=null;tavernGuests=null;resetKeshTellMemory();clearCharacterTimers();
   const fresh=()=>mode==='tavern'?createTavernMatch({seed:Date.now(),guestMode:settings.tavernGuestMode,guests}):mode==='duel'?createDuelSession({seed:Date.now(),opponent:getDuelOpponent(settings.duelOpponent),luckyDraw:settings.luckyDraw}):createQuickSession({playerCount:settings.playerCount,seed:Date.now()});
   let next;try{next=saved?restoreSession(saved):fresh();}catch{clearMatch();next=fresh();}
+  // Regulars who know you bring what they have noticed to the table: two small leanings, fixed for the match.
+  if(!saved&&next.roster)for(const group of [next.roster,next.game.players])for(const p of group){const read=p.id==='p0'?null:readOf(tavernMemory,p.duelOpponentId||p.nameKey);if(read)p.read=read;}
   // Expressions decode before the character sits down; voices warm in the background.
   if(next.mode==='duel'&&authoredCharacter(next.opponentId))await preloadWithin(authoredCharacter(next.opponentId).preload());
   // Voiced Tavern guests: faces decode before they sit down; their Tavern lines warm in the background.
   const tavernGuestIds=next.mode==='tavern'?[...new Set((next.roster||next.game?.players||[]).filter(isVoicedGuest).map(p=>p.nameKey))]:[];
   if(tavernGuestIds.length)await preloadWithin(Promise.all(tavernGuestIds.map(id=>AUTHORED_CHARACTERS[id].preload())));
   setSession(next);if(!saved)blockAiUntil=Date.now()+1300;
-  view='game';sheet=null;eventBanner=null;audioSystem.setSettings(settings);if(settings.ambience)audioSystem.startAmbience();if(settings.music)audioSystem.startMusic({newRound:true});deckSettling=!saved;render();if(!saved)beginDeckArrival();runActiveClock(true);if(tavernGuestIds.length){void warmVoices(tavernGuestIds.flatMap(allTavernVoices));if(!saved){const epoch=sessionEpoch,timer=setTimeout(()=>{if(epoch===sessionEpoch)tavernEvent('intro',{});},settings.reducedMotion?500:1900);characterSequenceTimers.push(timer);
+  view='game';sheet=null;eventBanner=null;audioSystem.setSettings(settings);if(settings.ambience)audioSystem.startAmbience();if(settings.music)audioSystem.startMusic({newRound:true});deckSettling=!saved;render();if(!saved)beginDeckArrival();runActiveClock(true);if(tavernGuestIds.length){void warmVoices(tavernGuestIds.flatMap(allTavernVoices));if(!saved){const epoch=sessionEpoch,timer=setTimeout(()=>{if(epoch===sessionEpoch&&!livingGreet())tavernEvent('intro',{});},settings.reducedMotion?500:1900);characterSequenceTimers.push(timer);
   // Gorvan at a Tavern table: his presence cue once an app session, never at every table.
   if(tavernGuestIds.includes('gorvan')&&!gorvanSfx.tavernEntrance){gorvanSfx.tavernEntrance=true;audioSystem.play('gorvanEntrance',{delay:settings.reducedMotion?150:1150,volume:.8});}}scheduleTavernIdle();}const pack=authoredPack();if(pack){void warmVoices(Object.keys(pack.voiceLibrary));
 // Every new match against Bramm opens with his voiced introduction. Edrin says one
@@ -308,7 +387,9 @@ if(!saved){const epoch=sessionEpoch,firstEncounter=!settings.charactersMet?.[pac
   // and on a later meeting, now and then, he corrects the house's "Lord" — a little more tiredly each time.
   const sting=pack.id==='gorvan'&&performance.now()-gorvanSfx.entranceAt>480000,titleStep=pack.id==='gorvan'&&!firstEncounter&&(settings.gorvanTitleStep||0)<4&&Math.random()<.35?(settings.gorvanTitleStep||0)+1:0;
   if(sting){gorvanSfx.entranceAt=performance.now();audioSystem.play('gorvanEntrance',{delay:settings.reducedMotion?150:1100});}
-  const timer=setTimeout(()=>{if(epoch!==sessionEpoch)return;if(isBrammDuel())runCharacter('intro',{},true);else{const spoken=runCharacter('intro',{firstEncounter,titleStep,raised:isRagnaDuel()&&ragnaStakesRaised},true);ragnaStakesRaised=false;settings.charactersMet={...(settings.charactersMet||{}),[pack.id]:true};if(titleStep&&String(spoken?.id||'').startsWith('title_'))settings.gorvanTitleStep=titleStep;saveSettings(settings);}},settings.reducedMotion?350:pack.introDelay+(sting?900:0));characterSequenceTimers.push(timer);}}scheduleGame();scheduleDuelIdle();
+  const timer=setTimeout(()=>{if(epoch!==sessionEpoch)return;if(isBrammDuel())runCharacter('intro',{},true);else{const spoken=runCharacter('intro',{firstEncounter,titleStep,raised:isRagnaDuel()&&ragnaStakesRaised},true);ragnaStakesRaised=false;settings.charactersMet={...(settings.charactersMet||{}),[pack.id]:true};if(titleStep&&String(spoken?.id||'').startsWith('title_'))settings.gorvanTitleStep=titleStep;saveSettings(settings);}greetWhenQuiet();},settings.reducedMotion?350:pack.introDelay+(sting?900:0));characterSequenceTimers.push(timer);}}
+  else if(next.mode==='duel'&&!saved){const epoch=sessionEpoch;characterSequenceTimers.push(setTimeout(()=>{if(epoch===sessionEpoch)livingGreet();},settings.reducedMotion?400:1500));}
+  scheduleGame();scheduleDuelIdle();
 }
 function commitAction(action){fileLesson(action);const beforeTurn=state?.turn,beforeTop=state?topCard(state)?.id:null;if(action.type===ACTIONS.DRAW&&action.playerId==='p0')blockAiUntil=Date.now()+500;try{transport.submitAction(action);selected=null;}catch(error){const advanced=!!state&&(state.turn!==beforeTurn||topCard(state)?.id!==beforeTop);console.error('Game action or update failed',error);hint=advanced?'':(isEnglish()?'You cannot play that card now':'אי אפשר לשחק את הקלף הזה עכשיו');if(!advanced)feedback('invalid',settings);render();if(advanced)scheduleGame();else setTimeout(()=>{hint='';render();},850);}}
 function submit(action){
@@ -540,7 +621,8 @@ function onState(action){
   if(state.taki?.open)takiRun++;const crossbowRun=takiRun;
   // Voiced Tavern guests speak only their own allowlisted lines, and only one voice owns a moment.
   gorvanAccents({played,playedCard,stack,stop,previousCounts,effectDelay});
-  const keshSpoke=tavernGuests&&state.phase!=='finished'?tavernObserve({played,playedCard,stop,stack,penalty,draw,reverse,closed,crossbowRun,previousCounts}):false;
+  const livingSpoke=state.phase!=='finished'&&stageMoment();
+  const keshSpoke=tavernGuests&&state.phase!=='finished'?tavernObserve({played,playedCard,stop,stack,penalty,draw,reverse,closed,crossbowRun,previousCounts})||livingSpoke:false;
   if(closed){if(takiRun>=3&&!isAuthoredDuel()&&!keshSpoke){const watcher=state.players.find(p=>p.kind==='ai'&&p.id!==closed.playerId&&!isVoicedGuest(p));showQuip(watcher?.id,botLine(watcher?.id,'penalty'));}takiRun=0;}
   // Generic table banter never plays over an authored character.
   if(!isAuthoredDuel()&&!keshSpoke){
@@ -626,7 +708,7 @@ function armTavernStall(epoch,turn,delay=TAVERN_STALL_MS){
   tavernStallTimer=setTimeout(()=>{
     if(epoch!==sessionEpoch||!tavernGuests||isPaused()||state?.turn!==turn||currentPlayer(state)?.id!=='p0'||state.phase!=='playing')return;
     if(motionLocked||tavernGuests.speaking||audioSystem.voiceSource){armTavernStall(epoch,turn,900);return;}
-    tavernEvent('stall',{current:'p0'});
+    if(!livingScene())tavernEvent('stall',{current:'p0'});
   },delay);
 }
 function scheduleGame(){
@@ -774,7 +856,7 @@ function performGuestLines(lines,{result=false,after=[],hush=0}={}){
     if(epoch!==sessionEpoch||tavernGuests!==guests)return;
     // v107: once an exchange about the player ends, a listener may glance at them (silent face, then back).
     if(index>=lines.length){guests.speaking=false;guests.speakingSeat=null;if(hush)guests.quietUntil=Date.now()+hush;if(!result)for(const [seat,face] of guests.reacting)setGuestFace(seat,face,1500);guests.reacting.clear();if(!result)for(const seat of new Set(lines.map(item=>item.seat)))if(AUTHORED_CHARACTERS[guests.seats[seat]?.id]?.looks)setGuestFace(seat,null);for(const look of after)if(look.seat)setGuestFace(look.seat,look.expression,look.duration);return;}
-    const line=lines[index],pack=AUTHORED_CHARACTERS[line.guest],resolved=line.reaction.category==='banter'?resolveBanterLine(line.reaction):pack.resolveReaction(line.reaction,settings.language),localized=line.silent?{...resolved,voice:null}:resolved;
+    const line=lines[index],pack=AUTHORED_CHARACTERS[line.guest],resolved=line.reaction.category==='living'?livingWords(line.reaction):line.reaction.category==='banter'?resolveBanterLine(line.reaction):pack.resolveReaction(line.reaction,settings.language),localized=line.silent?{...resolved,voice:null}:resolved;
     // v113: a speaker with authored looks turns toward whoever the line is addressed to, from the
     // real seating; a listener with looks (in this exchange) turns toward the speaker.
     guests.speakingSeat=line.seat;setGuestFace(line.seat,(pack.looks&&localized.look&&lookFace(line.seat,localized.look))||localized.expression,0);
@@ -800,7 +882,7 @@ function scheduleTavernIdle(delay=null){
   tavernIdleTimer=setTimeout(()=>{if(epoch!==sessionEpoch)return;
     const free=state?.phase==='playing'&&!audioSystem.voiceSource&&!tavernGuests?.speaking&&!(quip&&tavernGuests.seats[quip.player]);
     if(state?.phase==='playing'&&!free){scheduleTavernIdle(1200+Math.random()*1300);return;}
-    if(free)tavernEvent('idle',{current:currentPlayer(state).id});scheduleTavernIdle();},delay??TAVERN_CHATTER_MS[0]+Math.random()*TAVERN_CHATTER_MS[1]);
+    if(free&&!livingScene())tavernEvent('idle',{current:currentPlayer(state).id});scheduleTavernIdle();},delay??TAVERN_CHATTER_MS[0]+Math.random()*TAVERN_CHATTER_MS[1]);
 }
 // Turn one table update into at most one table event, with who did it and to whom.
 function tavernObserve({played,playedCard,stop,stack,penalty,draw,reverse,closed,crossbowRun,previousCounts}){
@@ -831,15 +913,15 @@ function recordText(record){const won=record?.won||0,lost=Math.max(0,(record?.pl
 function homeHTML(){
   const en=isEnglish(),savedSession=readSavedSession(),resumable=savedSession&&savedSession.phase!=='matchFinished';
   const savedOpponent=savedSession?.mode==='duel'?displayOpponent(getDuelOpponent(savedSession.opponentId||settings.duelOpponent)):null;
-  const featured=displayOpponent(getDuelOpponent(featuredDuelOpponent())),featuredRecord=recordText(settings.duelRecords?.[featured.id]);
+  const featured=displayOpponent(getDuelOpponent(featuredDuelOpponent())),featuredRecord=recordText(settings.duelRecords?.[featured.id]),known=homeLine(tavernMemory,featured.id,settings.language);
   const t=en?{
     resumeKicker:'Your seat is kept',resume:{duel:'Continue the Duel',tavern:'Continue the Tavern Match',quick:'Continue Quick Play'},
     quick:'Quick Play',quickSub:'One hand with strangers',tavern:'Tavern Match',tavernSub:tavernPickOn()?'Five rounds · you choose the company':'Five rounds with the regulars',
-    duel:'Duel',duelSub:DUEL_HOME_LINES.en[featured.id],record:`You <bdi>${featuredRecord.won}</bdi> · ${featured.name} <bdi>${featuredRecord.lost}</bdi>`,rules:'House rules',settings:'Settings'
+    duel:'Duel',duelSub:known||DUEL_HOME_LINES.en[featured.id],record:`You <bdi>${featuredRecord.won}</bdi> · ${featured.name} <bdi>${featuredRecord.lost}</bdi>`,rules:'House rules',settings:'Settings'
   }:{
     resumeKicker:'המקום שלכם שמור',resume:{duel:'להמשיך בדו־קרב',tavern:'להמשיך במשחק הפונדק',quick:'להמשיך במשחק המהיר'},
     quick:'משחק מהיר',quickSub:'יד אחת עם זרים',tavern:'משחק פונדק',tavernSub:tavernPickOn()?'חמישה סיבובים · אתם בוחרים את החברה':'חמישה סיבובים מול הקבועים',
-    duel:'דו־קרב',duelSub:DUEL_HOME_LINES.he[featured.id],record:`אתם <bdi>${featuredRecord.won}</bdi> · ${featured.name} <bdi>${featuredRecord.lost}</bdi>`,rules:'חוקי הבית',settings:'הגדרות'
+    duel:'דו־קרב',duelSub:known||DUEL_HOME_LINES.he[featured.id],record:`אתם <bdi>${featuredRecord.won}</bdi> · ${featured.name} <bdi>${featuredRecord.lost}</bdi>`,rules:'חוקי הבית',settings:'הגדרות'
   };
   const resumeMeta=!resumable?'':savedSession.mode==='duel'
     ?(en?`${savedOpponent.name} is waiting · Round <bdi>${savedSession.round}</bdi> of <bdi>${savedSession.totalRounds}</bdi>`:`${savedOpponent.name} מחכה · סיבוב <bdi>${savedSession.round}</bdi> מתוך <bdi>${savedSession.totalRounds}</bdi>`)
@@ -855,7 +937,8 @@ function homeHTML(){
       <button class="home-choice tavern-choice" data-tavern><span class="choice-object"><img class="object-coins" src="./assets/props/gambling/stacked-coins.webp" alt="" draggable="false"></span><span class="choice-copy"><strong>${t.tavern}</strong><small>${t.tavernSub}</small></span></button>
       <button class="home-choice quick-choice" data-open="quick"><span class="choice-object">${cardBackStackHTML('object-cards',3)}</span><span class="choice-copy"><strong>${t.quick}</strong><small>${t.quickSub}</small></span></button>
     </nav>
-    <div class="home-tools"><button class="tool-button" data-open="rules">${t.rules}</button><i aria-hidden="true">·</i><button class="tool-button" data-open="settings">${t.settings}</button></div>
+    ${tavernMemory.keepsakes.length?`<button class="keepsake-row" data-open="book" aria-label="${en?'Things the regulars left with you. Open the tavern’s book.':'דברים שהקבועים השאירו אצלכם. לפתוח את ספר הפונדק.'}">${tavernMemory.keepsakes.map(item=>`<img class="keepsake keepsake-${item.id}" src="./assets/props/${KEEPSAKES[item.id].art}" alt="" draggable="false">`).join('')}</button>`:''}
+    <div class="home-tools">${tavernMemory.evenings?`<button class="tool-button" data-open="book">${en?'The book':'ספר הפונדק'}</button><i aria-hidden="true">·</i>`:''}<button class="tool-button" data-open="rules">${t.rules}</button><i aria-hidden="true">·</i><button class="tool-button" data-open="settings">${t.settings}</button></div>
   </section>${sheetHTML()}</main>`;
 }
 // The duel table: the four voiced regulars, one at a time, sitting across from
@@ -869,16 +952,18 @@ const DUEL_HOME_LINES=Object.freeze({
   en:{bramm:'Bramm waits. “Still unbeaten.”',edrin:'Edrin has saved you a seat.',ragna:'Ragna waits. “Sit straight.”',kesh:'Kesh waits. “The signs are quiet tonight.”',veyra:'Veyra waits. “Oh. This will be interesting.”',gorvan:'Gorvan, the Vampire Lord, waits. “Shall we?”',bounty_hunter:'The Bounty Hunter waits. “Hello.”'},
   he:{bramm:'בראם מחכה. ״עדיין בלתי־מנוצח.״',edrin:'אדרין שמר לכם מקום.',ragna:'ראגנה מחכה. ״לשבת ישר.״',kesh:'קֶשׁ מחכה. ״הסימנים שקטים הלילה.״',veyra:'ויירה מחכה. ״או. זה הולך להיות מעניין.״',gorvan:'גורבן, לורד הערפדים, מחכה. ״שנתחיל?״',bounty_hunter:'צייד הראשים מחכה. ״שלום.״'}
 });
-let duelIndex=Math.floor(Math.random()*VOICED_OPPONENTS.length);
+let duelIndex=VOICED_OPPONENTS.indexOf(homeGuest(tavernMemory,VOICED_OPPONENTS));
 const featuredDuelOpponent=()=>VOICED_OPPONENTS[duelIndex]||VOICED_OPPONENTS[0];
-function rerollDuelFeature(){duelIndex=Math.floor(Math.random()*VOICED_OPPONENTS.length);}
+function rerollDuelFeature(){duelIndex=VOICED_OPPONENTS.indexOf(homeGuest(tavernMemory,VOICED_OPPONENTS));}
 function duelRecordHTML(opponent){const en=isEnglish(),{won,lost}=recordText(settings.duelRecords?.[opponent.id]);return `<span class="chalk-record" aria-label="${en?`${won} wins, ${lost} losses`:`${won} ניצחונות, ${lost} הפסדים`}"><bdi>${won}</bdi><i>–</i><bdi>${lost}</bdi></span>`;}
 function duelSitLabel(opponent){return isEnglish()?`Sit down with ${opponent.name}`:`לשבת מול ${opponent.name}`;}
+// The house title on a plate. Beat Bramm once and his changes for good.
+function epithetOf(opponent){if(opponent.id==='bramm'&&tavernMemory.people.bramm?.won)return isEnglish()?'Formerly Unbeaten':'לשעבר הבלתי־מנוצח';return opponent.descriptor.split(' · ')[0];}
 function duelSelectHTML(){
   const en=isEnglish(),cast=VOICED_OPPONENTS.map(id=>displayOpponent(getDuelOpponent(id))),current=cast[duelIndex]||cast[0];
-  const slide=(opponent,index)=>{const [title,attitude]=opponent.descriptor.split(' · ');return `<article class="duel-slide opponent-${opponent.id}" data-slide="${index}" aria-roledescription="${en?'slide':'שקופית'}" aria-label="${opponent.name}" ${index===duelIndex?'':'aria-hidden="true" inert'}>
+  const slide=(opponent,index)=>{const attitude=opponent.descriptor.split(' · ')[1],title=epithetOf(opponent);return `<article class="duel-slide opponent-${opponent.id}" data-slide="${index}" aria-roledescription="${en?'slide':'שקופית'}" aria-label="${opponent.name}" ${index===duelIndex?'':'aria-hidden="true" inert'}>
       <div class="duel-slide-art">${characterArtHTML(opponent,{context:'select'})}</div>
-      <div class="duel-plate"><small class="champion-kicker">${DUEL_KICKERS[en?'en':'he'][opponent.id]||''}</small><b>${opponent.name}</b><span class="duel-plate-title">${title}${attitude?`<span class="duel-plate-attitude"> · <em>${attitude}</em></span>`:''}</span>${duelRecordHTML(opponent)}</div>
+      <div class="duel-plate"><small class="champion-kicker">${(tavernMemory.people[opponent.id]&&bondWords(opponent.id,tavernMemory.people[opponent.id],settings.language))||DUEL_KICKERS[en?'en':'he'][opponent.id]||''}</small><b>${opponent.name}</b><span class="duel-plate-title">${title}${attitude?`<span class="duel-plate-attitude"> · <em>${attitude}</em></span>`:''}</span>${duelRecordHTML(opponent)}</div>
     </article>`;};
   const dots=cast.map((opponent,index)=>`<button class="duel-dot ${index===duelIndex?'is-current':''}" data-duel-go="${index}" aria-label="${opponent.name}" ${index===duelIndex?'aria-current="true"':''}></button>`).join('');
   return `<main class="app-shell screen-select screen-duel ${settings.reducedMotion?'reduced-motion':''}" dir="${direction()}">${worldSceneHTML('select')}<section class="duel-layer">
@@ -1062,7 +1147,7 @@ function seatHTML(player,position){
   const en=isEnglish(),name=displayName(player),active=state.phase==='playing'&&currentPlayer(state).id===player.id,count=player.hand.length;
   const stopped=eventBanner?.kind==='stop'&&eventBanner.targetId===player.id,winning=session.phase!=='round'&&session.results.at(-1)?.winnerId===player.id;
   const fanCount=Math.min(12,count),backs=Array.from({length:fanCount},(_,i)=>`<i style="--offset:${(i-(fanCount-1)/2).toFixed(1)}"></i>`).join('');
-  const duelOpponent=session.mode==='duel'?currentDuelOpponent():null,epithet=duelOpponent?duelOpponent.descriptor.split(' · ')[0]:'';
+  const duelOpponent=session.mode==='duel'?currentDuelOpponent():null,epithet=duelOpponent?epithetOf(duelOpponent):'';
   const house=session.mode!=='quick'&&player.house?`<i class="house-pin ${player.house}">${colorRuneHTML(player.house,'house-rune')}</i>`:'';
   const speech=duelOpponent&&authoredCharacter(duelOpponent.id)
     ?(settings.captions&&characterCaptionLine?`<div class="speech character-speech" lang="${characterCaptionLocale}" dir="${characterCaptionLocale==='he'?'rtl':'ltr'}" role="status" aria-live="polite">${characterCaptionLine}</div>`:'')
@@ -1162,8 +1247,8 @@ function gameHTML(){
   // Play-by-play notes ("Bramm takes 2", "Nothing matches — draw a card") are optional; on by default they stay hidden.
   const strip=settings.hideTableMessages?'':actionStripText();
   const arrows=directionRingHTML();
-  const shellClass=['app-shell','screen-game',`mode-${session.mode}`,`seats-${opponents.length}`,figures?'with-figures':'',isAuthoredDuel()?`character-duel ${authoredPack().id}-duel`:'',session.suddenDeath?'sudden-death':'',session.mode==='quick'?'':`hour-${session.suddenDeath?6:Math.min(5,session.round)}`,state.taki?.open?'crossbow-armed':'',state.phase==='playing'&&state.players.some(p=>p.hand.length===1)?'one-card-tension':'',session.phase!=='round'?'round-complete':'',session.phase!=='round'&&roundResultVisible?'round-over':'',settings.reducedMotion?'reduced-motion':''].filter(Boolean).join(' ');
-  return `<main class="${shellClass}" dir="${direction()}" style="--active:${colorHex[state.activeColor]||'#b78b45'};--taki-color:${colorHex[state.taki?.color]||'#b0832f'}">${worldSceneHTML(session.mode==='duel'?'duel':'game')}<section class="game ${isHumanTurn?'human-turn':'waiting'}">
+  const shellClass=['app-shell','screen-game',`mode-${session.mode}`,`seats-${opponents.length}`,figures?'with-figures':'',isAuthoredDuel()?`character-duel ${authoredPack().id}-duel`:'',session.suddenDeath?'sudden-death':'',session.mode==='quick'?'':`hour-${session.suddenDeath?6:Math.min(5,session.round)}`,state.taki?.open?'crossbow-armed':'',state.phase==='playing'&&state.players.some(p=>p.hand.length===1)?'one-card-tension':'',session.phase!=='round'?'round-complete':'',session.phase!=='round'&&roundResultVisible?'round-over':'',mood?`mood-${mood.kind}`:'',settings.reducedMotion?'reduced-motion':''].filter(Boolean).join(' ');
+  return `<main class="${shellClass}" dir="${direction()}" style="${mood?`--mood-t:${-Math.round(performance.now()-mood.at)}ms;`:''}--active:${colorHex[state.activeColor]||'#b78b45'};--taki-color:${colorHex[state.taki?.color]||'#b0832f'}">${worldSceneHTML(session.mode==='duel'?'duel':'game')}<section class="game ${isHumanTurn?'human-turn':'waiting'}">
     <header class="game-head"><button class="icon-button rune-menu" data-open="pause" aria-label="${en?'Pause and menu':'השהיה ותפריט'}"><i></i><i></i><i></i></button>${roundMarkerHTML()}${headScoreHTML()}</header>
     <div class="board" data-speed-bots>
       <div class="seats">${seatsHTML(opponents)}</div>
@@ -1208,7 +1293,7 @@ function summaryHTML(){
       :`<button class="primary-button" data-tavern>${en?'Another evening':'ערב נוסף'}</button><button class="text-button" data-home>${en?'Leave the table':'לצאת מהשולחן'}</button>`;
     const story=eveningStory(session),share=`<button class="secondary-button" data-share-evening>${session.mode==='duel'?(en?'Share the Duel':'לשתף את הדו־קרב'):(en?'Share the evening':'לשתף את הערב')}</button>`;
     const hands=story?`<ol class="evening-rounds" aria-label="${en?'Who won each round':'מי ניצח בכל סיבוב'}">${story.rounds.map(hand=>{const who=session.roster.find(p=>p.id===hand.winnerId);return `<li class="${hand.winnerId===session.championId?'won':''}"><b${nameFitAttr(playerKey(who))}>${displayName(who)}</b><bdi>+${hand.points}</bdi></li>`;}).join('')}</ol>`:'';
-    return `<div class="result-slip ${slipEnter} final-slip ${session.championId==='p0'?'you-won':''}" role="dialog" aria-labelledby="result-title"><small>${session.mode==='duel'?(en?'Final score':'תוצאה סופית'):(en?'End of the evening':'סוף הערב')}</small><h2 id="result-title">${title}</h2>${story?`<p class="evening-story">${storyLine(story,settings.language)}</p>`:''}<ol class="standings">${scoreRows}</ol>${hands}<div class="result-actions">${actions.replace('<button class="text-button"',`${share}<button class="text-button"`)}</div></div>`;
+    return `<div class="result-slip ${slipEnter} final-slip ${session.championId==='p0'?'you-won':''}" role="dialog" aria-labelledby="result-title"><small>${session.mode==='duel'?(en?'Final score':'תוצאה סופית'):(en?'End of the evening':'סוף הערב')}</small><h2 id="result-title">${title}</h2>${story?`<p class="evening-story">${storyLine(story,settings.language)}</p>`:''}${partingHTML()}<ol class="standings">${scoreRows}</ol>${hands}<div class="result-actions">${actions.replace('<button class="text-button"',`${share}<button class="text-button"`)}</div></div>`;
   }
   const losers=session.roster.filter(p=>p.id!==result.winnerId);
   const breakdown=losers.map(p=>`<span><small${nameFitAttr(playerKey(p))}>${displayName(p)}</small><bdi>${result.remaining[p.id]}</bdi></span>`).join('<i aria-hidden="true">+</i>');
@@ -1247,6 +1332,19 @@ function pauseHTML(){
   const body=`<div class="pause-actions"><button class="primary-button" data-close-sheet>${en?'Back to the table':'חזרה לשולחן'}</button><div class="pause-links"><button class="secondary-button" data-pause-nav="rules">${en?'House rules':'חוקי הבית'}</button><i aria-hidden="true">·</i><button class="secondary-button" data-pause-nav="settings">${en?'Settings':'הגדרות'}</button></div><button class="text-button" data-home>${en?'Save and leave the table':'לשמור ולקום מהשולחן'}</button></div>`;
   return sheetFrame('pause','pause-title',en?'The table waits':'השולחן ממתין',body,{closeLabel:en?'Return to the table':'חזרה לשולחן'});
 }
+// The tavern's book (living/book.js): who knows you, what is still being told, how you play.
+function bookHTML(){
+  const en=isEnglish(),book=bookOf(tavernMemory,{language:settings.language,name:personName,colourName:colorName,order:VOICED_OPPONENTS}),date=(at,options)=>new Date(at).toLocaleDateString(en?'en-GB':'he-IL',options),num=n=>`<bdi>${n}</bdi>`;
+  const since=book.since?(en?`You first sat down on ${date(book.since,{day:'numeric',month:'long'})}. `:`התיישבתם כאן לראשונה ב־${date(book.since,{day:'numeric',month:'long'})}. `):'';
+  const titles=book.tavern.won?(en?`${book.tavern.won===1?'One evening':`${num(book.tavern.won)} evenings`} as Tavern Champion. `:`${book.tavern.won===1?'ערב אחד':`${num(book.tavern.won)} ערבים`} בתור אלופי הפונדק. `):'';
+  const lede=`${since}${en?(book.evenings===1?'One match so far. ':`${num(book.evenings)} matches so far. `):(book.evenings===1?'משחק אחד עד עכשיו. ':`${num(book.evenings)} משחקים עד עכשיו. `)}${titles}`;
+  const folk=book.people.map(p=>{const opponent=getDuelOpponent(p.id),pack=authoredCharacter(p.id),keep=p.keepsake&&KEEPSAKES[p.keepsake];
+    const facts=[p.played?(en?`Duels ${num(p.won)}–${num(p.lost)}`:`דו־קרבות ${num(p.won)}–${num(p.lost)}`):'',p.sat?(en?`${p.sat===1?'one evening':`${num(p.sat)} evenings`} at the Tavern`:`${p.sat===1?'ערב אחד':`${num(p.sat)} ערבים`} בפונדק`):''].filter(Boolean).join(' · ');
+    return `<li><span class="book-face portrait-card">${pack?`<span class="character-art-stage character-cameo character-${p.id}"><img class="character-art" src="${pack.expressionURL(pack.defaultExpression)}" alt="" loading="lazy"></span>`:characterArtHTML(opponent,{context:'cameo'})}</span><span class="book-person"><b>${p.name}</b>${p.words?`<em>${p.words}</em>`:''}<small>${facts}</small></span>${keep?`<img class="book-keepsake" src="./assets/props/${keep.art}" alt="${keep.name[en?'en':'he']}" title="${keep.name[en?'en':'he']}">`:''}</li>`;}).join('');
+  const section=(title,inner)=>inner?`<section class="book-section"><h3>${title}</h3>${inner}</section>`:'',lines=items=>items.length?`<ul class="book-lines">${items.map(item=>`<li>${item}</li>`).join('')}</ul>`:'';
+  const body=`<p class="sheet-lede">${lede}</p>${folk?`<ul class="book-people">${folk}</ul>`:''}${section(en?'Still being told':'עוד מספרים על זה',book.pages.length?`<ul class="book-pages">${book.pages.map(page=>`<li><time>${date(page.at,{day:'numeric',month:'short'})}</time><span>${page.text}</span></li>`).join('')}</ul>`:'')}${section(en?'What they’ve noticed about you':'דברים ששמו לב אליהם',lines(book.habits))}${section(en?'Between the regulars':'בין הקבועים',lines(book.debts))}${book.keepsakes.length?section(en?'Left with you':'השאירו אצלכם',`<ul class="book-keepsakes">${book.keepsakes.map(item=>`<li><img src="./assets/props/${item.art}" alt=""><span><b>${item.name}</b>${item.why}</span></li>`).join('')}</ul>`):''}${book.bests.length?`<p class="book-bests">${book.bests.join(' · ')}</p>`:''}<div class="sheet-actions"><button class="primary-button" data-close-sheet>${en?'Close the book':'לסגור את הספר'}</button>${forgetAsked?`<p class="forget-ask">${en?'Nobody here will remember you. Sure?':'אף אחד כאן לא יזכור אתכם. בטוח?'} <button class="text-button" data-forget="yes">${en?'Forget everything':'לשכוח הכול'}</button> <button class="text-button" data-forget="no">${en?'Keep it':'להשאיר'}</button></p>`:`<button class="text-button forget-link" data-forget="ask">${en?'Start a new book':'להתחיל ספר חדש'}</button>`}</div>`;
+  return sheetFrame('book','book-title',en?'The tavern’s book':'ספר הפונדק',body,{closeLabel:en?'Close the book':'לסגור את הספר'});
+}
 function rulesHTML(){
   const luckyTable=view==='game'&&!!state?.luckyDraw,en=isEnglish(),cards=en?[
     ['shield.svg','Shield','The next player loses their turn. In a Duel, you play again.'],
@@ -1277,6 +1375,7 @@ function sheetHTML(){
   if(sheet==='pause')return pauseHTML();
   if(sheet==='rules')return rulesHTML();
   if(sheet==='quick')return quickSheetHTML();
+  if(sheet==='book')return bookHTML();
   return settingsHTML();
 }
 function settingsHTML(){
@@ -1363,6 +1462,10 @@ function rejectReason(card){
 }
 function bind(){
   root.querySelectorAll('[data-open]').forEach(b=>b.onclick=()=>{sheet=b.dataset.open;if(sheet==='pause')pauseGameTimers();render();focusSheet();});
+  root.querySelectorAll('[data-forget]').forEach(b=>b.onclick=()=>{const answer=b.dataset.forget;forgetAsked=answer==='ask';
+    // A new book: the memory goes, and with it the duel tallies it was partly built from.
+    if(answer==='yes'){tavernMemory=forgetLiving();settings.duelRecords={};settings.charactersMet={};settings.heardBanter=[];saveSettings(settings);clearSavedMatch();sheet=null;rerollDuelFeature();}
+    render();if(sheet==='book')requestAnimationFrame(()=>root.querySelector(answer==='ask'?'[data-forget="no"]':'[data-forget="ask"]')?.focus({preventScroll:true}));});
   root.querySelectorAll('[data-close-sheet]').forEach(b=>b.onclick=closeSheet);
   root.querySelectorAll('[data-pause-nav]').forEach(b=>b.onclick=()=>{sheet=b.dataset.pauseNav;render();focusSheet();});
   root.querySelector('[data-sheet-backdrop]')?.addEventListener('click',event=>{if(event.target===event.currentTarget)closeSheet();});
@@ -1437,14 +1540,14 @@ function bindHand(){
     card.onpointercancel=e=>finish(e,true);
   });
 }
-function closeSheet(){const opener=sheet;sheet=view==='game'&&['rules','settings'].includes(opener)?'pause':null;if(view==='home'){audioSystem.stopAmbience();audioSystem.stopMusic();}render();if(opener==='pause')resumeGameTimers();requestAnimationFrame(()=>root.querySelector(`[data-open="${opener}"]`)?.focus({preventScroll:true}));}
+function closeSheet(){const opener=sheet;forgetAsked=false;sheet=view==='game'&&['rules','settings'].includes(opener)?'pause':null;if(view==='home'){audioSystem.stopAmbience();audioSystem.stopMusic();}render();if(opener==='pause')resumeGameTimers();requestAnimationFrame(()=>root.querySelector(`[data-open="${opener}"]`)?.focus({preventScroll:true}));}
 document.addEventListener('visibilitychange',()=>{if(document.hidden)pauseGameTimers();else if(view==='game'&&!sheet)resumeGameTimers();});
 document.addEventListener('keydown',event=>{if(!sheet)return;if(event.key==='Escape'){event.preventDefault();closeSheet();return;}if(event.key!=='Tab')return;const dialog=root.querySelector('[role="dialog"]');if(!dialog)return;const focusable=[...dialog.querySelectorAll('button:not([disabled]),input:not([disabled]),[tabindex]:not([tabindex="-1"])')];if(!focusable.length)return;const first=focusable[0],last=focusable.at(-1);if(event.shiftKey&&document.activeElement===first){event.preventDefault();last.focus();}else if(!event.shiftKey&&document.activeElement===last){event.preventDefault();first.focus();}});
 
 if('serviceWorker'in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
 function registerWebMCP(){const context=document.modelContext;if(!context?.registerTool)return;try{void Promise.resolve(context.registerTool({name:'read_game_state',title:'Read RUNES game',description:'Read the current RUNES match status.',inputSchema:{type:'object',properties:{},additionalProperties:false},annotations:{readOnlyHint:true,untrustedContentHint:false},execute(){return session?{mode:session.mode,phase:session.phase,round:session.round,totalRounds:session.totalRounds,suddenDeath:session.suddenDeath,scores:session.scores,currentPlayer:currentPlayer(state).name,activeColor:state.activeColor,humanCardCount:state.players[0].hand.length,opponents:state.players.slice(1).map(p=>({name:p.name,cardCount:p.hand.length}))}:{phase:'home'};}})).catch(()=>{});}catch{}}
 // Read-only snapshot for automated playtests and support; it exposes no controls.
-window.RunesQA=Object.freeze({snapshot:()=>({view,sheet,motionLocked,pendingAction:!!pendingAction,pendingBotTurn:!!pendingBotTurn,roundResultVisible,selected,hint,sessionPhase:session?.phase||null,turn:state?.turn??null,current:state?currentPlayer(state).id:null,blockAiUntil:Math.max(0,blockAiUntil-Date.now()),voice:audioSystem.voiceName||null,voiceInterruptions:audioSystem.voiceInterruptions||0,guests:tavernGuests?Object.fromEntries(Object.entries(tavernGuests.seats).map(([seat,item])=>[seat,item.id])):null,guestFaces:tavernGuests?Object.fromEntries(Object.entries(tavernGuests.seats).map(([seat,item])=>[seat,item.face])):null,guestSpeaking:!!tavernGuests?.speaking,characterExpression:isAuthoredDuel()?characterExpression:null,characterCaption:characterCaptionLine||null,quip:quip?{player:quip.player,text:quip.text,guest:!!quip.guest}:null})});
+window.RunesQA=Object.freeze({memory:()=>structuredClone(tavernMemory),living:()=>session?.living?structuredClone({...session.living,director:livingDirector?.snapshot()||null}):null,snapshot:()=>({view,sheet,motionLocked,pendingAction:!!pendingAction,pendingBotTurn:!!pendingBotTurn,roundResultVisible,selected,hint,sessionPhase:session?.phase||null,turn:state?.turn??null,current:state?currentPlayer(state).id:null,blockAiUntil:Math.max(0,blockAiUntil-Date.now()),voice:audioSystem.voiceName||null,voiceInterruptions:audioSystem.voiceInterruptions||0,guests:tavernGuests?Object.fromEntries(Object.entries(tavernGuests.seats).map(([seat,item])=>[seat,item.id])):null,guestFaces:tavernGuests?Object.fromEntries(Object.entries(tavernGuests.seats).map(([seat,item])=>[seat,item.face])):null,guestSpeaking:!!tavernGuests?.speaking,characterExpression:isAuthoredDuel()?characterExpression:null,characterCaption:characterCaptionLine||null,quip:quip?{player:quip.player,text:quip.text,guest:!!quip.guest}:null})});
 // Developer hooks (console only). Each acts only while that character is at the table.
 function characterDebug(id,extra={}){
   const pack=AUTHORED_CHARACTERS[id],active=()=>authoredPack()?.id===id&&characterController;

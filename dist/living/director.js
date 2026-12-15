@@ -1,0 +1,93 @@
+// The host of the evening. It looks at what just happened and at what the tavern
+// remembers, and decides whether anybody has something worth saying. Most of the time
+// nobody does: one greeting, at most one remark a hand, a conversation now and then,
+// and a parting word on the slip. The voiced director (duel/tavern-director.js) keeps
+// the ordinary talk; the two never speak over each other (app.js holds one floor).
+import { bondOf, habitsOf, pairKey, blankPerson, rememberLine } from './memory.js';
+import { GREETINGS, HOME_LINES, MOMENTS, PARTINGS, SCENES } from './lines.js';
+
+export const PACE=Object.freeze({greet:.85,scene:.4,scenesPerMatch:2,perHand:1,perMatch:5,quiet:7000,lineRest:6,sceneRest:10,chance:{1:.35,2:.7,3:1}});
+const DAY=86400000;
+const fill=(text,values)=>text.replace(/\{(\w+)\}/g,(_,key)=>values[key]??'');
+
+// Everything a condition may ask. Built for one person (id) at one moment.
+export function contextFor(memory,id,{now=Date.now(),hour=new Date(now).getHours(),colourName=key=>key,...extra}={}){
+  const p=memory.people[id]||blankPerson(),habit=habitsOf(memory),of=who=>memory.people[who]||blankPerson();
+  const mark=k=>{const found=p.marks.find(item=>item.k===k&&item.m===p.met);return found?{n:found.n}:null;};
+  return {p,last:p.last,bond:bondOf(p),meetings:p.played+p.sat,days:p.lastAt?Math.floor((now-p.lastAt)/DAY):0,hour,of,
+    habit:{...habit,favourite:habit.favourite?colourName(habit.favourite):null},mark,walkout:p.marks.some(item=>item.k==='walkout'&&item.m>p.met),
+    // Word gets around: a Duel someone else had with you in the last few evenings.
+    beatenBy:who=>who!==id&&of(who).last?.mode==='duel'&&of(who).last.theirs&&now-of(who).last.at<7*DAY,
+    beat:who=>who!==id&&of(who).last?.mode==='duel'&&of(who).last.won&&now-of(who).last.at<7*DAY,
+    owes:(by,on)=>{const pair=memory.pairs[pairKey(by,on)];return !!pair&&pair.last===by&&pair.blows[by]>pair.blows[on];},
+    nights:(a,b)=>memory.pairs[pairKey(a,b)]?.nights||0,
+    tavernWins:memory.tavern.won,tavernWon:memory.tavern.won>0,lastTavernWon:!!Object.values(memory.people).reduce((latest,item)=>item.last?.mode==='tavern'&&(!latest||item.last.at>latest.at)?item.last:latest,null)?.won,...extra};
+}
+
+export function createLivingDirector({memory,random=Math.random,now=()=>Date.now(),clock=()=>Date.now(),colourName,initial=null}={}){
+  const said=new Set(initial?.said||[]);let spokenThisHand=initial?.spokenThisHand||0,spoken=initial?.spoken||0,scenes=initial?.scenes||0,greeted=!!initial?.greeted,lastAt=-Infinity;
+  const rested=(id,rest)=>{const at=memory.lines[id];return !said.has(id)&&(at===undefined||memory.evenings+1-at>=rest);};
+  // The most particular thing that is true wins; equals are drawn at random.
+  function choose(entries,context,rest){
+    const fits=[];for(const entry of entries||[]){const [id,face,en,he,when,weight=1]=entry;if(!rested(id,rest))continue;const ok=when(context);if(ok)fits.push({id,face,en,he,weight,values:{...(typeof ok==='object'?ok:{}),...(context.n?{n:context.n}:{})}});}
+    if(!fits.length)return null;const top=Math.max(...fits.map(item=>item.weight)),pool=fits.filter(item=>item.weight>=top-.5);return pool[Math.floor(random()*pool.length)];
+  }
+  const words=(id,guest,choice)=>({id,guest,face:choice.face,captions:{en:fill(choice.en,choice.values),he:fill(choice.he,choice.values)}});
+  const note=id=>{said.add(id);rememberLine(memory,id);lastAt=clock();};
+  const context=(id,extra={})=>contextFor(memory,id,{now:now(),colourName,...extra});
+
+  // Sitting down. Whoever has the most particular thing to say says it; newcomers get the
+  // usual welcome (null: the caller plays the recorded introduction instead).
+  function greet(ids,{force=false}={}){
+    if(greeted)return null;greeted=true;if(!force&&random()>PACE.greet)return null;
+    const options=ids.map(id=>({id,choice:choose(GREETINGS[id],context(id),PACE.lineRest)})).filter(item=>item.choice);if(!options.length)return null;
+    const top=Math.max(...options.map(item=>item.choice.weight)),best=options.filter(item=>item.choice.weight===top),pick=best[Math.floor(random()*best.length)];
+    note(pick.choice.id);return [words(pick.choice.id,pick.id,pick.choice)];
+  }
+  // A conversation, if this company has a real reason for one tonight.
+  function scene(ids,{force=null}={}){
+    if(ids.length<2||scenes>=PACE.scenesPerMatch||(!force&&clock()-lastAt<PACE.quiet*2))return null;
+    const fits=SCENES.filter(item=>force?item.id===force:item.cast.every(id=>ids.includes(id))&&rested(item.id,PACE.sceneRest)).map(item=>{const c=context(item.cast[0]),ok=force?item.when(c)||{}:item.when(c);return ok&&(force||!item.also||item.also(c))?{item,values:typeof ok==='object'?ok:{}}:null;}).filter(Boolean);
+    if(!fits.length||(!force&&random()>PACE.scene))return null;
+    const {item,values}=fits[Math.floor(random()*fits.length)];scenes++;note(item.id);
+    return item.lines.map(([guest,face,en,he,pause],index)=>({id:`${item.id}_${index}`,guest,face,pause:index?pause??600:0,captions:{en:fill(en,values),he:fill(he,values)}}));
+  }
+  // Something just happened to you, by you or in front of them. `seats` maps a seat to a person.
+  function moment(event,seats,{quietTable=true}={}){
+    const actor=event.actor==='p0'?'you':seats[event.actor],victim=event.victim==='p0'?'you':seats[event.victim],here=Object.values(seats);
+    if(event.end||(actor!=='you'&&victim!=='you'))return null;
+    if(spokenThisHand>=PACE.perHand||spoken>=PACE.perMatch||(clock()-lastAt<PACE.quiet&&event.w<3)||!quietTable)return null;
+    if(random()>(PACE.chance[event.w]??.5))return null;
+    // The person it happened with speaks first; otherwise somebody who watched.
+    const tries=[];if(actor==='you'&&victim&&victim!=='you')tries.push([victim,`you_${event.k}`]);if(victim==='you'&&actor)tries.push([actor,`i_${event.k}`]);
+    if(actor==='you')for(const id of here.toSorted(()=>random()-.5))if(id!==victim)tries.push([id,`saw_${event.k}`]);
+    for(const [id,k] of tries){const choice=choose(MOMENTS[id],context(id,{k,n:event.n}),3);if(!choice)continue;spoken++;spokenThisHand++;note(choice.id);return [words(choice.id,id,choice)];}
+    return null;
+  }
+  // The word on the final slip.
+  function parting(ids,summary,{champion=null}={}){
+    const order=[...ids].sort((a,b)=>(b===champion)-(a===champion)),options=order.map(id=>{const extra={won:summary.won,theirs:champion===id,margin:summary.margin,kind:summary.kind,kinds:summary.kinds,duel:summary.mode==='duel',page:k=>summary.pages.some(page=>page.k===k&&(!page.who.length||page.who.includes(id)))};return {id,choice:choose(PARTINGS[id],context(id,extra),2)};}).filter(item=>item.choice);
+    if(!options.length)return null;const top=Math.max(...options.map(item=>item.choice.weight)),pick=options.find(item=>item.choice.weight===top);note(pick.choice.id);return words(pick.choice.id,pick.id,pick.choice);
+  }
+  return Object.freeze({greet,scene,moment,parting,beginHand(){spokenThisHand=0;},busy(){lastAt=clock();},snapshot:()=>({said:[...said],spokenThisHand,spoken,scenes,greeted})});
+}
+
+// Who looks up when you come in: unfinished business first, then whoever has missed you.
+export function homeGuest(memory,ids,{now=Date.now(),random=Math.random}={}){
+  const weights=ids.map(id=>{const p=memory.people[id];if(!p?.met)return 1;const days=(now-p.lastAt)/DAY;return 1+(p.last?.mode==='duel'?1.5:0)+(Math.abs(p.streak)>=2?1.5:0)+(days>=7?1:0);});
+  let roll=random()*weights.reduce((a,b)=>a+b,0);for(let i=0;i<ids.length;i++){roll-=weights[i];if(roll<0)return ids[i];}return ids.at(-1);
+}
+export function homeLine(memory,id,language='en',{now=Date.now()}={}){
+  if(!memory.people[id]?.met||!HOME_LINES[id])return null;const c=contextFor(memory,id,{now});
+  const fits=HOME_LINES[id].filter(([,,when])=>when(c)),top=Math.max(...fits.map(item=>item[3]));
+  // The same line all day, another one tomorrow.
+  const pool=fits.filter(item=>item[3]===top),pick=pool[Math.floor(now/DAY)%Math.max(1,pool.length)];return pick?pick[language==='he'?1:0]:null;
+}
+
+// What an opponent could fairly know about you before a card is dealt: habits anyone
+// at the table has seen, as two small leanings. Nothing about this hand. Bramm never learns.
+const READERS=new Set(['edrin','veyra','gorvan','bounty_hunter','ragna']);
+export function readOf(memory,id){
+  if(!READERS.has(id))return null;const p=memory.people[id],habit=habitsOf(memory);if(!p||p.played+p.sat<2)return null;
+  const read={...(habit.favourite?{favourite:habit.favourite}:{}),...(habit.returns?{returns:true}:{}),...(habit.takes?{takes:true}:{})};return Object.keys(read).length?read:null;
+}

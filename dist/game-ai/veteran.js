@@ -25,6 +25,7 @@ export const VETERAN_PROFILE=Object.freeze({
   jitter:1.5,
   actionTempo:0,           // pressure profiles: extra appetite for tempo cards…
   pressure:0,              // …and for punishing a short hand
+  plain:0,asks:0,courtesy:0,show:0,grudge:0,
   planNodes:0,planDepth:8,shedWeight:10,penaltyWeight:3,endFollow:2,endGap:6,wildKept:3,curseKept:2,strandedQuickstep:12,priorWeight:.2,stuckWeight:12,penaltyStuck:6,dangerStuck:1.5,
   samples:10,minSamples:4,thinkBudgetMs:35,lateHand:5,lateOpp:4,rolloutPlies:14,rolloutScale:8,searchPrior:.004,searchMistakeWindow:.04
 });
@@ -74,6 +75,18 @@ export function tableThreats(state,meId){
   }));
 }
 
+// The player whose Curse or Shield last landed on you this hand, or null.
+export function lastBlowBy(state,meId){
+  let curser=null,by=null,lastPlay=null;
+  for(const entry of state.log){
+    if(entry.type==='play')lastPlay=entry.playerId;
+    else if(entry.type==='plus2')curser=entry.playerId;
+    else if(entry.type==='drawPenalty'&&entry.playerId===meId&&curser!==meId)by=curser;
+    else if(entry.type==='stop'&&entry.skipped===meId)by=lastPlay;
+  }
+  return by;
+}
+
 function tableView(state,me,P=null){
   const others=state.players.filter(p=>p.id!==me.id),opp=Math.min(...others.map(p=>p.hand.length));
   // Who plays next, and who would play next if the order turned (public card counts only).
@@ -86,6 +99,8 @@ function tableView(state,me,P=null){
   const target=threats?others.reduce((best,p)=>threats[p.id]>threats[best.id]+1e-9?p:best,others[0]):others.find(p=>p.hand.length===opp);
   const gaps=observedGaps(state,me.id).get(target?.id)||new Set();
   const view={opp,gaps,twoPlayer:n===2,danger:opp<=2,nextCount,prevCount,omen:P?.omenBias?omenColour(state):null};
+  // Who hit you last, if it is their turn next: some characters never let that go (public log only).
+  if(P?.grudge)view.payback=!!next&&lastBlowBy(state,me.id)===next.id;
   if(threats)Object.assign(view,{targetId:target?.id||null,hitThreat:threats[next?.id]??0,prevThreat:threats[prev?.id]??0,maxThreat:Math.max(...Object.values(threats)),hitDanger:nextCount<=2});
   return view;
 }
@@ -97,7 +112,9 @@ export function veteranColour(hand,state,me,{avoid=null,profile=null}={}){
   // A superstitious player leans toward the hand's omen colour when naming one —
   // about one card's worth, never against an empty colour.
   const omen=colour=>view.omen===colour&&counts[colour]>0?profile.omenPick:0;
-  const score=colour=>counts[colour]*10+actions[colour]*2+(view.gaps.has(colour)?(view.danger?12:4):0)-(colour===avoid?1:0)+omen(colour);
+  // Regulars who know you (me.read, from living/director.js) would rather not name the colour you always name.
+  const known=colour=>me.read?.favourite===colour?-6:0;
+  const score=colour=>known(colour)+counts[colour]*10+actions[colour]*2+(view.gaps.has(colour)?(view.danger?12:4):0)-(colour===avoid?1:0)+omen(colour);
   return COLORS.toSorted((a,b)=>score(b)-score(a))[0];
 }
 
@@ -128,6 +145,17 @@ function scoreCard(card,state,me,view,P){
   // Pressure profiles (Ragna) keep the tempo up and punish a short hand.
   if(P.actionTempo&&[TYPES.STOP,TYPES.PLUS,TYPES.PLUS2,TYPES.TAKI].includes(card.type)&&canFollow)score+=P.actionTempo;
   if(P.pressure&&view.opp<=3&&[TYPES.STOP,TYPES.PLUS2,TYPES.TAKI,TYPES.SUPER_TAKI].includes(card.type))score+=P.pressure*(view.opp<=1?1.5:1);
+  // Showmen (Bramm) play the big card because it is big, and the earlier the better.
+  if(P.show&&[TYPES.PLUS2,TYPES.TAKI,TYPES.SUPER_TAKI,TYPES.KING,TYPES.STOP].includes(card.type))score+=n>=3?P.show:P.show*.4;
+  // Small visible habits (v121). Edrin puts down the plain card first; Veyra asks the table questions with her
+  // Runes; Kesh follows his sign; Gorvan finds it rude to strike anyone who is nowhere near winning.
+  if(P.plain&&card.type===TYPES.NUMBER)score+=P.plain;
+  if(P.asks&&card.type===TYPES.CHANGE_COLOR&&!view.danger&&n>=3)score+=P.asks;
+  if(P.courtesy&&[TYPES.PLUS2,TYPES.STOP].includes(card.type)&&view.opp>=4&&n>=2)score-=P.courtesy;
+  // A grudge is settled with the first Curse or Shield that would reach them.
+  if(P.grudge&&view.payback&&[TYPES.PLUS2,TYPES.STOP].includes(card.type))score+=P.grudge;
+  // What they know of you, two-player only: a Curse you usually send back is worth less early; one you always swallow, more.
+  if(me.read&&view.twoPlayer&&card.type===TYPES.PLUS2&&!view.danger)score+=me.read.returns?-5:me.read.takes?4:0;
   // Control profiles (Veyra, Gorvan) keep their answers — a Shield, a Curse, a King —
   // for the moment that needs one, then spend them without hesitation.
   if(P.holdStop&&card.type===TYPES.STOP&&!hit.danger&&hit.opp>3)score-=P.holdStop;
@@ -330,7 +358,7 @@ export function chooseVeteranAction(state,{random=Math.random,profile=VETERAN_PR
 export const PRESSURE_PROFILE=Object.freeze({
   ...VETERAN_PROFILE,
   holdWild:9,holdKing:7,holdCurse:1,curseMidgame:14,curseDanger:32,crossbowPerCard:7,
-  actionTempo:4,pressure:9,mistakeRate:.07,lateOpp:5
+  actionTempo:4,pressure:9,grudge:5,mistakeRate:.07,lateOpp:5
 });
 
 // Kesh: the same fair, public-information judgement, without the look-ahead.
@@ -344,13 +372,13 @@ export const OMEN_PROFILE=Object.freeze({
   samples:0,
   holdWild:7,holdKing:9,holdCurse:4,curseMidgame:9,curseDanger:24,
   jitter:2.5,mistakeRate:.04,mistakeWindow:6,
-  omenBias:3,omenPick:9
+  omenBias:6,omenPick:12
 });
 
 // Voiced guests at a Tavern table play table-strength versions of their Duel AI:
 // the same fair judgement and personality weights, without the look-ahead, and a
 // few more human slips. Personality, not a boss fight in one seat.
-export const TAVERN_VETERAN_PROFILE=Object.freeze({...VETERAN_PROFILE,samples:0,mistakeRate:.12});
+export const TAVERN_VETERAN_PROFILE=Object.freeze({...VETERAN_PROFILE,plain:7,samples:0,mistakeRate:.12});
 export const TAVERN_PRESSURE_PROFILE=Object.freeze({...PRESSURE_PROFILE,samples:0,mistakeRate:.1});
 
 // Veyra: control. The same fair, public-information planner, tuned to disrupt
@@ -363,7 +391,7 @@ export const CONTROL_PROFILE=Object.freeze({
   ...VETERAN_PROFILE,
   samples:6,minSamples:3,thinkBudgetMs:28,
   holdWild:12,holdKing:13,holdCurse:9,curseMidgame:6,curseDanger:30,
-  holdStop:5,disrupt:10,redirect:7,
+  asks:18,holdStop:5,disrupt:10,redirect:7,
   jitter:1.8,mistakeRate:.06,mistakeWindow:5
 });
 // Gorvan: patient. He is comfortable waiting: the most reluctant of the cast to spend
@@ -373,7 +401,7 @@ export const PATIENT_PROFILE=Object.freeze({
   ...VETERAN_PROFILE,
   samples:8,minSamples:4,thinkBudgetMs:30,
   holdWild:17,holdKing:15,holdCurse:10,curseMidgame:4,curseDanger:29,
-  holdStop:4,disrupt:8,redirect:4,
+  courtesy:14,holdStop:4,disrupt:8,redirect:4,
   jitter:1,mistakeRate:.05,mistakeWindow:5
 });
 // The Bounty Hunter: threat assessment. The same fair, public-information planner, tuned to
@@ -391,6 +419,16 @@ export const THREAT_PROFILE=Object.freeze({
   holdStop:5,disrupt:11,redirect:5,
   targeted:true,threatAim:9,wasteControl:7,threatRedirect:8,
   jitter:1.2,mistakeRate:.05,mistakeWindow:5
+});
+// Bramm: the showman. The same fair judgement, spent on being seen. He throws Curses,
+// Crossbows and Kings early because they are the good cards, cannot leave a grudge alone,
+// and keeps nothing back for later — which is exactly how he loses games he was winning.
+// No look-ahead; he has never needed one, he says. He never learns anything about you.
+export const SHOWMAN_PROFILE=Object.freeze({
+  ...VETERAN_PROFILE,samples:0,
+  holdWild:4,holdKing:0,holdCurse:-4,curseMidgame:14,curseDanger:24,crossbowPerCard:8,
+  show:9,grudge:12,actionTempo:2,
+  jitter:2.5,mistakeRate:.1,mistakeWindow:7
 });
 // At a Tavern table: their judgement without the look-ahead, and a few more slips.
 export const TAVERN_THREAT_PROFILE=Object.freeze({...THREAT_PROFILE,samples:0,mistakeRate:.09});
