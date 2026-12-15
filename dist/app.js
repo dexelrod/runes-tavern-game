@@ -14,6 +14,9 @@ import { debugMarkEdrinVoiceMissing, edrinEventFor } from './duel/edrin.js';
 import { RAGNA_DOUBLE_LINES, debugMarkRagnaVoiceMissing, ragnaEventFor } from './duel/ragna.js';
 import { debugMarkKeshVoiceMissing, keshDebugMissingVoices, keshDecisionIsMajor, keshEventFor, keshExpressionURL, keshTellFor, keshUnrecorded } from './duel/kesh.js';
 import { allTavernVoices, createTavernDirector, recommendTavernCompany } from './duel/tavern-director.js';
+import { eveningStory, storyLine, tableLead } from './game-engine/story.js';
+import { nextLesson } from './ui/lessons.js';
+import { drawEvening, shareEvening } from './ui/share-card.js';
 import { duelEventFor } from './duel/authored-pack.js';
 import { debugMarkVeyraVoiceMissing, veyraDebugMissingVoices, VEYRA_ENGLISH_ONLY } from './duel/veyra.js';
 import { debugMarkGorvanVoiceMissing } from './duel/gorvan.js';
@@ -107,6 +110,33 @@ function shieldBlockHTML(){
   const en=isEnglish(),by=state.players.find(p=>p.id===shieldBlock.by),name=by&&by.id!=='p0'?displayName(by):'';
   const title=en?'Blocked':'נחסמתם',sub=name?(en?`${name}’s Shield`:`המגן של ${name}`):(en?'Shield':'מגן');
   return `<div class="shield-block" aria-hidden="true"><span class="shield-block-seal"></span><span class="shield-block-label"><b>${title}</b><small>${sub}</small></span></div>`;
+}
+// v119: learning at the table. `lessonShown` is the slip on the table now; acting on it files it away.
+let lessonShown=null;
+function lessonHTML(){
+  lessonShown=settings.tableLessons&&!hint&&!sheet&&!roundCall&&session?.phase==='round'?nextLesson(state,{taught:settings.lessonsTaught,language:settings.language,colour:colorName}):null;
+  return lessonShown?`<div class="table-lesson" role="note" aria-live="polite">${lessonShown.text}</div>`:'';
+}
+function fileLesson(action){
+  // A loaded Crossbow keeps its slip until it is fired.
+  if(!lessonShown||action.playerId!=='p0'||(lessonShown.id==='loaded'&&action.type===ACTIONS.PLAY))return;
+  settings.lessonsTaught=[...new Set([...(settings.lessonsTaught||[]),lessonShown.id])];lessonShown=null;saveSettings(settings);
+}
+// v119: the last hand of a match is called across the table, with the score that is at stake.
+const ROUND_CALL_MS=2800;
+let roundCall=null,roundCallTimer=null;
+const isLastRound=()=>session?.mode!=='quick'&&(session?.suddenDeath||session?.round===session?.totalRounds);
+function callLastRound(){
+  clearTimeout(roundCallTimer);roundCall=null;if(!isLastRound())return;
+  roundCall={at:performance.now()};blockAiUntil=Math.max(blockAiUntil,Date.now()+2300);const epoch=sessionEpoch;
+  roundCallTimer=setTimeout(()=>{if(epoch!==sessionEpoch)return;roundCall=null;if(view==='game'&&!motionLocked)render();},ROUND_CALL_MS);
+}
+function roundCallHTML(){
+  if(!roundCall||view!=='game')return'';const elapsed=performance.now()-roundCall.at;if(elapsed>ROUND_CALL_MS)return'';
+  const en=isEnglish(),lead=tableLead(session),leader=session.roster.find(p=>p.id===lead.playerId);
+  const title=session.suddenDeath?(en?'One deciding hand':'יד מכרעת'):(en?'Last round':'סיבוב אחרון');
+  const sub=lead.tied?(en?'Level at the top':'שוויון בצמרת'):lead.playerId==='p0'?(en?`You lead by ${lead.margin}`:`אתם מובילים ב־${lead.margin}`):(en?`${displayName(leader)} leads by ${lead.margin}`:`${displayName(leader)} ${isFeminine(leader)?'מובילה':'מוביל'} ב־${lead.margin}`);
+  return `<div class="round-call" style="--rc-t:${-Math.round(elapsed)}ms" role="status"><b>${title}</b><span>${sub}</span></div>`;
 }
 const isVoicedGuest=player=>!!player&&VOICED_GUEST_KEYS.includes(player.nameKey);
 const guestSeatOf=id=>tavernGuests?Object.keys(tavernGuests.seats).find(seat=>tavernGuests.seats[seat].id===id)||null:null;
@@ -230,7 +260,7 @@ let coinsAnimatedFor=-1;
 function revealRoundResult(){roundResultVisible=true;recordDuelResult();feedback('round',settings);persist();render();}
 function startNextHand(){
   feedback('shuffle',settings);deckSettling=true;if(isAuthoredDuel())characterController?.beginRound();resetKeshTellMemory(true);gorvanSfx.pulsed.clear();
-  setSession(startNextRound(session));blockAiUntil=Date.now()+1300;if(tavernGuests){tavernGuests.director.beginRound();for(const seat of Object.keys(tavernGuests.seats))setGuestFace(seat,null);
+  setSession(startNextRound(session));blockAiUntil=Date.now()+1300;callLastRound();if(tavernGuests){tavernGuests.director.beginRound();for(const seat of Object.keys(tavernGuests.seats))setGuestFace(seat,null);
     // v109: a new hand is a natural moment for a word or a longer conversation (the game does not wait for it).
     const epoch=sessionEpoch,timer=setTimeout(()=>{if(epoch===sessionEpoch&&!isPaused())tavernEvent('round_start',{});},settings.reducedMotion?400:1500);characterSequenceTimers.push(timer);}
   if(session.mode==='duel')setDuelReaction('drink',duelLine('drink'),true);
@@ -280,7 +310,7 @@ if(!saved){const epoch=sessionEpoch,firstEncounter=!settings.charactersMet?.[pac
   if(sting){gorvanSfx.entranceAt=performance.now();audioSystem.play('gorvanEntrance',{delay:settings.reducedMotion?150:1100});}
   const timer=setTimeout(()=>{if(epoch!==sessionEpoch)return;if(isBrammDuel())runCharacter('intro',{},true);else{const spoken=runCharacter('intro',{firstEncounter,titleStep,raised:isRagnaDuel()&&ragnaStakesRaised},true);ragnaStakesRaised=false;settings.charactersMet={...(settings.charactersMet||{}),[pack.id]:true};if(titleStep&&String(spoken?.id||'').startsWith('title_'))settings.gorvanTitleStep=titleStep;saveSettings(settings);}},settings.reducedMotion?350:pack.introDelay+(sting?900:0));characterSequenceTimers.push(timer);}}scheduleGame();scheduleDuelIdle();
 }
-function commitAction(action){const beforeTurn=state?.turn,beforeTop=state?topCard(state)?.id:null;if(action.type===ACTIONS.DRAW&&action.playerId==='p0')blockAiUntil=Date.now()+500;try{transport.submitAction(action);selected=null;}catch(error){const advanced=!!state&&(state.turn!==beforeTurn||topCard(state)?.id!==beforeTop);console.error('Game action or update failed',error);hint=advanced?'':(isEnglish()?'You cannot play that card now':'אי אפשר לשחק את הקלף הזה עכשיו');if(!advanced)feedback('invalid',settings);render();if(advanced)scheduleGame();else setTimeout(()=>{hint='';render();},850);}}
+function commitAction(action){fileLesson(action);const beforeTurn=state?.turn,beforeTop=state?topCard(state)?.id:null;if(action.type===ACTIONS.DRAW&&action.playerId==='p0')blockAiUntil=Date.now()+500;try{transport.submitAction(action);selected=null;}catch(error){const advanced=!!state&&(state.turn!==beforeTurn||topCard(state)?.id!==beforeTop);console.error('Game action or update failed',error);hint=advanced?'':(isEnglish()?'You cannot play that card now':'אי אפשר לשחק את הקלף הזה עכשיו');if(!advanced)feedback('invalid',settings);render();if(advanced)scheduleGame();else setTimeout(()=>{hint='';render();},850);}}
 function submit(action){
   if(motionLocked)return;
   if(![ACTIONS.PLAY,ACTIONS.DRAW].includes(action.type)||state?.phase!=='playing'){commitAction(action);return;}
@@ -1063,6 +1093,7 @@ function roundMarkerHTML(){
   if(session.mode==='quick')return'';
   const en=isEnglish();
   const notches=`<span class="round-notches" aria-hidden="true">${Array.from({length:session.totalRounds},(_,i)=>`<i class="${i+1<session.round||session.suddenDeath?'done':i+1===session.round?'now':''}"></i>`).join('')}</span>`;
+  if(!session.suddenDeath&&session.round===session.totalRounds)return `<div class="round-marker">${notches}<span>${en?'Last round':'סיבוב אחרון'}</span></div>`;
   if(session.suddenDeath)return `<div class="round-marker">${notches}<span>${en?'Tied · one deciding hand':'שוויון · יד מכרעת'}</span></div>`;
   return `<div class="round-marker">${notches}<span>${en?`Round <bdi>${session.round}</bdi> of <bdi>${session.totalRounds}</bdi>`:`סיבוב <bdi>${session.round}</bdi> מתוך <bdi>${session.totalRounds}</bdi>`}</span></div>`;
 }
@@ -1101,7 +1132,7 @@ function gameHTML(){
   // Play-by-play notes ("Bramm takes 2", "Nothing matches — draw a card") are optional; on by default they stay hidden.
   const strip=settings.hideTableMessages?'':actionStripText();
   const arrows=directionRingHTML();
-  const shellClass=['app-shell','screen-game',`mode-${session.mode}`,`seats-${opponents.length}`,figures?'with-figures':'',isAuthoredDuel()?`character-duel ${authoredPack().id}-duel`:'',session.suddenDeath?'sudden-death':'',state.taki?.open?'crossbow-armed':'',state.phase==='playing'&&state.players.some(p=>p.hand.length===1)?'one-card-tension':'',session.phase!=='round'?'round-complete':'',session.phase!=='round'&&roundResultVisible?'round-over':'',settings.reducedMotion?'reduced-motion':''].filter(Boolean).join(' ');
+  const shellClass=['app-shell','screen-game',`mode-${session.mode}`,`seats-${opponents.length}`,figures?'with-figures':'',isAuthoredDuel()?`character-duel ${authoredPack().id}-duel`:'',session.suddenDeath?'sudden-death':'',session.mode==='quick'?'':`hour-${session.suddenDeath?6:Math.min(5,session.round)}`,state.taki?.open?'crossbow-armed':'',state.phase==='playing'&&state.players.some(p=>p.hand.length===1)?'one-card-tension':'',session.phase!=='round'?'round-complete':'',session.phase!=='round'&&roundResultVisible?'round-over':'',settings.reducedMotion?'reduced-motion':''].filter(Boolean).join(' ');
   return `<main class="${shellClass}" dir="${direction()}" style="--active:${colorHex[state.activeColor]||'#b78b45'};--taki-color:${colorHex[state.taki?.color]||'#b0832f'}">${worldSceneHTML(session.mode==='duel'?'duel':'game')}<section class="game ${isHumanTurn?'human-turn':'waiting'}">
     <header class="game-head"><button class="icon-button rune-menu" data-open="pause" aria-label="${en?'Pause and menu':'השהיה ותפריט'}"><i></i><i></i><i></i></button>${roundMarkerHTML()}${headScoreHTML()}</header>
     <div class="board" data-speed-bots>
@@ -1116,11 +1147,12 @@ function gameHTML(){
     <footer class="hand-area ${isHumanTurn?'your-turn':''} ${shieldBlock?'shield-blocked':''}"${shieldBlock?` style="--sb-t:${-Math.round(performance.now()-shieldBlock.at)}ms"`:''}>
       ${playerPlaceHTML(human)}
       ${shieldBlockHTML()}
+      ${lessonHTML()}
       ${hint?`<div class="turn-whisper" role="status">${hint}</div>`:''}
       ${quip?.player==='p0'?`<div class="human-quip">${quip.text}</div>`:''}
       <div class="hand-frame"><span class="hand-overflow hand-overflow-start" aria-hidden="true"></span><div class="hand ${state.taki?.open?'taki-active':''} ${settings.playableHints?'hints':''}" data-hand-anchor role="group" aria-label="${en?`Your hand, ${cardCountLabel(shown.length)}`:`היד שלכם, ${cardCountLabel(shown.length)}`}">${handCards}</div><span class="hand-overflow hand-overflow-end" aria-hidden="true"></span></div>
     </footer>
-    ${resultStageHTML()}
+    ${roundCallHTML()}${resultStageHTML()}
   </section>${choiceHTML()}${sheetHTML()}</main>`;
 }
 /* Round results stay on the table: seats reveal their hands, coins move to
@@ -1144,13 +1176,32 @@ function summaryHTML(){
     const actions=session.mode==='duel'
       ?`<button class="primary-button" data-rematch>${en?'Rematch':'דו־קרב חוזר'}</button><button class="secondary-button" data-choose-opponent>${en?'Another opponent':'יריב אחר'}</button><button class="text-button" data-home>${en?'Leave the table':'לצאת מהשולחן'}</button>`
       :`<button class="primary-button" data-tavern>${en?'Another evening':'ערב נוסף'}</button><button class="text-button" data-home>${en?'Leave the table':'לצאת מהשולחן'}</button>`;
-    return `<div class="result-slip ${slipEnter} final-slip ${session.championId==='p0'?'you-won':''}" role="dialog" aria-labelledby="result-title"><small>${session.mode==='duel'?(en?'Final score':'תוצאה סופית'):(en?'End of the evening':'סוף הערב')}</small><h2 id="result-title">${title}</h2><ol class="standings">${scoreRows}</ol><div class="result-actions">${actions}</div></div>`;
+    const story=eveningStory(session),share=`<button class="secondary-button" data-share-evening>${session.mode==='duel'?(en?'Share the Duel':'לשתף את הדו־קרב'):(en?'Share the evening':'לשתף את הערב')}</button>`;
+    const hands=story?`<ol class="evening-rounds" aria-label="${en?'Who won each round':'מי ניצח בכל סיבוב'}">${story.rounds.map(hand=>{const who=session.roster.find(p=>p.id===hand.winnerId);return `<li class="${hand.winnerId===session.championId?'won':''}"><b${nameFitAttr(playerKey(who))}>${displayName(who)}</b><bdi>+${hand.points}</bdi></li>`;}).join('')}</ol>`:'';
+    return `<div class="result-slip ${slipEnter} final-slip ${session.championId==='p0'?'you-won':''}" role="dialog" aria-labelledby="result-title"><small>${session.mode==='duel'?(en?'Final score':'תוצאה סופית'):(en?'End of the evening':'סוף הערב')}</small><h2 id="result-title">${title}</h2>${story?`<p class="evening-story">${storyLine(story,settings.language)}</p>`:''}<ol class="standings">${scoreRows}</ol>${hands}<div class="result-actions">${actions.replace('<button class="text-button"',`${share}<button class="text-button"`)}</div></div>`;
   }
   const losers=session.roster.filter(p=>p.id!==result.winnerId);
   const breakdown=losers.map(p=>`<span><small${nameFitAttr(playerKey(p))}>${displayName(p)}</small><bdi>${result.remaining[p.id]}</bdi></span>`).join('<i aria-hidden="true">+</i>');
   const nextLabel=session.suddenDeath?(en?'Play the deciding hand':'ליד המכרעת'):(en?'Next round':'לסיבוב הבא');
   const kicker=result.suddenDeath?(en?'Deciding hand':'יד מכרעת'):(en?`Round <bdi>${result.round}</bdi> of <bdi>${session.totalRounds}</bdi>`:`סיבוב <bdi>${result.round}</bdi> מתוך <bdi>${session.totalRounds}</bdi>`);
   return `<div class="result-slip ${slipEnter} round-slip" role="dialog" aria-labelledby="result-title"><small>${kicker}</small><h2 id="result-title">${winnerLine(winner)}</h2><div class="tally"><div class="tally-sum">${breakdown}</div><strong class="tally-total"><bdi>+${result.points}</bdi></strong></div>${session.suddenDeath?`<p class="tie-note">${en?'Tied at the top — one more hand decides it.':'שוויון בראש הטבלה — יד אחת נוספת תכריע.'}</p>`:''}<ol class="standings compact">${scoreRows}</ol><div class="result-actions"><button class="primary-button" data-next>${nextLabel}</button><button class="text-button" data-home>${en?'Save and leave':'לשמור ולצאת'}</button></div></div>`;
+}
+// The finished match as a picture: the faces are the ones sitting there right now.
+let sharing=false;
+async function shareTonight(button){
+  const story=eveningStory(session);if(!story||sharing)return;sharing=true;button.setAttribute('aria-busy','true');
+  const en=isEnglish(),epoch=sessionEpoch,shortName=player=>NAME_FORMS[playerKey(player)]?.[en?'en':'he'].at(-1)||displayName(player);
+  const figures=[...root.querySelectorAll('.seats .seat-figure img')].map(image=>({src:image.currentSrc||image.src,seat:image.closest('.seat-figure').getBoundingClientRect(),art:image.getBoundingClientRect()}));
+  const address=location.host+location.pathname.replace(/(index\.html)?$/,'').replace(/\/$/,''),line=storyLine(story,settings.language),title=root.querySelector('#result-title')?.textContent||'RUNES';
+  let outcome='failed';
+  try{
+    const blob=await drawEvening({rtl:!en,kicker:`${session.mode==='duel'?(en?'A Duel at the tavern':'דו־קרב בפונדק'):(en?'An evening at the tavern':'ערב בפונדק')} · ${new Date().toLocaleDateString(en?'en-GB':'he-IL',{day:'numeric',month:'long',year:'numeric'})}`,title,line,address,figures,
+      rows:standings(session).map(p=>({name:displayName(p),score:p.score,won:p.id===session.championId})),
+      rounds:story.rounds.map(hand=>({name:shortName(session.roster.find(p=>p.id===hand.winnerId)),points:hand.points,won:hand.winnerId===session.championId}))});
+    if(blob)outcome=await shareEvening(blob,{title:'RUNES',text:`${title} ${line}`,url:`${location.origin}${location.pathname}`});
+  }catch(error){console.warn('Sharing the evening failed',error);}
+  sharing=false;if(epoch!==sessionEpoch||!button.isConnected)return;button.removeAttribute('aria-busy');
+  if(outcome==='saved')button.textContent=en?'Picture saved':'התמונה נשמרה';else if(outcome==='failed')button.textContent=en?'Couldn’t make the picture':'לא הצלחנו ליצור את התמונה';
 }
 /* ------------------------------ Sheets ------------------------------ */
 let lastSheetShown=null;
@@ -1169,19 +1220,19 @@ function pauseHTML(){
 function rulesHTML(){
   const en=isEnglish(),cards=en?[
     ['shield.svg','Shield','The next player loses their turn. In a Duel, you play again.'],
-    ['curse-plus-2.svg','Curse','Takes the place of the Two. The next player draws 2 — unless they answer with a Curse (the penalty grows) or a King (it’s cancelled).'],
+    ['curse-plus-2.svg','Curse','Takes the place of the Two. The next player draws 2 — unless they answer with a Curse (the penalty grows) or a King (it’s cancelled). It can be your last card: you win once the Curse stops, unless it comes all the way back to you.'],
     ['turnabout.svg','Turnabout','Reverses the order of play. No effect in a Duel.'],
     ['quickstep.svg','Quickstep','Play one more card. It can’t be your last card.'],
-    ['crossbow.svg','Crossbow','Loads its colour: keep playing cards of that colour, then Fire. Only the last action card counts.'],
+    ['crossbow.svg','Crossbow','Loads its colour: keep playing cards of that colour, then Fire. Only the last action card counts. Fired with nothing after it, it stays loaded for the next player.'],
     ['runed-crossbow.svg','Runed Crossbow','A Crossbow in the current colour. Played on a fresh table, you choose the colour.'],
     ['rune.svg','Rune','Play it on anything and choose the colour.'],
     ['king.svg','King','Cancels everything — even a Curse — and gives you a free play of any card.']
   ]:[
     ['shield.svg','מגן','השחקן הבא מפסיד את התור. בדו־קרב משחקים שוב.'],
-    ['curse-plus-2.svg','קללה','תופסת את מקומו של ה־2. השחקן הבא לוקח 2 קלפים — אלא אם הוא עונה בקללה (והעונש גדל) או במלך (שמבטל אותו).'],
+    ['curse-plus-2.svg','קללה','תופסת את מקומו של ה־2. השחקן הבא לוקח 2 קלפים — אלא אם הוא עונה בקללה (והעונש גדל) או במלך (שמבטל אותו). היא יכולה להיות הקלף האחרון: מנצחים כשהקללה נעצרת, אלא אם היא חוזרת עד אליכם.'],
     ['turnabout.svg','שינוי כיוון','הופך את סדר המשחק. בדו־קרב אין לו השפעה.'],
     ['quickstep.svg','צעד זריז','משחקים קלף נוסף. הוא לא יכול להיות הקלף האחרון.'],
-    ['crossbow.svg','קשת','דורכת את הצבע שלה: ממשיכים לשחק קלפים בצבע הזה ואז יורים. רק קלף הפעולה האחרון פועל.'],
+    ['crossbow.svg','קשת','דורכת את הצבע שלה: ממשיכים לשחק קלפים בצבע הזה ואז יורים. רק קלף הפעולה האחרון פועל. קשת שנורתה בלי קלף אחריה נשארת דרוכה לשחקן הבא.'],
     ['runed-crossbow.svg','קשת רונית','קשת בצבע הפעיל. על שולחן חופשי בוחרים את הצבע.'],
     ['rune.svg','רונה','אפשר לשחק אותה על כל קלף ולבחור צבע.'],
     ['king.svg','מלך','מבטל הכול — גם קללה — ומעניק מהלך חופשי עם כל קלף.']
@@ -1200,8 +1251,8 @@ function sheetHTML(){
 }
 function settingsHTML(){
   const en=isEnglish(),c=en
-    ?{title:'Settings',language:'Language',sound:'Sound',gameSounds:'Game sounds',music:'Music',ambience:'Tavern ambience',gameplay:'Table',dialogue:'Character voices & reactions',tavernGuests:'Voiced characters at the Tavern',pickGuests:'Choose your Tavern opponents',pickGuestsBlocked:'Needs voiced characters at the Tavern',guestModes:{off:'Off',often:'On'},captions:'Captions',hints:'Highlight playable cards',tableMessages:'Hide table messages',accessibility:'Comfort',haptics:'Vibration',motion:'Reduce motion',contrast:'High card contrast',close:'Done',on:'On',off:'Off'}
-    :{title:'הגדרות',language:'שפה',sound:'צליל',gameSounds:'צלילי משחק',music:'מוזיקה',ambience:'אווירת פונדק',gameplay:'שולחן',dialogue:'קולות ותגובות של דמויות',tavernGuests:'דמויות מדברות במשחק הפונדק',pickGuests:'בחירת יריבים למשחק הפונדק',pickGuestsBlocked:'דורש דמויות מדברות במשחק הפונדק',guestModes:{off:'כבוי',often:'פועל'},captions:'כתוביות',hints:'הדגשת קלפים שאפשר לשחק',tableMessages:'הסתרת הודעות שולחן',accessibility:'נוחות',haptics:'רטט',motion:'צמצום תנועה',contrast:'ניגודיות גבוהה בקלפים',close:'סיום',on:'פועל',off:'כבוי'};
+    ?{title:'Settings',language:'Language',sound:'Sound',gameSounds:'Game sounds',music:'Music',ambience:'Tavern ambience',gameplay:'Table',dialogue:'Character voices & reactions',tavernGuests:'Voiced characters at the Tavern',pickGuests:'Choose your Tavern opponents',pickGuestsBlocked:'Needs voiced characters at the Tavern',guestModes:{off:'Off',often:'On'},captions:'Captions',lessons:'Explain cards as they come up',hints:'Highlight playable cards',tableMessages:'Hide table messages',accessibility:'Comfort',haptics:'Vibration',motion:'Reduce motion',contrast:'High card contrast',close:'Done',on:'On',off:'Off'}
+    :{title:'הגדרות',language:'שפה',sound:'צליל',gameSounds:'צלילי משחק',music:'מוזיקה',ambience:'אווירת פונדק',gameplay:'שולחן',dialogue:'קולות ותגובות של דמויות',tavernGuests:'דמויות מדברות במשחק הפונדק',pickGuests:'בחירת יריבים למשחק הפונדק',pickGuestsBlocked:'דורש דמויות מדברות במשחק הפונדק',guestModes:{off:'כבוי',often:'פועל'},captions:'כתוביות',lessons:'הסבר על קלפים תוך כדי משחק',hints:'הדגשת קלפים שאפשר לשחק',tableMessages:'הסתרת הודעות שולחן',accessibility:'נוחות',haptics:'רטט',motion:'צמצום תנועה',contrast:'ניגודיות גבוהה בקלפים',close:'סיום',on:'פועל',off:'כבוי'};
   const toggle=(label,key)=>`<div class="setting-row toggle-row"><span class="setting-label" id="setting-${key}">${label}</span><button class="switch ${settings[key]?'on':''}" role="switch" data-toggle="${key}" aria-labelledby="setting-${key}" aria-checked="${!!settings[key]}"><i aria-hidden="true"></i><span class="switch-state">${settings[key]?c.on:c.off}</span></button></div>`;
   const audio=(label,key,volumeKey)=>{const value=Math.round((settings[volumeKey]??0)*100);return `<div class="setting-row audio-row ${settings[key]?'':'muted'}"><span class="setting-label" id="setting-${key}">${label}</span><div class="audio-controls"><input id="volume-${volumeKey}" type="range" min="0" max="100" step="5" value="${value}" style="--value:${value}%" data-volume="${volumeKey}" data-channel="${key}" aria-labelledby="setting-${key}" aria-valuetext="${value}%"><output for="volume-${volumeKey}"><bdi>${value}%</bdi></output><button class="switch ${settings[key]?'on':''}" role="switch" data-toggle="${key}" aria-labelledby="setting-${key}" aria-checked="${!!settings[key]}"><i aria-hidden="true"></i><span class="switch-state">${settings[key]?c.on:c.off}</span></button></div></div>`;};
   const fromPause=view==='game';
@@ -1212,7 +1263,7 @@ function settingsHTML(){
   // something while voiced characters may sit at the Tavern, so it rests disabled when they are off.
   const pickBlocked=settings.tavernGuestMode==='off',pickOn=!!settings.tavernPickGuests;
   const pickRow=`<div class="setting-row toggle-row pick-guests-row ${pickBlocked?'is-disabled':''}"><span class="setting-label" id="setting-tavernPickGuests">${c.pickGuests}${pickBlocked?`<small class="setting-note">${c.pickGuestsBlocked}</small>`:''}</span><button class="switch ${pickOn?'on':''}" role="switch" data-toggle="tavernPickGuests" aria-labelledby="setting-tavernPickGuests" aria-checked="${pickOn}" ${pickBlocked?'disabled':''}><i aria-hidden="true"></i><span class="switch-state">${pickOn?c.on:c.off}</span></button></div>`;
-  const body=`<div class="setting-row language-row"><span class="setting-label" id="setting-language">${c.language}</span><div class="ink-choice" role="radiogroup" aria-labelledby="setting-language"><button role="radio" data-language="he" aria-checked="${settings.language==='he'}" class="${settings.language==='he'?'on':''}" lang="he">עברית</button><i aria-hidden="true">·</i><button role="radio" data-language="en" aria-checked="${settings.language==='en'}" class="${settings.language==='en'?'on':''}" lang="en">English</button></div></div><section class="settings-section"><h3>${c.sound}</h3>${audio(c.gameSounds,'sound','sfxVolume')}${audio(c.music,'music','musicVolume')}${audio(c.ambience,'ambience','ambienceVolume')}</section><section class="settings-section"><h3>${c.gameplay}</h3>${toggle(c.dialogue,'dialogue')}${guestModeRow}${pickRow}${toggle(c.captions,'captions')}${toggle(c.hints,'playableHints')}${toggle(c.tableMessages,'hideTableMessages')}</section><section class="settings-section"><h3>${c.accessibility}</h3>${toggle(c.haptics,'haptics')}${toggle(c.motion,'reducedMotion')}${toggle(c.contrast,'highContrastCards')}</section><p class="build-mark">RUNES v${APP_VERSION}</p><div class="sheet-actions"><button class="secondary-button" data-close-sheet>${fromPause?(en?'Back to the pause menu':'חזרה לתפריט'):c.close}</button></div>`;
+  const body=`<div class="setting-row language-row"><span class="setting-label" id="setting-language">${c.language}</span><div class="ink-choice" role="radiogroup" aria-labelledby="setting-language"><button role="radio" data-language="he" aria-checked="${settings.language==='he'}" class="${settings.language==='he'?'on':''}" lang="he">עברית</button><i aria-hidden="true">·</i><button role="radio" data-language="en" aria-checked="${settings.language==='en'}" class="${settings.language==='en'?'on':''}" lang="en">English</button></div></div><section class="settings-section"><h3>${c.sound}</h3>${audio(c.gameSounds,'sound','sfxVolume')}${audio(c.music,'music','musicVolume')}${audio(c.ambience,'ambience','ambienceVolume')}</section><section class="settings-section"><h3>${c.gameplay}</h3>${toggle(c.dialogue,'dialogue')}${guestModeRow}${pickRow}${toggle(c.captions,'captions')}${toggle(c.lessons,'tableLessons')}${toggle(c.hints,'playableHints')}${toggle(c.tableMessages,'hideTableMessages')}</section><section class="settings-section"><h3>${c.accessibility}</h3>${toggle(c.haptics,'haptics')}${toggle(c.motion,'reducedMotion')}${toggle(c.contrast,'highContrastCards')}</section><p class="build-mark">RUNES v${APP_VERSION}</p><div class="sheet-actions"><button class="secondary-button" data-close-sheet>${fromPause?(en?'Back to the pause menu':'חזרה לתפריט'):c.close}</button></div>`;
   return sheetFrame('settings','settings-title',c.title,body,{closeLabel:en?'Close settings':'לסגור את ההגדרות'});
 }
 
@@ -1286,7 +1337,7 @@ function bind(){
   root.querySelectorAll('[data-guest-mode]').forEach(b=>b.onclick=()=>{const mode=b.dataset.guestMode;settings.tavernGuestMode=mode;saveSettings(settings);if(mode==='off'&&tavernGuests?.speaking)audioSystem.stopVoice();render();requestAnimationFrame(()=>root.querySelector('[data-guest-mode]')?.focus({preventScroll:true}));});
   root.querySelectorAll('[data-language]').forEach(b=>b.onclick=()=>{const language=b.dataset.language;settings.language=language;hint='';screenReaderLine='';captionLine='';saveSettings(settings);if(isAuthoredDuel())void audioSystem.preloadVoice(language,Object.keys(authoredPack().voiceLibrary));render();requestAnimationFrame(()=>root.querySelector(`[data-language="${language}"]`)?.focus({preventScroll:true}));});
   root.querySelectorAll('[data-toggle]').forEach(b=>b.onclick=()=>{
-    const key=b.dataset.toggle;settings[key]=!settings[key];saveSettings(settings);audioSystem.setSettings(settings);
+    const key=b.dataset.toggle;settings[key]=!settings[key];if(key==='tableLessons'&&settings.tableLessons)settings.lessonsTaught=[];saveSettings(settings);audioSystem.setSettings(settings);
     if(key==='ambience'){if(settings.ambience)audioSystem.startAmbience();else audioSystem.stopAmbience();}
     if(key==='music'){if(settings.music)audioSystem.startMusic();else audioSystem.stopMusic();}
     if(key==='sound'&&settings.sound)audioSystem.play('cardPlaySoft');
@@ -1312,6 +1363,7 @@ function bind(){
   bindTavernPick();
   root.querySelector('[data-quick]')?.addEventListener('click',()=>{clearMatch();startSession('quick');});
   root.querySelector('[data-resume]')?.addEventListener('click',event=>{const button=event.currentTarget;if(button.classList.contains('loading'))return;button.classList.add('loading');button.setAttribute('aria-busy','true');const saved=loadMatch();startSession(saved?.mode||'tavern',saved);});
+  root.querySelector('[data-share-evening]')?.addEventListener('click',event=>void shareTonight(event.currentTarget));
   root.querySelector('[data-next]')?.addEventListener('click',startNextHand);
   root.querySelector('[data-rematch]')?.addEventListener('click',()=>{ragnaStakesRaised=isRagnaDuel()&&RAGNA_DOUBLE_LINES.includes(characterController?.snapshot().history.at(-1)?.voice);clearMatch();startSession('duel');});
   root.querySelector('[data-choose-opponent]')?.addEventListener('click',()=>{clearMatch();goHome();view='duelSelect';render();});

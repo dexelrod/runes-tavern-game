@@ -147,6 +147,8 @@ console.log('Tavern Match: Veyra and Gorvan at one table');
 {const {page,context,errors}=await open({width:390,height:844},{language:'en',captions:true},true);
   await page.evaluate(()=>window.TavernDebug.startWith(['veyra','gorvan']));await page.waitForTimeout(1500);
   check(await page.locator('.seat-figure.guest-veyra img').isVisible()&&await page.locator('.seat-figure.guest-gorvan img').isVisible(),'both sit with their live faces');
+  // The debug call starts an exchange even over a speaking guest, so wait for a quiet table (real play always does).
+  await page.waitForFunction(()=>!window.TavernDebug.state()?.speaking&&!window.RunesQA.snapshot().voice,null,{timeout:30000});
   const lines=await page.evaluate(()=>window.TavernDebug.banter('gorvan_veyra_flame'));check(JSON.stringify(lines)==='["veyra_banter_gorvan_02a","gorvan_idle_03"]','their exchange plays as one authored sequence');
   await page.waitForTimeout(800);check(await page.locator('.guest-speech').count()===1,'one bubble at a time');
   check(await playRound(page),'a round with them reaches the result slip');
@@ -159,6 +161,8 @@ for(const language of ['en','he']){const {page,context,errors}=await open({width
   // A forced exchange skips the table's scheduling, so wait for any opening line to finish first.
   for(let i=0;i<40&&((await snapshot(page)).voice||(await snapshot(page)).guestSpeaking);i++)await page.waitForTimeout(200);
   check(await page.locator('.seat-figure.guest-bounty_hunter img').isVisible(),'the Hunter sits with his live body language');
+  // The debug call starts an exchange even over a speaking guest, so wait for a quiet table (real play always does).
+  await page.waitForFunction(()=>!window.TavernDebug.state()?.speaking&&!window.RunesQA.snapshot().voice,null,{timeout:30000});
   const lines=await page.evaluate(()=>window.TavernDebug.banter('hunter_vampire_trio'));check(lines?.length===5,'the three-person sequence plays whole');
   const voices=new Set();let bubbles=0;for(let i=0;i<70;i++){const s=await snapshot(page);if(s.voice)voices.add(s.voice);if(s.quip?.guest)bubbles++;await page.waitForTimeout(200);}
   if(language==='he')check(voices.size===0&&bubbles>0,'Hebrew: the English-only exchange runs as text, never one voiced half');else check(voices.size>=4,`English: voiced (${voices.size} takes heard)`);
@@ -171,7 +175,7 @@ console.log('Tavern Match: voiced guests, and the Settings switch');
   await page.evaluate(()=>window.TavernDebug.startWith(['ragna','kesh']));await page.waitForSelector('.seat-figure.guest-ragna img',{timeout:10000}).catch(()=>{});
   check(await page.locator('.seat-figure.guest-ragna img').count()===1&&await page.locator('.seat-figure.guest-kesh img').count()===1,'two guests sit at the table with their live faces');
   check(await playRound(page),'a round with guests reaches the result slip');
-  const log=await page.evaluate(()=>window.TavernDebug.state().log.map(item=>item.voice));check(log.every(voice=>/^(ragna|kesh)_/.test(voice)),`only the seated guests speak (${log.join(', ')})`);
+  const log=await page.evaluate(()=>window.TavernDebug.state().log.map(item=>item.voice));const seated=await page.evaluate(()=>[...document.querySelectorAll('.seat-figure')].map(node=>[...node.className.matchAll(/guest-(\w+)/g)].at(-1)?.[1]).filter(Boolean));check(seated.length===3&&log.every(voice=>seated.some(id=>voice.startsWith(`${id}_`))),`only the seated guests speak (${log.join(', ')})`);
   check((await snapshot(page)).voiceInterruptions===0,'no voice ever cut across another');
   check(errors.length===0,`no console errors (${errors.join(' | ')})`);await context.close();}
 {const {page,context,errors}=await open({width:1366,height:768},{language:'en',tavernGuestMode:'off'});let any=false;

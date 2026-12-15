@@ -30,11 +30,12 @@ test('layout is driven by shared table variables, not per-screen magic offsets',
   assert.match(css,/\.table-body\{[^}]*top:var\(--rim/);
   assert.match(css,/@media \(orientation:landscape\) and \(max-height:500px\)/,'short landscape phones have their own layout');
   assert.match(css,/@media \(min-width:600px\) and \(orientation:portrait\)/,'tablet portrait has its own layout');
-  assert.ok((css.match(/@media/g)||[]).length<=14,'breakpoints stay few and named');
+  assert.ok((css.match(/@media/g)||[]).length<=17,'breakpoints stay few and named');
   // Six voiced characters now have a few framing rules each (v104).
   // v105: + the Shield "Blocked" seal over the player's hand.
   // v114: + the Tavern company picker (its narrow/short variants are container queries, not new breakpoints).
-  assert.ok(css.length<103000,'stylesheet stays a single readable system');
+  // v119: + shipped typefaces, table lessons, the evening's hours, the last-round call and the final story.
+  assert.ok(css.length<108000,'stylesheet stays a single readable system');
 });
 
 test('cards scale as one object and stay opaque when unplayable',()=>{

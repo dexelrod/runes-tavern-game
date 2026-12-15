@@ -14,6 +14,10 @@
 /* The UI palette is the world's materials, nothing else:
    ink and parchment for paper, two woods, brass, iron, wax, chalk and cream
    (light on dark wood). The four game colours are reserved for the cards. */
+/* One book face per script, shipped with the game so the tavern reads the same on every device. */
+@font-face{font-family:Alegreya;font-weight:400 900;font-display:swap;src:url('./assets/fonts/alegreya-latin-wght-normal.woff2') format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+2000-206F,U+20AC,U+2122,U+2212}
+@font-face{font-family:Alegreya;font-style:italic;font-weight:400 900;font-display:swap;src:url('./assets/fonts/alegreya-latin-wght-italic.woff2') format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+2000-206F,U+20AC,U+2122,U+2212}
+@font-face{font-family:"Frank Ruhl Libre";font-weight:300 900;font-display:swap;src:url('./assets/fonts/frank-ruhl-libre-hebrew-wght-normal.woff2') format('woff2');unicode-range:U+0590-05FF,U+200C-200F,U+20AA,U+25CC,U+FB1D-FB4F}
 :root{
   /* Forest and Slate sit further apart in hue, chroma and value than they first did; Gold is a shade deeper for legibility on parchment. */
   --red:#7f2635;--green:#3d6a3f;--yellow:#a47726;--blue:#3b5784;
@@ -21,7 +25,7 @@
   --brass:#a77b3f;--brass-hi:#d8b46c;--brass-lo:#6e4c22;--iron:#1b1a16;
   --wood:#5b3219;--wood-dark:#2a1509;--wax:#7a1d2a;--wax-hi:#b13a45;--burgundy:#621f31;
   --parchment:#ead8ad;--parchment-hi:#f4e6c0;--parchment-lo:#d6bb83;
-  --display:Georgia,"Noto Serif Hebrew","Times New Roman",serif;
+  --display:Alegreya,"Frank Ruhl Libre",Georgia,"Noto Serif Hebrew",serif;
   --ui:system-ui,-apple-system,"Segoe UI",Arial,"Noto Sans Hebrew",sans-serif;
   /* One light source: the hanging lamp above the table, a little in front.
      Objects on the table throw short shadows down and toward the player. */
@@ -32,7 +36,7 @@
   --lit:0 1px 2px #000,0 0 14px #000a;
   --safe-top:env(safe-area-inset-top,0px);--safe-bottom:env(safe-area-inset-bottom,0px);
   --safe-left:env(safe-area-inset-left,0px);--safe-right:env(safe-area-inset-right,0px);
-  color:var(--cream);background:#100906;font-family:var(--ui);font-synthesis:none;-webkit-text-size-adjust:100%;
+  color:var(--cream);background:#100906;font-family:var(--ui);font-variant-numeric:lining-nums;font-synthesis:none;-webkit-text-size-adjust:100%;
 }
 *{box-sizing:border-box}
 html,body,#app{margin:0;width:100%;height:100%;overflow:hidden;overscroll-behavior:none}
@@ -45,9 +49,6 @@ button{cursor:pointer;-webkit-user-select:none;user-select:none}
 img{-webkit-user-drag:none}
 bdi{unicode-bidi:isolate}
 :focus-visible{outline:3px solid #f3c96e;outline-offset:3px}
-/* Hebrew has no dependable book serif on every device, so running Hebrew copy
-   uses the UI face; titles and names keep the display face in both languages. */
-html[lang=he] :is(.sheet-lede,.setting-label,.rule-card p,.rule-scoring p,.standings li,.choice-copy small,.select-note,.select-head small,.speech,.turn-whisper,.human-quip,.action-strip,.table-caption,.crossbow-panel small,.tally-sum small,.tie-note,.result-slip>small,.round-marker,.seat-name small,.gem-title,.chalk-record,.choice-record){font-family:var(--ui)}
 .sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
 .app-shell{position:relative;width:100%;height:100%;overflow:hidden;isolation:isolate;background:#110906}
 
@@ -133,7 +134,7 @@ html[lang=he] :is(.sheet-lede,.setting-label,.rule-card p,.rule-scoring p,.stand
 .card.type-plus2 .card-asset{width:94%;height:88%}
 .card.type-king .card-asset{width:68%;height:94%}
 .card-rune-watermark{position:absolute;z-index:0;left:50%;top:50%;width:55%;height:55%;translate:-50% -50%;fill:var(--card);opacity:.06}
-.card-print{position:absolute;z-index:5;left:.69em;right:.69em;bottom:.44em;color:var(--card);font:700 .58em/1.05 var(--ui);letter-spacing:.03em;text-align:center;text-transform:uppercase;text-wrap:balance;opacity:.92}
+.card-print{position:absolute;z-index:5;left:.69em;right:.69em;bottom:.44em;color:var(--card);font:800 .64em/1.05 var(--display);letter-spacing:.04em;text-align:center;text-transform:uppercase;text-wrap:balance;opacity:.92}
 .card.type-number .card-print{display:none}
 .card-print{bottom:.5em;left:1.1em;right:1.1em;padding:.08em .3em;color:color-mix(in srgb,var(--card) 66%,#1a0f08);background:linear-gradient(90deg,transparent,#eddcb2 16% 84%,transparent)}
 [lang=he] .card-print,.card-print:lang(he){font-size:.64em;letter-spacing:0}
@@ -399,11 +400,17 @@ html[lang=he] :is(.sheet-lede,.setting-label,.rule-card p,.rule-scoring p,.stand
 .result-actions{display:grid;gap:2px;justify-items:center}
 .result-actions .primary-button{width:100%;font-size:1.0625em}
 .result-actions .text-button,.result-actions .secondary-button{font-size:1em}
+/* The story of the evening: one line, and who took each hand. */
+.result-slip .evening-story{margin:-.25em 0 .7em;color:var(--ink-soft);font:italic 500 1.0625em/1.25 var(--display)}
+.evening-rounds{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);margin:.1em 0 .6em;padding:.45em 0 0;border-top:1px solid #6a4b2c44;list-style:none}
+.evening-rounds li{display:grid;gap:1px;min-width:0;padding:0 2px;color:var(--ink-soft);font:500 .8125em/1.15 var(--display)}
+.evening-rounds b{overflow:hidden;font-weight:600;color:var(--ink);white-space:nowrap}
+.evening-rounds .won b{color:var(--wax);font-weight:800}
 /* Landscape: the slip widens into two columns (what happened · the ledger) so it never has to scroll. */
 @media (orientation:landscape) and (min-width:640px){
   .round-slip,.final-slip{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);align-items:center;column-gap:1.5em;width:min(100%,38em)}
   .round-slip{grid-template-areas:"k k" "t t" "y s" "n s" "a a"}
-  .final-slip{grid-template-areas:"k k" "t t" "s a"}
+  .final-slip{grid-template-areas:"k k" "t t" "l l" "s a" "r r"}.evening-story{grid-area:l}.evening-rounds{grid-area:r}
   .result-slip>small{grid-area:k}.result-slip>h2{grid-area:t}.tally{grid-area:y}.tie-note{grid-area:n}.result-slip .standings{grid-area:s;margin-bottom:.375em}.result-actions{grid-area:a}
 }
 .flying-coin{position:fixed;z-index:120;width:18px;height:18px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#f7dd94,#c79a45 60%,#8a6425);box-shadow:inset 0 0 0 2px #a87d34,0 2px 3px #0008;pointer-events:none}
@@ -748,6 +755,7 @@ input[type=range]::-moz-range-thumb{width:14px;height:26px;border:0;border-radiu
   .seats-3 .seat{--seat-w:32%}
   .head-score{display:flex}
   .hand-area{padding-bottom:calc(4px + var(--safe-bottom))}
+  .evening-rounds{display:none}
   .table-notes{position:absolute;inset-inline-end:10px;bottom:4px;max-width:calc(50vw - var(--pile-w) * 1.3 - 18px)}
   .crossbow-panel{gap:8px;padding:5px 5px 5px 10px}
   .crossbow-panel b{font-size:14px}
@@ -999,7 +1007,6 @@ input[type=range]::-moz-range-thumb{width:14px;height:26px;border:0;border-radiu
 .pick-layer>*{flex-shrink:0}
 .pick-layer .select-head{margin-top:0}
 .pick-hint{min-height:2.6em;max-width:560px;margin:0;color:var(--cream-dim);font:italic 500 15px/1.3 var(--display);text-align:center;text-shadow:0 1px 2px #000,0 0 8px #000a;text-wrap:balance}
-html[lang=he] .pick-hint{font-family:var(--ui);font-style:normal}
 .pick-grid{--cols:4;--gap:clamp(8px,1.4vw,16px);display:flex;flex-wrap:wrap;justify-content:center;gap:calc(var(--gap) + 4px) var(--gap);width:min(100%,560px);margin-block:auto}
 .pick-tile{position:relative;display:flex;flex-direction:column;align-items:center;width:calc((100% - (var(--cols) - 1) * var(--gap)) / var(--cols));min-width:0;padding:0;border:0;background:none;color:var(--ink);cursor:pointer;-webkit-tap-highlight-color:transparent;transition:translate .22s ease,filter .3s ease}
 .pick-portrait{position:relative;display:block;width:100%;aspect-ratio:3/4;overflow:hidden;border-radius:4px;background:radial-gradient(ellipse at 50% 30%,#6a4526,#2a1709 75%);box-shadow:inset 0 0 0 2px #ead9af,inset 0 0 0 3px #694c2e,0 3px 0 #2a170e8c,0 6px 10px #0009;transition:box-shadow .3s ease}
@@ -1009,7 +1016,6 @@ html[lang=he] .pick-hint{font-family:var(--ui);font-style:normal}
 .pick-tile:nth-child(even) .pick-plate{rotate:.5deg}
 .pick-plate b{max-width:100%;overflow:hidden;font:700 14px/1.15 var(--display);white-space:nowrap;text-overflow:ellipsis}
 .pick-plate small{display:-webkit-box;max-width:100%;overflow:hidden;color:var(--ink-soft);font:italic 500 10.5px/1.15 var(--display);-webkit-box-orient:vertical;-webkit-line-clamp:2;text-wrap:balance}
-html[lang=he] .pick-plate small{font-family:var(--ui);font-style:normal}
 .pick-tile:hover .pick-plate,.pick-tile.is-picked .pick-plate,.pick-tile.is-lit .pick-plate{filter:none}
 .pick-tile:focus-visible{outline:none}
 .pick-tile:focus-visible .pick-portrait{box-shadow:inset 0 0 0 2px #ead9af,inset 0 0 0 3px #694c2e,0 0 0 2px #f3dfb2,0 6px 10px #0009}
@@ -1067,7 +1073,22 @@ html[lang=he] .pick-plate small{font-family:var(--ui);font-style:normal}
 }
 /* Settings: a switch that only applies while another setting allows it. */
 .setting-note{display:block;margin-top:2px;color:var(--ink-soft);font:italic 500 13px/1.2 var(--display)}
-html[lang=he] .setting-note{font-family:var(--ui);font-style:normal}
 .pick-guests-row .setting-label{flex-wrap:wrap}
 .pick-guests-row.is-disabled .setting-label{opacity:.62}
 .pick-guests-row.is-disabled .switch{opacity:.5;cursor:not-allowed}
+
+/* ── v119: learning at the table, the hours passing, the last round ── */
+/* A lesson is a slip of paper by your hand: over the open wood on phones, beside the piles where there is room. */
+.table-lesson{position:absolute;z-index:24;left:50%;bottom:calc(var(--card-w) * 1.4 + var(--hand-lift) + 18px + var(--safe-bottom));width:max-content;max-width:min(88vw,380px);padding:10px 16px 9px;translate:-50% 0;rotate:-.5deg;border-radius:1px;background:var(--parchment) url('./assets/ui-parchment.webp') 0 0/512px;box-shadow:inset 0 0 12px #a27a4238,0 2px 0 #0003,0 8px 12px -2px #000b;color:var(--ink);font:500 17px/1.3 var(--display);text-align:center;text-wrap:pretty;pointer-events:none}
+@media (orientation:landscape){.table-lesson{left:max(3vw,var(--safe-left) + 10px);bottom:calc(var(--card-w) * 1.4 + var(--hand-lift) + 7vh);max-width:min(26vw,300px);translate:0 0;rotate:-1.2deg;text-align:start;font-size:clamp(14px,2.1vh,20px)}}
+@media (orientation:portrait) and (max-height:720px){.table-lesson{bottom:calc(var(--card-w) * 1.4 + var(--hand-lift) + var(--safe-bottom));max-width:94vw;padding:6px 12px 5px;font-size:15px;line-height:1.25}}
+/* In a column the Crossbow's own note sits in the same place and says the same thing. */
+@media (orientation:portrait){.crossbow-armed .table-lesson{display:none}}
+/* Round by round the fire burns down: the room falls back and the lamp over the table is what is left. */
+.scene-game:after{content:"";position:absolute;inset:0;opacity:var(--dusk,0);background:radial-gradient(ellipse 62% 64% at 50% 52%,transparent 34%,#060201f2 100%),linear-gradient(#060201b8,transparent 46%)}
+.hour-2{--dusk:.2}.hour-3{--dusk:.4}.hour-4{--dusk:.6}.hour-5{--dusk:.82}.hour-6{--dusk:.95}
+.round-call{position:absolute;z-index:40;inset:0;display:grid;align-content:center;justify-items:center;gap:.1em;padding-top:6vh;background:radial-gradient(ellipse 72% 44% at 50% 53%,#080302f2 30%,transparent);color:var(--cream);text-align:center;text-shadow:0 2px 3px #000,0 0 26px #000;pointer-events:none;animation:round-call 2.8s ease-out var(--rc-t,0ms) both}
+.round-call b{font:800 clamp(40px,9vmin,84px)/1 var(--display)}
+.round-call span{color:var(--brass-hi);font:500 clamp(18px,3.4vmin,30px)/1.2 var(--display)}
+@keyframes round-call{0%{opacity:0;scale:1.06}12%,72%{opacity:1;scale:1}100%{opacity:0}}
+.reduced-motion .round-call{animation:none}
