@@ -410,7 +410,7 @@ bdi{unicode-bidi:isolate}
 @media (orientation:landscape) and (min-width:640px){
   .round-slip,.final-slip{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);align-items:center;column-gap:1.5em;width:min(100%,38em)}
   .round-slip{grid-template-areas:"k k" "t t" "y s" "n s" "a a"}
-  .final-slip{grid-template-areas:"k k" "t t" "l l" "w w" "s a" "r r"}.evening-story{grid-area:l}.evening-rounds{grid-area:r}
+  .final-slip{grid-template-areas:"k k" "t t" "l l" "w a" "s a" "r r"}.evening-story{grid-area:l}.evening-rounds{grid-area:r}
   .result-slip>small{grid-area:k}.result-slip>h2{grid-area:t}.tally{grid-area:y}.tie-note{grid-area:n}.result-slip .standings{grid-area:s;margin-bottom:.375em}.result-actions{grid-area:a}
 }
 .flying-coin{position:fixed;z-index:120;width:18px;height:18px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#f7dd94,#c79a45 60%,#8a6425);box-shadow:inset 0 0 0 2px #a87d34,0 2px 3px #0008;pointer-events:none}
@@ -756,7 +756,8 @@ input[type=range]::-moz-range-thumb{width:14px;height:26px;border:0;border-radiu
   .seats-3 .seat{--seat-w:32%}
   .head-score{display:flex}
   .hand-area{padding-bottom:calc(4px + var(--safe-bottom))}
-  .evening-rounds,.keepsake-row{display:none}
+  .evening-rounds,.keepsake-row,.final-slip .evening-story{display:none}
+  .final-slip .closing-words{margin-bottom:.35em}.final-slip h2{margin:.1em 0 .3em}
   .table-notes{position:absolute;inset-inline-end:10px;bottom:4px;max-width:calc(50vw - var(--pile-w) * 1.3 - 18px)}
   .crossbow-panel{gap:8px;padding:5px 5px 5px 10px}
   .crossbow-panel b{font-size:14px}
@@ -1082,7 +1083,7 @@ input[type=range]::-moz-range-thumb{width:14px;height:26px;border:0;border-radiu
 /* A lesson is a slip of paper by your hand: over the open wood on phones, beside the piles where there is room. */
 .table-lesson{position:absolute;z-index:24;left:50%;bottom:calc(var(--card-w) * 1.4 + var(--hand-lift) + 18px + var(--safe-bottom));width:max-content;max-width:min(88vw,380px);padding:10px 16px 9px;translate:-50% 0;rotate:-.5deg;border-radius:1px;background:var(--parchment) url('./assets/ui-parchment.webp') 0 0/512px;box-shadow:inset 0 0 12px #a27a4238,0 2px 0 #0003,0 8px 12px -2px #000b;color:var(--ink);font:500 17px/1.3 var(--display);text-align:center;text-wrap:pretty;pointer-events:none}
 @media (orientation:landscape){.table-lesson{left:max(3vw,var(--safe-left) + 10px);bottom:calc(var(--card-w) * 1.4 + var(--hand-lift) + 7vh);max-width:min(26vw,300px);translate:0 0;rotate:-1.2deg;text-align:start;font-size:clamp(14px,2.1vh,20px)}}
-@media (orientation:portrait) and (max-height:720px){.table-lesson{bottom:calc(var(--card-w) * 1.4 + var(--hand-lift) + var(--safe-bottom));max-width:94vw;padding:6px 12px 5px;font-size:15px;line-height:1.25}}
+@media (orientation:portrait) and (max-height:720px){.table-lesson{bottom:calc(var(--card-w) * 1.4 + var(--hand-lift) + var(--safe-bottom));max-width:94vw;padding:6px 12px 5px;font-size:15px;line-height:1.25}.final-slip .evening-rounds{display:none}.final-slip:has(.parting) .evening-story{display:none}.final-slip:has(.keepsake-note) .parting,.final-slip>small{display:none}.final-slip{padding-top:.6em}.final-slip .keepsake-note{padding:.2em .4em}.final-slip .standings li{padding-block:.1em}.final-slip .result-actions{gap:0 8px}.final-slip .result-actions :is(.secondary-button,.text-button){min-height:42px;padding-inline:2px;font-size:.84em}}
 /* In a column the Crossbow's own note sits in the same place and says the same thing. */
 @media (orientation:portrait){.crossbow-armed .table-lesson{display:none}}
 /* Round by round the fire burns down: the room falls back and the lamp over the table is what is left. */
@@ -1129,6 +1130,12 @@ input[type=range]::-moz-range-thumb{width:14px;height:26px;border:0;border-radiu
 .keepsake-note img{width:2.9em;height:2.9em;object-fit:contain;filter:drop-shadow(0 3px 3px #0006)}
 .keepsake-note span{display:grid;font:italic 500 .875em/1.25 var(--display)}.keepsake-note b{font-style:normal;font-weight:700}
 .closing-words{grid-area:w}
+/* One plank, then the quieter choices side by side: the slip must fit every screen without scrolling. */
+.final-slip{overflow-y:auto;overscroll-behavior:contain}.final-slip .standings{flex:none;overflow:visible}
+.final-slip .result-actions{display:flex;flex-wrap:wrap;align-content:center;justify-content:center;gap:0 13px}.final-slip .result-actions .primary-button{flex:1 0 100%}
+.final-slip .result-actions :is(.secondary-button,.text-button){min-height:44px;padding-inline:4px;font-size:.94em}
+/* When something is left beside the slip, that is the story; the round tally steps aside. */
+.final-slip:has(.keepsake-note) .evening-rounds{display:none}
 /* Things the regulars left with you lie on your table. */
 .keepsake-row{display:flex;align-items:flex-end;justify-content:center;gap:clamp(4px,1.4vw,18px);margin:10px auto 0;padding:6px 12px;border:0;background:none}
 .keepsake{width:clamp(36px,6vmin,64px);height:clamp(36px,6vmin,64px);object-fit:contain;filter:drop-shadow(0 5px 4px #000a) brightness(.96);transition:translate .18s ease,filter .18s ease}

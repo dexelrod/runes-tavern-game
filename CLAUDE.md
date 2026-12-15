@@ -27,6 +27,8 @@ If the tests fail, fix them before pushing. Never push a red build to `main`.
 - `*_PASS.md`, `EDRIN_INTEGRATION.md`, `RAGNA_INTEGRATION.md`, `KESH_INTEGRATION.md`, `VEYRA_INTEGRATION.md`, `GORVAN_INTEGRATION.md`, `BOUNTY_HUNTER_INTEGRATION.md`, `TAVERN_GUESTS.md` — design/implementation history notes
 - New authored characters: build them on `dist/duel/authored-pack.js` (see Veyra, Gorvan and the Bounty Hunter) — script + expression map + one language rule; the Duel dispatch and Tavern seat are generic. Optional pack hooks: `refineEvent` (name extra moments), `looks` (seat-aware glances); banter options `topic`, `needs`, `pauseScale`, `hush`; per-line listener faces via a 4th line element `{react:[[guest, face, delay]]}`.
 
+- `dist/living/` — memory, moments, written dialogue and the tavern's book; read `LIVING_TAVERN.md` before touching it
+
 ## Owner's local copy
 The owner's Mac has a copy at `~/Downloads/Runes Card Game/site-source` with `origin` pointing at
 this repo. Audio/art source files live one level up in `Runes Card Game/` (not in the repo).

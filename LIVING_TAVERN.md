@@ -1,0 +1,48 @@
+# The Living Tavern (v121)
+
+The regulars remember you. One small record, kept only in this browser, feeds everything:
+greetings, reactions, conversations, the opponents' play, the home screen and the book.
+
+## How it fits together
+
+| File (`dist/living/`) | Job |
+|---|---|
+| `observer.js` | Watches each move through public events and names the moments: a huge Curse, a Curse that came home, a long Crossbow, a blocked last card, a climb back from a buried hand. Pure. |
+| `memory.js` | What is kept: people, results, habits, pages of the book, keepsakes. Versioned, cleaned on load, with a backup copy. |
+| `lines.js` | All the written dialogue, English and Hebrew. Each line has a condition that must be literally true. |
+| `director.js` | Who speaks, if anyone. One greeting, at most one remark a hand, two conversations a match, one parting word. |
+| `book.js` | Turns the memory into the tavern's book. Text only. |
+
+`app.js` holds the hooks (search for "Living Tavern"). The match in progress keeps its notes in
+`session.living`, so a reload loses nothing.
+
+## Rules to keep
+
+- **Written lines never speak over recorded ones**, and recorded ones wait for them (`floorTaken`).
+- Every Bramm Duel still opens with his recorded introduction. What he remembers follows it.
+- Written lines need "Character voices & reactions" and "Captions" on.
+- A line rests for 6 matches after it is heard, a conversation for 10.
+- Relationships are read from what happened (`bondOf`). There are no points, levels or unlocks to grind.
+- Hebrew never guesses the player's gender.
+- New line: add it to `lines.js` with a face from that character's set. The tests check faces, both languages, length and placeholders.
+
+## Fair play
+
+Opponents see their own hand, the discard pile, the log and card counts, as before. Those who have met you
+at least twice also bring two habits anyone at the table could have seen: the colour you usually name, and
+whether you usually answer a Curse. Bramm never learns.
+
+Each has a style you can recognise: Bramm strikes early and holds grudges, Edrin puts the plain card down
+first, Ragna presses, Kesh follows the hand's first colour, Veyra spends Runes by choice, Gorvan won't strike
+anyone who is nowhere near winning, and the Bounty Hunter goes for whoever is closest to it.
+
+## Saves
+
+- New key `taki-pocket-living`, with the previous good copy in `taki-pocket-living-prev`.
+- Duel records from earlier versions are adopted. Matches saved in v120 resume as they were.
+- Damaged data falls back to the previous copy. Data from a newer version is never overwritten.
+- "Start a new book" (bottom of the book) forgets everything, after asking.
+
+## QA in the console
+
+`RunesQA.memory()` shows what is remembered, and `RunesQA.living()` shows tonight's notes.

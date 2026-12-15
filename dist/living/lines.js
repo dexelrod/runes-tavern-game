@@ -239,7 +239,7 @@ export const MOMENTS=Object.freeze({
 /* ───────────── Parting words, written on the final slip ───────────── */
 export const PARTINGS=Object.freeze({
   bramm:[
-    ['bramm_p_first','30_defeated_sulk','Fine. “Formerly Unbeaten.” It’s got a ring to it.','טוב. ״לשעבר הבלתי מנוצח״. יש בזה משהו.',c=>c.page('first_win'),6],
+    ['bramm_p_first','30_defeated_sulk','Fine. ‘Formerly Unbeaten.’ It’s got a ring to it.','טוב. ׳לשעבר הבלתי מנוצח׳. יש בזה משהו.',c=>c.page('first_win'),6],
     ['bramm_p_broken','29_defeated_disbelief','I had a streak. I had a SPEECH about the streak.','היה לי רצף. היה לי נאום על הרצף.',c=>c.page('streak_broken'),6],
     ['bramm_p_revenge','24_big_victory','AND THAT’S HOW YOU END A STREAK! Somebody ring something!','ככה שוברים רצף! שמישהו יצלצל במשהו!',c=>c.page('streak_ended'),6],
     ['bramm_p_sweep','30_defeated_sulk','All five. We don’t tell Ragna. Agreed?','כל החמישה. לא מספרים לראגנה. סגור?',c=>c.duel&&c.page('clean_sweep'),5],

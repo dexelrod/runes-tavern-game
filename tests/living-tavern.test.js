@@ -106,7 +106,7 @@ test('home: the same line all day, in the right language, and nothing for strang
   const memory=blankMemory();assert.equal(homeLine(memory,'kesh','en'),null);play(memory,'duel',{seed:2,id:'kesh'},NOW);const line=homeLine(memory,'kesh','en',{now:NOW+3600000});assert.ok(line);assert.equal(homeLine(memory,'kesh','en',{now:NOW+3600000}),line);assert.match(homeLine(memory,'kesh','he',{now:NOW}),/[א-ת]/);assert.ok(VOICED_OPPONENTS.includes(homeGuest(memory,VOICED_OPPONENTS)));
 });
 test('the book reads well in both languages for every kind of page',()=>{
-  const kinds=readFileSync(new URL('../dist/living/book.js',import.meta.url),'utf8').match(/^    (\w+):/gm).map(x=>x.trim().slice(0,-1));
+  const kinds=readFileSync(new URL('../dist/living/book.js',import.meta.url),'utf8').split('export function habitSentences')[0].match(/^    (\w+):/gm).map(x=>x.trim().slice(0,-1));
   for(const k of new Set(kinds))for(const language of ['en','he'])for(const who of [[],['ragna'],['bramm','kesh','veyra']])for(const count of [1,6]){const s=pageSentence({k,who,n:count},{language,name:id=>language==='he'?'ראגנה':id});assert.ok(s&&!/undefined|null|NaN/.test(s),`${k} ${s}`);if(language==='he')assert.doesNotMatch(s,/[a-z]/i);}
   const memory=blankMemory();for(let i=0;i<14;i++)play(memory,i%2?'duel':'tavern',{seed:60+i,id:VOICED_OPPONENTS[i%7]},NOW+i*DAY);const book=bookOf(memory,{language:'en',name:id=>id,colourName:c=>c});assert.ok(book.people.length>=5&&book.pages.length>=2&&book.pages.length<=8);assert.ok(book.pages.every(p=>p.text));
 });
