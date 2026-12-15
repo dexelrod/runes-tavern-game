@@ -1,5 +1,6 @@
+import { PREFERENCE_DEFAULTS, PREFERENCES_REVISION, carryOver } from './preferences.js';
 const SETTINGS='taki-pocket-settings'; const MATCH='taki-pocket-match';
-export const defaults={language:'en',playerCount:3,difficulty:'normal',sound:true,ambience:true,music:true,sfxVolume:.9,ambienceVolume:.18,musicVolume:.14,dialogue:true,tavernGuestMode:'often',captions:true,haptics:true,reducedMotion:false,highContrastCards:false,playableHints:true,hideTableMessages:true,tableLessons:true,lessonsTaught:[],luckyDraw:false,tutorial:true,duelOpponent:'ron',duelRecords:{},tavernPickGuests:false,tavernPicks:[],settingsRevision:110};
+export const defaults={...PREFERENCE_DEFAULTS,language:'en',playerCount:3,difficulty:'normal',lessonsTaught:[],duelOpponent:'ron',duelRecords:{},tavernPicks:[],settingsRevision:PREFERENCES_REVISION};
 export function loadSettings(){try{const loaded={...defaults,...JSON.parse(localStorage.getItem(SETTINGS)||'{}')};if(![2,3,4,6].includes(loaded.playerCount))loaded.playerCount=defaults.playerCount;if(!['he','en'].includes(loaded.language))loaded.language=defaults.language;
   // v103: the on/off switch became off · sometimes · often. An older "off" stays off.
   // v116: back to on/off — every Tavern table is voiced unless they are off ("sometimes" → on).
@@ -8,10 +9,10 @@ export function loadSettings(){try{const loaded={...defaults,...JSON.parse(local
   // v111: "Every evening" and captions on are the new defaults. Settings saved before then still carry the old
   // defaults (every key is saved at once), so move those over once; a choice made after this is kept.
   const stored=JSON.parse(localStorage.getItem(SETTINGS)||'{}');
-  if(Object.keys(stored).length&&!(stored.settingsRevision>=110)){if(loaded.tavernGuestMode==='sometimes')loaded.tavernGuestMode='often';if(loaded.captions===false)loaded.captions=true;loaded.settingsRevision=110;}
+  if(Object.keys(stored).length&&!(stored.settingsRevision>=110)){if(loaded.tavernGuestMode==='sometimes')loaded.tavernGuestMode='often';if(loaded.captions===false)loaded.captions=true;}
   // v119: card lessons are for newcomers. Anyone who already plays here keeps a quiet table (Settings can turn them on).
   if(Object.keys(stored).length&&stored.tableLessons===undefined)loaded.tableLessons=false;if(!Array.isArray(loaded.lessonsTaught))loaded.lessonsTaught=[];
-  return loaded;}catch{return {...defaults};}}
+  return carryOver(stored,loaded);}catch{return {...defaults};}}
 export function saveSettings(value){localStorage.setItem(SETTINGS,JSON.stringify(value));}
 export function saveMatch(state){localStorage.setItem(MATCH,JSON.stringify(state));}
 export function loadMatch(){try{return JSON.parse(localStorage.getItem(MATCH)||'null');}catch{return null;}}
@@ -27,6 +28,8 @@ function iosTick(){
   label.setAttribute('aria-hidden','true');label.style.display='none';input.type='checkbox';input.setAttribute('switch','');
   label.append(input);document.head.append(label);label.click();label.remove();
 }
+// A desktop browser may offer the call without a motor behind it, so a touch screen is asked for too.
+export const hapticsSupported=(nav=globalThis.navigator)=>isIOS(nav)||typeof nav?.vibrate==='function'&&nav.maxTouchPoints>0;
 export function triggerHaptic(kind,enabled,navigatorRef=globalThis.navigator){
   if(!enabled||!navigatorRef)return false;
   const pattern=vibrationPatterns[kind]||[7];

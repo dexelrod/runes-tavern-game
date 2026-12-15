@@ -43,6 +43,21 @@ anyone who is nowhere near winning, and the Bounty Hunter goes for whoever is cl
 - Damaged data falls back to the previous copy. Data from a newer version is never overwritten.
 - "Start a new book" (bottom of the book) forgets everything, after asking.
 
+## Settings (v122)
+
+`dist/platform/preferences.js` holds the defaults, the three presets, the carry-over of older saves and
+`effective()`: what is really on once dependencies and the device's accessibility wishes are considered. The
+game asks `prefs()` in `app.js`; it never reads a switch that depends on another directly. `dist/ui/settings.js`
+draws the sheet. Every change goes through `changeSettings()`.
+
+- Character memory off: nothing is recorded and everyone reads a blank book. The real one is kept as it was.
+- Relationships, Adaptive opponents and Keepsakes need Character memory. Their own choice is remembered meanwhile.
+- A line is heard if it has a recording and voices are on (with its words if captions are on). Otherwise it is
+  read if written dialogue is on. Otherwise only the face answers.
+- A preset is recognised by comparison and never stored, so "Custom" cannot go stale.
+- Presets leave comfort settings, volumes, language and learning aids alone. Minimal leaves the book open.
+- "Reset to defaults" restores preferences only. "Start a new book" is the only thing that erases history.
+
 ## QA in the console
 
 `RunesQA.memory()` shows what is remembered, and `RunesQA.living()` shows tonight's notes.

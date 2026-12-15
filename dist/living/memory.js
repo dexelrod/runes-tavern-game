@@ -69,7 +69,8 @@ export function loadLiving(storage=globalThis.localStorage,{records={}}={}){
   if(found&&Number.isInteger(found.v)&&found.v>LIVING_VERSION)return {memory:adoptRecords(blankMemory(),records),readOnly:true};
   let memory=found?cleanMemory(found):null;
   if(!memory&&found!==null){try{const raw=storage.getItem(LIVING_KEY);if(raw)storage.setItem(`${LIVING_KEY}-damaged`,raw);}catch{/* storage full: nothing more to do */}const previous=parse(LIVING_BACKUP);memory=previous?cleanMemory(previous):null;}
-  return {memory:adoptRecords(memory||blankMemory(),records),readOnly:false};
+  // Old Duel records open a new book. An existing one is never topped up: matches played while it was closed stay out of it.
+  return {memory:memory||adoptRecords(blankMemory(),records),readOnly:false};
 }
 // Two copies: the last good record is set aside before it is replaced. Never throws.
 export function saveLiving(memory,storage=globalThis.localStorage){
@@ -133,7 +134,7 @@ const KEEPSAKE_DEEDS=Object.freeze({
 
 // Write one finished match into the memory. `summary` comes from story.js/observer.js.
 // Returns what changed, for the staging: new pages, bonds that moved, keepsakes left.
-export function rememberMatch(memory,summary){
+export function rememberMatch(memory,summary,{keepsakes:giving=true}={}){
   if(!summary?.id||summary.id===memory.lastId)return {pages:[],bonds:{},keepsakes:[],repeated:true};
   memory.lastId=summary.id;const at=summary.at,night=dayOf(at);
   memory.since||=at;memory.lastAt=at;memory.evenings++;if(!memory.nights.includes(night))memory.nights=[...memory.nights,night].slice(-LIMITS.recent);
@@ -149,7 +150,7 @@ export function rememberMatch(memory,summary){
     p.last={at,mode:summary.mode,won:!!summary.won,theirs:summary.mode==='duel'?!summary.won:summary.champion===id,margin:summary.margin||0,kind:summary.kind||''};
     for(const mark of marksFor(id))p.marks=[...p.marks.filter(item=>item.k!==mark.k),{k:mark.k,n:mark.n||0,m:p.met}].slice(-LIMITS.marks);
     const after=bondOf(p);if(after!==before)bonds[id]={before,after};
-    if(KEEPSAKE_DEEDS[id]&&!memory.keepsakes.some(item=>item.id===id)&&KEEPSAKE_DEEDS[id]({...p,lostBefore},summary)){memory.keepsakes.push({id,at});keepsakes.push(id);}
+    if(giving&&KEEPSAKE_DEEDS[id]&&!memory.keepsakes.some(item=>item.id===id)&&KEEPSAKE_DEEDS[id]({...p,lostBefore},summary)){memory.keepsakes.push({id,at});keepsakes.push(id);}
   }
   if(summary.mode==='tavern'){
     const guests=(summary.people||[]).filter(isVoicedPerson);

@@ -15,9 +15,7 @@ const combos=(items,k)=>k===0?[[]]:items.flatMap((item,i)=>combos(items.slice(i+
 test('choosing the Tavern opponents is a setting, off by default', ()=>{
   assert.equal(defaults.tavernPickGuests,false);
   assert.deepEqual(defaults.tavernPicks,[]);
-  assert.match(app,/data-toggle="tavernPickGuests"/);
-  assert.match(app,/pickGuests:'Choose your Tavern opponents'/);
-  assert.match(app,/pickGuests:'בחירת יריבים למשחק הפונדק'/);
+  assert.match(read('../dist/ui/settings.js'),/'tavernPickGuests',\['Choose your Tavern opponents','בחירת יריבים למשחק הפונדק'\]/);
   // It only applies while voiced characters may sit at the Tavern.
   assert.match(app,/const tavernPickOn=\(\)=>!!settings\.tavernPickGuests&&settings\.tavernGuestMode!=='off'/);
 });
@@ -27,8 +25,8 @@ test('off: Tavern Match starts straight away with the usual roll; on: the picker
   assert.match(handler,/if\(tavernPickOn\(\)\)\{.*openTavernPick\(\);return;\}/);
   assert.match(handler,/clearMatch\(\);startSession\('tavern'\);/);
   // The picker seats exactly the chosen three; "let the evening decide" keeps the roll.
-  assert.match(app,/begin\(\[\.\.\.tavernPicks\],event\.currentTarget\)/);
-  assert.match(app,/data-pick-random[\s\S]*begin\(null,event\.currentTarget\)/);
+  assert.match(app,/begin\(\[\.\.\.tavernPicks\],button\)/);
+  assert.match(app,/data-pick-random[\s\S]*begin\(null,button\)/);
   assert.match(app,/view==='tavernSelect'\?tavernSelectHTML\(\)/);
 });
 
@@ -78,7 +76,7 @@ test('one or two picks light the guests with the most to say to them', ()=>{
 });
 
 test('the picker matches the Tavern look: portraits, wax seals, candle-lit advice', ()=>{
-  for(const rule of ['.pick-tile.is-picked','.pick-seal','.pick-tile.is-lit .pick-portrait','.pick-grid.has-advice','.pick-talk','.pick-guests-row.is-disabled'])assert.ok(css.includes(rule),rule);
+  for(const rule of ['.pick-tile.is-picked','.pick-seal','.pick-tile.is-lit .pick-portrait','.pick-grid.has-advice','.pick-talk','.is-disabled .switch'])assert.ok(css.includes(rule),rule);
   assert.match(css,/\.reduced-motion \.pick-tile\.is-lit \.pick-portrait\{animation:none\}/);
 });
 

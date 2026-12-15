@@ -179,7 +179,8 @@ console.log('Tavern Match: voiced guests, and the Settings switch');
   check((await snapshot(page)).voiceInterruptions===0,'no voice ever cut across another');
   check(errors.length===0,`no console errors (${errors.join(' | ')})`);await context.close();}
 {const {page,context,errors}=await open({width:1366,height:768},{language:'en',tavernGuestMode:'off'});let any=false;
-  for(let i=0;i<6;i++){await page.click('[data-tavern]');await page.waitForTimeout(700);if(await page.locator('.guest-figure').count())any=true;await page.click('[data-open="pause"]');await page.click('.pause-sheet [data-home]');await page.waitForTimeout(300);}
+  let asked=0;for(let i=0;i<6;i++){await page.click('[data-tavern]');await page.waitForTimeout(250);if(await page.locator('[data-abandon]').count()){asked++;await page.click('[data-abandon]');}await page.waitForTimeout(700);if(await page.locator('.guest-figure').count())any=true;await page.click('[data-open="pause"]');await page.click('.pause-sheet [data-home]');await page.waitForTimeout(300);}
+  check(asked===5,`a new match asks before it replaces an unfinished one (${asked} of 5)`);
   check(!any,'with the Settings choice "Off", no voiced guest sits down');
   check(errors.length===0,`no console errors (${errors.join(' | ')})`);await context.close();}
 

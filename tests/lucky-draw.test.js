@@ -30,8 +30,8 @@ test('a Curse’s penalty is never lucky',()=>{
 test('an empty deck with nothing to recycle plays nothing',()=>{
   const bare=table(makeCard(TYPES.NUMBER,'red',3,'r3'));bare.drawPile=[];assert.equal(luckyDrawCard(bare,draw),null);assert.equal(applyAction(bare,draw).players[0].hand.length,2);
 });
-test('beta: off by default, Duels only, and fixed when the Duel begins',()=>{
-  assert.equal(defaults.luckyDraw,false);const opponent=getDuelOpponent('bramm');
+test('beta: on for new players (v122), Duels only, and fixed when the Duel begins',()=>{
+  assert.equal(defaults.luckyDraw,true);const opponent=getDuelOpponent('bramm');
   assert.ok(!createDuelSession({seed:1,opponent}).game.luckyDraw);assert.ok(!createTavernMatch({seed:1}).game.luckyDraw);assert.ok(!createQuickSession({seed:1}).game.luckyDraw);
   const duel=createDuelSession({seed:1,opponent,luckyDraw:true});assert.equal(restoreSession(JSON.stringify(duel)).game.luckyDraw,true);
   assert.equal(restoreState(serializeState(duel.game)).luckyDraw,true);

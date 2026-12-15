@@ -174,7 +174,7 @@ test('appearance (v116): voiced characters on → every Tavern table is three of
   const trio=createTavernMatch({seed:12,guests:['bramm','ragna','kesh']});assert.equal(trio.roster.filter(p=>p.voiced).length,3);
   assert.ok(createTavernMatch({seed:13,guestMode:'off'}).roster.filter(p=>p.id!=='p0').every(p=>!p.voiced));
   const app=read('../dist/app.js');assert.match(app,/createTavernMatch\(\{seed:Date\.now\(\),guestMode:settings\.tavernGuestMode,guests\}\)/);
-  assert.match(app,/role="switch" data-guest-mode=/);assert.match(read('../dist/platform/storage.js'),/tavernGuestMode:'often',captions:true/,'v111: Every evening and captions on by default');
+  assert.match(read('../dist/ui/settings.js'),/data-guest-mode=/);assert.match(read('../dist/platform/preferences.js'),/tavernGuestMode:'often'/,'v111: Every evening and captions on by default');
   assert.match(app,/session\.tavernDirector=tavernGuests\.director\.snapshot\(\)/,'the director\'s memory (lines used, banters) is saved with the match');
 });
 

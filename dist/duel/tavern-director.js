@@ -394,7 +394,7 @@ export function recommendTavernCompany(picked=[],pool=Object.keys(AUTHORED_CHARA
 
 // `seats` maps seat id → guest id (e.g. {p2:'ragna',p3:'bramm'}). `heard` lists the
 // banter exchanges this player has heard on earlier evenings (for running jokes).
-export function createTavernDirector({seats={},random=Math.random,now=()=>Date.now(),locale=()=>'en',captions=()=>true,initial=null,heard=[]}={}){
+export function createTavernDirector({seats={},random=Math.random,now=()=>Date.now(),locale=()=>'en',captions=()=>true,banter=()=>true,initial=null,heard=[]}={}){
   const guestSeats=Object.entries(seats),bySeat=new Map(guestSeats),seatOf=Object.fromEntries(guestSeats.map(([seat,id])=>[id,seat]));
   const scale=guestSeats.length>=3?THREE_GUEST_SCALE:guestSeats.length===2?TWO_GUEST_SCALE:1,T=TAVERN_TIMING;
   const setbacks={...(initial?.setbacks||{})},chatterBy={...(initial?.chatterBy||{})},used=new Set(initial?.used||[]),usedWords=new Set(initial?.usedWords||[]),banters=new Set(initial?.banters||[]),casualBy={...(initial?.casualBy||{})},everHeard=new Set(heard);
@@ -480,7 +480,7 @@ export function createTavernDirector({seats={},random=Math.random,now=()=>Date.n
 
   function tryBanter(type,c){
     const chanceBase=type==='idle'||type==='slow'?T.idleBanterChance:T.banterChance,he=locale()==='he';
-    if(banters.size>=T.maxBanters||now()-lastBanterAt<T.banterGap)return null;
+    if(!banter()||banters.size>=T.maxBanters||now()-lastBanterAt<T.banterGap)return null;
     // Chatter (a quiet moment, nothing to do with the cards) keeps its own allowance; everything else waits for the table's casual pace.
     if(CHATTER.has(type)){if(!gateChatter())return null;}
     else if(type!=='match_end'&&(now()-lastSpokenAt<T.casualGap||eventsSince<T.casualEvents||casualThisRound>T.casualPerRound||bantersThisRound>=T.banterPerRound))return null;
@@ -516,7 +516,7 @@ export function createTavernDirector({seats={},random=Math.random,now=()=>Date.n
   // match, if one fits. No odds and no allowance; still only the truth (each exchange's own conditions), never
   // over a voice, never a long one when someone is down to two cards. Exchanges about a slow player first.
   function stall(c){
-    if(c.busy||c.muted)return null;
+    if(c.busy||c.muted||!banter())return null;
     const he=locale()==='he',ctx={...c,current:c.current||'p0'};
     const fits=[];
     for(const b of TAVERN_BANTER){

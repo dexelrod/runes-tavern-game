@@ -87,7 +87,7 @@ test('"Lord Gorvan": tired → patient → firmer → resigned, never an outburs
   for(let step=1;step<=4;step++){const r=createGorvanController({random:()=>0}).react('intro',{titleStep:step},true);assert.equal(r.voice,`gorvan_title_0${step}`);}
   // A first meeting is always the introduction itself.
   for(let seed=1;seed<=60;seed++){const r=createGorvanController({random:seeded(seed)}).react('intro',{firstEncounter:true},true);assert.equal(r.voice,'gorvan_intro_01');}
-  const app=read('../dist/app.js');assert.match(app,/titleStep=pack\.id==='gorvan'&&!firstEncounter&&\(settings\.gorvanTitleStep\|\|0\)<4/);
+  const app=read('../dist/app.js');assert.match(app,/titleStep=pack\.id==='gorvan'&&!firstEncounter&&prefs\(\)\.memory&&\(settings\.gorvanTitleStep\|\|0\)<4/);
   assert.ok(!Object.values(TAVERN_GUEST_POOLS.gorvan).flat().some(v=>v.includes('title')),'at the Tavern, the title lines answer the people who use the title');
 });
 
@@ -142,7 +142,7 @@ test('in Hebrew a Gorvan exchange is text only — never a one-sided voiced half
   // "We are not doing this again." needs an earlier "Lord Gorvan." (any evening).
   let clock=1e6;const fresh=createTavernDirector({seats:{p1:'bramm',p2:'gorvan'},random:()=>0,now:()=>clock});for(let i=0;i<5;i++)fresh.event('move',{actor:null});
   assert.notEqual(fresh.event('idle',{current:'p0'}).banter,'gorvan_bramm_again');
-  const app=read('../dist/app.js');assert.match(app,/localized=line\.silent\?\{\.\.\.resolved,voice:null\}:resolved/);
+  const app=read('../dist/app.js');assert.match(app,/staged\(line\.silent\?\{\.\.\.words,voice:null\}:words\)/);
 });
 
 test('his AI is patient, fair and beatable',t=>{

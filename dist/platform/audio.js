@@ -65,7 +65,7 @@ export class AudioSystem{
     this.voiceSource=null;this.voicePriority=0;this.voiceLocked=false;this.voiceRequest=0;this.voiceOnEnded=null;this.voiceName=null;this.voiceInterruptions=0;
   }
   setSettings(settings={}){
-    this.channelEnabled.sfx=settings.sound!==false;this.channelEnabled.ambience=settings.ambience!==false;this.channelEnabled.music=settings.music!==false;this.channelEnabled.voice=settings.sound!==false&&settings.dialogue!==false;
+    this.channelEnabled.sfx=settings.sound!==false;this.channelEnabled.ambience=settings.ambience!==false;this.channelEnabled.music=settings.music!==false;this.channelEnabled.voice=settings.voice!==false;
     this.enabled=Object.values(this.channelEnabled).some(Boolean);
     this.channels.sfx=Number.isFinite(settings.sfxVolume)?clamp(settings.sfxVolume):CHANNEL_DEFAULTS.sfx;
     this.channels.ambience=Number.isFinite(settings.ambienceVolume)?clamp(settings.ambienceVolume):CHANNEL_DEFAULTS.ambience;

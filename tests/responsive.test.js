@@ -104,14 +104,14 @@ test('a drawn card travels from the deck into its own slot in the hand',()=>{
   assert.match(css,/\.hand \.card\.landing\{visibility:hidden\}/,'the slot is held open until the card arrives');
   assert.match(app,/prepareHumanDraw\(\):animateCardMovement\(action\)/,'your draw commits first so the destination slot exists');
   assert.doesNotMatch(app,/incomingCardDelays|hand-receive/,'the old fade-in-elsewhere path is gone');
-  assert.match(app,/const motionReduced=\(\)=>settings\.reducedMotion\|\|matchMedia\('\(prefers-reduced-motion: reduce\)'\)\.matches/);
+  assert.match(app,/matchMedia\('\(prefers-reduced-motion: reduce\)'\)/);assert.match(app,/cardsRest=\(\)=>!prefs\(\)\.cards/);assert.doesNotMatch(app,/settings\.reducedMotion/,'one answer for the switch and the device');
 });
 
 test('High Card Contrast is a persisted setting that recolours every card ink through one class',async()=>{
   const {defaults}=await import('../dist/platform/storage.js');
   assert.equal(defaults.highContrastCards,false);
-  assert.match(app,/toggle\(c\.contrast,'highContrastCards'\)/);
-  assert.match(app,/classList\.toggle\('hc-cards',!!settings\.highContrastCards\)/);
+  assert.match(read('../dist/ui/settings.js'),/'highContrastCards',\['High contrast cards'/);
+  assert.match(app,/classList\.toggle\('hc-cards',prefs\(\)\.contrast\)/);
   assert.match(css,/\.hc-cards\{--red:#[0-9a-f]{6};--green:#[0-9a-f]{6};--yellow:#[0-9a-f]{6};--blue:#[0-9a-f]{6};--tint-k:/);
   assert.match(app,/const colorHex=\{red:'var\(--red\)'/,'table UI follows the active palette');
 });

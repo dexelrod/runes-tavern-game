@@ -76,18 +76,18 @@ export function habitSentences(memory,{language='en',colourName=key=>key}={}){
   return out.slice(0,3);
 }
 
-export function bookOf(memory,{language='en',name,colourName,order=[]}={}){
+export function bookOf(memory,{language='en',name,colourName,order=[],relationships=true,keepsakes=true}={}){
   const he=language==='he',people=Object.entries(memory.people).filter(([,p])=>p.played+p.sat>0).sort(([a,p],[b,q])=>(isVoicedPerson(b)-isVoicedPerson(a))||(q.played+q.sat)-(p.played+p.sat)||order.indexOf(a)-order.indexOf(b))
-    .map(([id,p])=>({id,name:name(id),words:bondWords(id,p,language),won:p.won,lost:p.played-p.won,played:p.played,sat:p.sat,titles:p.titles,keepsake:memory.keepsakes.some(item=>item.id===id)?id:null}));
+    .map(([id,p])=>({id,name:name(id),words:relationships?bondWords(id,p,language):null,won:p.won,lost:p.played-p.won,played:p.played,sat:p.sat,titles:p.titles,keepsake:keepsakes&&memory.keepsakes.some(item=>item.id===id)?id:null}));
   // The most telling evenings, newest first; no kind of story is told more than twice.
   const told={},chosen=[...memory.pages].map((page,index)=>({page,index})).sort((a,b)=>b.page.w-a.page.w||b.index-a.index).filter(({page})=>(told[page.k]=(told[page.k]||0)+1)<=2).slice(0,8).sort((a,b)=>b.index-a.index);
   const pages=chosen.map(({page})=>({at:page.at,text:pageSentence(page,{language,name})})).filter(item=>item.text);
-  const debts=Object.entries(memory.pairs).map(([key,pair])=>{const [a,b]=key.split('+'),[by,on]=pair.blows[a]>pair.blows[b]?[a,b]:[b,a],gap=Math.abs(pair.blows[a]-pair.blows[b]);return {by,on,gap};}).filter(item=>item.gap>=2).sort((a,b)=>b.gap-a.gap).slice(0,2)
+  const debts=Object.entries(relationships?memory.pairs:{}).map(([key,pair])=>{const [a,b]=key.split('+'),[by,on]=pair.blows[a]>pair.blows[b]?[a,b]:[b,a],gap=Math.abs(pair.blows[a]-pair.blows[b]);return {by,on,gap};}).filter(item=>item.gap>=2).sort((a,b)=>b.gap-a.gap).slice(0,2)
     .map(({by,on})=>he?`ל${name(on)} יש חשבון פתוח עם ${name(by)}.`:`${name(on)} has a score to settle with ${name(by)}.`);
   const b=memory.bests,bests=[];
   if(b.sweep>=3)bests.push(he?`הקשת הארוכה ביותר שלכם: ${b.sweep} קלפים`:`Your longest Crossbow: ${b.sweep} cards`);
   if(b.haul)bests.push(he?`הקללה הכבדה ביותר שספגתם: ${b.haul}`:`The heaviest Curse you took: ${b.haul}`);
   if(b.escape)bests.push(he?`הבור העמוק ביותר שיצאתם ממנו: ${b.escape} קלפים`:`The deepest hole you climbed out of: ${b.escape} cards`);
   return {evenings:memory.evenings,since:memory.since,tavern:{...memory.tavern},duels:{...memory.duels},quick:{...memory.quick},hands:memory.hands,handsWon:memory.handsWon,people,pages,habits:habitSentences(memory,{language,colourName}),debts,bests,
-    keepsakes:memory.keepsakes.map(item=>({id:item.id,at:item.at,art:KEEPSAKES[item.id].art,name:KEEPSAKES[item.id].name[he?'he':'en'],why:KEEPSAKES[item.id].why[he?'he':'en']}))};
+    keepsakes:(keepsakes?memory.keepsakes:[]).map(item=>({id:item.id,at:item.at,art:KEEPSAKES[item.id].art,name:KEEPSAKES[item.id].name[he?'he':'en'],why:KEEPSAKES[item.id].why[he?'he':'en']}))};
 }

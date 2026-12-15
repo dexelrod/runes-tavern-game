@@ -464,26 +464,20 @@ bdi{unicode-bidi:isolate}
 .pause-links i{opacity:.45;font-style:normal}
 .pause-actions [data-home]{color:var(--ink-soft);font-size:15px}
 /* Settings: a ruled page. Labels run to their control along a dotted leader. */
-.settings-section{margin-top:14px}
-.settings-section h3,.rule-scoring h3{display:flex;align-items:center;gap:10px;margin:0 0 2px;color:var(--ink-soft);font:italic 600 17px/1 var(--display)}
-.settings-section h3:after,.rule-scoring h3:after{content:"";flex:1;height:1px;background:linear-gradient(90deg,#6a4b2c66,transparent)}
-[dir=rtl] .settings-section h3:after,[dir=rtl] .rule-scoring h3:after{background:linear-gradient(270deg,#6a4b2c66,transparent)}
+.preset-choice h3,.rule-scoring h3{display:flex;align-items:center;gap:10px;margin:0 0 2px;color:var(--ink-soft);font:italic 600 17px/1 var(--display)}
+.preset-choice h3:after,.rule-scoring h3:after{content:"";flex:1;height:1px;background:linear-gradient(90deg,#6a4b2c66,transparent)}
+[dir=rtl] .preset-choice h3:after,[dir=rtl] .rule-scoring h3:after{background:linear-gradient(270deg,#6a4b2c66,transparent)}
 .setting-row{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:50px;padding:2px 0}
 .setting-label{display:flex;flex:1;align-items:baseline;gap:8px;min-width:0;font:500 17px/1.25 var(--display)}
 .setting-label:after{content:"";flex:1;min-width:12px;border-bottom:1.5px dotted #6a4b2c55}
 .language-row{padding-top:4px}
-/* A three-way ink choice: the label on its own line, the choices beneath it, aligned with the switches. */
-.choice-row{flex-wrap:wrap;row-gap:0}
-.choice-row .setting-label{flex:1 0 100%}
-.choice-row .ink-choice{flex:1 0 100%;flex-wrap:wrap;justify-content:flex-end}
-.choice-row .ink-choice button{font-size:16px;padding:0 6px}
 .audio-row{flex-wrap:wrap}
 .audio-row .setting-label{flex:0 1 auto;white-space:nowrap}
 .audio-row .setting-label:after{display:none}
 .audio-controls{display:flex;align-items:center;gap:10px;flex:1 1 220px;justify-content:flex-end}
 .audio-controls output{min-width:42px;color:var(--ink-soft);font:500 15px/1 var(--display);font-variant-numeric:lining-nums tabular-nums;text-align:center}
 /* Phones: smaller fans on crowded tables so neighbours never merge into one band; tighter audio rows. */
-@media (max-width:599px){.seats-4 .seat-fan i,.seats-5 .seat-fan i{--back-w:13px}.app-shell .chalk-record{font-size:13px}.audio-controls{flex-basis:170px;gap:6px}.audio-controls input[type=range]{min-width:70px}.audio-controls output{min-width:34px}}
+@media (max-width:599px){.seats-4 .seat-fan i,.seats-5 .seat-fan i{--back-w:13px}.app-shell .chalk-record{font-size:13px}.audio-controls{flex-basis:170px;min-width:0;gap:6px}.audio-controls input[type=range]{min-width:70px}.audio-controls output{min-width:34px}}
 .audio-row.muted input[type=range],.audio-row.muted output{opacity:.4}
 /* A fader: an engraved groove, inked to the level, with a brass slide. */
 input[type=range]{--value:50%;flex:1;min-width:100px;max-width:220px;height:32px;margin:0;background:transparent;-webkit-appearance:none;appearance:none;cursor:pointer}
@@ -1073,11 +1067,9 @@ input[type=range]::-moz-range-thumb{width:14px;height:26px;border:0;border-radiu
   .pick-plate small{font-size:9.5px}
   .pick-hint{font-size:14px}
 }
-/* Settings: a switch that only applies while another setting allows it. */
 .setting-note{display:block;margin-top:2px;color:var(--ink-soft);font:italic 500 13px/1.2 var(--display)}
-.pick-guests-row .setting-label{flex-wrap:wrap}
-.pick-guests-row.is-disabled .setting-label{opacity:.62}
-.pick-guests-row.is-disabled .switch{opacity:.5;cursor:not-allowed}
+.is-disabled .setting-label{opacity:.62}
+.is-disabled .switch{opacity:.5;cursor:not-allowed}
 
 /* ── v119: learning at the table, the hours passing, the last round ── */
 /* A lesson is a slip of paper by your hand: over the open wood on phones, beside the piles where there is room. */
@@ -1162,3 +1154,18 @@ input[type=range]::-moz-range-thumb{width:14px;height:26px;border:0;border-radiu
 .forget-link{opacity:.75;font-size:14px}.forget-ask{margin:6px 0 0;font:500 15px/1.5 var(--display);text-align:center}
 /* Short phones: the slip keeps the result, the words and the plank; everything else is told elsewhere. */
 @media (orientation:portrait) and (max-height:720px){.final-slip .evening-rounds{display:none}.final-slip:has(.parting) .evening-story{display:none}.final-slip:has(.keepsake-note) .parting,.final-slip>small{display:none}.final-slip{padding-top:.6em}.final-slip .keepsake-note{padding:.2em .4em}.final-slip .standings li{padding-block:.1em}.final-slip .result-actions{gap:0 8px}.final-slip .result-actions :is(.secondary-button,.text-button){min-height:42px;padding-inline:2px;font-size:.84em}}
+/* Settings (v122): three ways to spend the evening, pressed like house seals, then the pages of the ledger. */
+.preset-choice{margin-top:8px}
+.presets{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:8px}
+.presets button{min-height:52px;padding:4px;border:0;border-radius:2px;background:#c3a77466;box-shadow:inset 0 0 0 1px #6a4b2c55;color:var(--ink-soft);font:600 18px/1.1 var(--display)}
+.presets button:hover{color:var(--ink)}
+.presets button.on{background:linear-gradient(170deg,#4a2c16,#2c190b);box-shadow:inset 0 0 0 1px #1d0e05,inset 0 0 0 3px #c79a4566,0 2px 3px #0006;color:#f3dba4}
+.preset-summary{min-height:2.7em;margin:8px 0 0;color:var(--ink-soft);font:italic 500 15px/1.35 var(--display)}
+.ink-tabs{display:flex;margin:8px 0 4px;border-bottom:1.5px solid #6a4b2c66}
+.ink-tabs button{flex:1 1 auto;min-height:44px;margin-bottom:-1.5px;padding:0 4px;border:0;border-bottom:3px solid transparent;background:none;color:var(--ink-soft);font:600 17px/1 var(--display)}
+.ink-tabs button.on{border-color:var(--wax);color:var(--ink);font-weight:700}
+.advanced-link{display:block;margin:6px auto 0}.advanced-link:after{content:" ▾";font-size:.8em}.advanced-link[aria-expanded=true]:after{content:" ▴"}
+.toggle-row:has(.stacked){min-height:58px}.book-closed{margin:-6px 0 12px;color:var(--ink-soft);font:italic 500 15px/1.4 var(--display)}
+.steady-light .life-art i,.steady-light .fire-glow,.steady-light .table-light,.steady-light .pick-portrait{animation:none!important}.steady-light .l-ember,.steady-light .l-mote{display:none}.steady-light .scene-game:after{opacity:0}
+.still-cards :is(.discard.fresh>.card,.deck-settling,.shield-block-seal,.shield-block-label,.shield-blocked .hand-frame,.lucky-word){animation:none!important}.still-cards .card{transition:none}
+.still-faces .seat.rattled .seat-props,.still-faces .character-art{animation:none!important;transition:none}

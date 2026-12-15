@@ -26,9 +26,10 @@ test('duel opponents expose English identity and dialogue', () => {
 });
 
 test('the application offers both language choices and updates document direction', async () => {
-  const source=await readFile(new URL('../dist/app.js',import.meta.url),'utf8');
-  assert.match(source,/data-language="he"/);
-  assert.match(source,/data-language="en"/);
+  const source=await readFile(new URL('../dist/app.js',import.meta.url),'utf8'),{settingsBody}=await import('../dist/ui/settings.js'),{effective}=await import('../dist/platform/preferences.js');
+  const page=settingsBody({settings:defaults,on:effective(defaults)});
+  assert.match(page,/data-language="he"/);
+  assert.match(page,/data-language="en"/);
   assert.match(source,/document\.documentElement\.dir=direction\(\)/);
 });
 
@@ -37,17 +38,18 @@ test('character bubbles and voice share a captured locale while future lines fol
   assert.match(source,/pack\.resolveReaction\(reaction,settings\.language\)/);
   assert.match(source,/locale:localized\.locale/);
   assert.match(source,/characterCaptionLocale==='he'\?'rtl':'ltr'/);
-  assert.match(source,/settings\.captions&&characterCaptionLine/);
+  assert.match(source,/characterCaptionLine=localized\.shown\?localized\.caption:''/);
   assert.match(source,/if\(isAuthoredDuel\(\)\)void audioSystem\.preloadVoice\(language,Object\.keys\(authoredPack\(\)\.voiceLibrary\)\)/);
 });
 
 test('settings copy and structure are localized and controls state their value',async()=>{
   const source=await readFile(new URL('../dist/app.js',import.meta.url),'utf8');
-  assert.match(source,/קולות ותגובות של דמויות/);
-  assert.match(source,/Character voices & reactions/);
-  assert.match(source,/data-volume="\$\{volumeKey\}"/);
-  assert.match(source,/role="switch"/);
-  assert.match(source,/aria-checked="\$\{!!settings\[key\]\}"/);
+  const sheet=await readFile(new URL('../dist/ui/settings.js',import.meta.url),'utf8');
+  assert.match(sheet,/קולות הדמויות/);
+  assert.match(sheet,/Character voices/);
+  assert.match(sheet,/data-volume="\$\{volume\}"/);
+  assert.match(sheet,/role="switch"/);
+  assert.match(sheet,/aria-checked="\$\{!!value\}"/);
   assert.match(source,/role="dialog" aria-modal="true"/);
   assert.match(source,/event\.key==='Escape'/);
 });
@@ -71,6 +73,6 @@ test('table play-by-play messages are optional and hidden by default',async()=>{
   const source=await readFile(new URL('../dist/app.js',import.meta.url),'utf8');
   assert.equal(defaults.hideTableMessages,true);
   assert.match(source,/const strip=settings\.hideTableMessages\?'':actionStripText\(\);/);
-  assert.match(source,/settings\.captions&&!settings\.hideTableMessages&&captionLine/);
-  assert.match(source,/Hide table messages/);assert.match(source,/הסתרת הודעות שולחן/);
+  assert.match(source,/return !settings\.hideTableMessages&&captionLine/);
+  const sheet=await readFile(new URL('../dist/ui/settings.js',import.meta.url),'utf8');assert.match(sheet,/Hide table messages/);assert.match(sheet,/הסתרת הודעות שולחן/);
 });
