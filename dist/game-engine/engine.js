@@ -22,7 +22,7 @@ function settleCurseChain(state, reachedId) {
   state.activePenalty = null; state.phase = 'finished'; state.winnerId = pending[0]; state.log.push({type:'win', playerId:pending[0]}); return true;
 }
 
-export function createInitialState({ playerCount = 3, humanPlayers = 1, seed = Date.now(), players, firstPlayerIndex = 0 } = {}) {
+export function createInitialState({ playerCount = 3, humanPlayers = 1, seed = Date.now(), players, firstPlayerIndex = 0, luckyDraw = false } = {}) {
   const count = Math.max(2, Math.min(10, playerCount));
   const roster = players || Array.from({length:count}, (_, i) => ({ id:`p${i}`, name:i < humanPlayers ? (i ? `שחקן ${i+1}` : 'אתם') : ['אדרן','מירא','טורן','ליבה','סיג','אלבה','האל','רונה','דריק'][i-1] || `אורח ${i}`, nameKey:i < humanPlayers ? null : ['adren','myra','toren','leva','sig','alva','hal','runa','derik'][i-1], kind:i < humanPlayers ? 'human' : 'ai' }));
   const deck = shuffled(createDeck(), seed); const dealt = roster.map(p => ({...p, hand:[]}));
@@ -30,7 +30,7 @@ export function createInitialState({ playerCount = 3, humanPlayers = 1, seed = D
   // The opening card is always a number. Command cards stay in the draw pile.
   const openingIndex = deck.findLastIndex(card => card.type === TYPES.NUMBER);
   const [opening] = deck.splice(openingIndex, 1);
-  return { version:6, seed, phase:'playing', players:dealt, drawPile:deck, discardPile:[opening], effectiveTopIndex:0, currentPlayerIndex:((firstPlayerIndex % dealt.length) + dealt.length) % dealt.length, direction:1, activeColor:opening.color, activePenalty:null, curseWinners:[], taki:null, freePlay:false, mustPlayAgain:false, awaitingColor:null, winnerId:null, turn:1, log:[{type:'start', cardId:opening.id}] };
+  return { version:6, seed, phase:'playing', players:dealt, drawPile:deck, discardPile:[opening], effectiveTopIndex:0, currentPlayerIndex:((firstPlayerIndex % dealt.length) + dealt.length) % dealt.length, direction:1, activeColor:opening.color, activePenalty:null, curseWinners:[], taki:null, freePlay:false, mustPlayAgain:false, awaitingColor:null, winnerId:null, turn:1, ...(luckyDraw?{luckyDraw:true}:{}), log:[{type:'start', cardId:opening.id}] };
 }
 
 export function serializeState(state) { return JSON.stringify(state); }
@@ -64,7 +64,7 @@ function recycle(state) {
   state.drawPile = shuffled(recycled, state.seed + state.turn + state.log.length);
   state.log.push({type:'shuffle',amount:state.drawPile.length});
 }
-function drawCards(state, playerId, amount) { const p = playerById(state, playerId); for (let i=0;i<amount;i++) { recycle(state); const card=state.drawPile.pop(); if (card) p.hand.push(card); } }
+function drawCards(state, playerId, amount) { const p = playerById(state, playerId); let last=null; for (let i=0;i<amount;i++) { recycle(state); const card=state.drawPile.pop(); if (card) { p.hand.push(card); last=card; } } return last; }
 function cardFromHand(state, playerId, cardId) { return playerById(state, playerId)?.hand.find(c => c.id === cardId); }
 
 function baseLegal(state, card) {
@@ -189,7 +189,11 @@ function drawAction(state, action) {
     if (state.curseWinners?.length && settleCurseChain(state,p.id)) return;
     const amount=state.activePenalty.amount; drawCards(state,p.id,amount); state.activePenalty=null; state.log.push({type:'drawPenalty',playerId:p.id,amount});
   }
-  else { drawCards(state,p.id,1); state.log.push({type:'draw',playerId:p.id,amount:1}); }
+  else {
+    const drawn=drawCards(state,p.id,1); state.log.push({type:'draw',playerId:p.id,amount:1});
+    // Lucky draw (optional rule): a drawn card that fits is played at once, as an ordinary play. Never on a Curse's penalty.
+    if (state.luckyDraw && drawn && baseLegal(state,drawn)) { playCard(state,{playerId:p.id,cardId:drawn.id}); state.log.find((entry,i)=>i>=state.log.length-8&&entry.type==='play'&&entry.cardId===drawn.id&&!entry.lucky).lucky=true; return; }
+  }
   advance(state);
 }
 
@@ -202,6 +206,13 @@ function chooseColor(state, action) {
     const player=playerById(state,action.playerId);state.taki={open:true,color:action.color,ownerId:player.id,openedTurn:state.turn,lastCardId:null,lastCardType:null};state.log.push({type:'takiOpened',playerId:player.id,color:action.color});autoCloseTakiIfNeeded(state,player);return;
   }
   if(pendingWin){state.phase='finished';state.winnerId=action.playerId;state.log.push({type:'win',playerId:action.playerId});return;} advance(state);
+}
+
+// The card this move would draw, turn over and play, or null (ending a turn can also be a draw). The table uses it to stage the moment before it happens.
+export function luckyDrawCard(state, action) {
+  if (!state?.luckyDraw || state.activePenalty || state.phase!=='playing' || ![ACTIONS.DRAW,ACTIONS.END_TURN].includes(action.type)) return null;
+  const next=applyAction(state,action), lucky=next.log.slice(state.log.length).find(entry=>entry.lucky);
+  return lucky ? next.discardPile.find(card=>card.id===lucky.cardId) || null : null;
 }
 
 export function applyAction(input, action) {

@@ -4,7 +4,7 @@ import test from 'node:test';
 import { fileURLToPath } from 'node:url';
 import { AMBIENCE_TRACKS, AudioSystem, CARD_DRAW_VARIATIONS, CARD_PLAY_VARIATIONS, MUSIC_TRACKS, SOUND_LIBRARY } from '../dist/platform/audio.js';
 
-const expectedSounds=['cardPlay','cardPlayVariation1','cardPlayVariation2','cardPlayVariation3','cardPlayVariation4','cardPlayVariation5','cardPlaySoft','cardDraw','cardDrawVariation1','cardDrawVariation2','drawMultiple','shuffle','deckPutDown','takiOpen','takiClose','colorChange','stopSkip','kingPlay','quickstepPlay','reverse','plusCard','lastCard','winHand','loseHand','gorvanEntrance','gorvanPulse','gorvanAccent','gorvanCurse'];
+const expectedSounds=['cardPlay','cardPlayVariation1','cardPlayVariation2','cardPlayVariation3','cardPlayVariation4','cardPlayVariation5','cardPlaySoft','cardDraw','cardDrawVariation1','cardDrawVariation2','drawMultiple','shuffle','deckPutDown','takiOpen','takiClose','colorChange','stopSkip','kingPlay','luckyChime','luckySwell','quickstepPlay','reverse','plusCard','lastCard','winHand','loseHand','gorvanEntrance','gorvanPulse','gorvanAccent','gorvanCurse'];
 
 class Param{constructor(value=1){this.value=value;}cancelScheduledValues(){}setTargetAtTime(value){this.value=value;}setValueAtTime(value){this.value=value;}linearRampToValueAtTime(value){this.value=value;}}
 class Gain{constructor(){this.gain=new Param();}connect(){} }

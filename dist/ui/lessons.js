@@ -38,6 +38,7 @@ export function nextLesson(state,{taught=[],language='en',colour=key=>key}={}){
   }
   if(state.freePlay)return lesson('pardon','The King clears the table. Play any card you like.','המלך מנקה את השולחן. שחקו כל קלף שתרצו.');
   if(state.mustPlayAgain)return lesson('again','Quickstep: play one more card now, or draw if nothing fits.','צעד זריז: שחקו עכשיו קלף נוסף, או משכו אם שום דבר לא מתאים.');
+  if(!legal.length&&state.luckyDraw)return lesson('draw','Nothing fits. Tap the deck to draw. If the card fits, it’s played at once.','שום קלף לא מתאים. הקישו על החפיסה כדי למשוך. אם הקלף מתאים, הוא משוחק מיד.');
   if(!legal.length)return lesson('draw','Nothing fits. Tap the deck to draw a card and end your turn.','שום קלף לא מתאים. הקישו על החפיסה כדי למשוך קלף ולסיים את התור.');
   const top=topCard(state),c=colour(state.activeColor||top.color);
   if(!seen.has('match'))return lesson('match',top.type===TYPES.NUMBER?`Play a ${c} card or any ${top.value}. The bright cards fit. First to empty their hand wins.`:`Play a ${c} card or a matching symbol. The bright cards fit. First to empty their hand wins.`,

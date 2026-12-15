@@ -1,6 +1,6 @@
 // RUNES service worker. Bump CACHE (and the ?v= query in index.html) on every publish.
-const CACHE = 'runes-v119';
-const ASSET_VERSION = '119';
+const CACHE = 'runes-v120';
+const ASSET_VERSION = '120';
 const PROP_ASSETS = ['drinks/ceramic-cup.webp','drinks/dark-glass-bottle.webp','drinks/medieval-flask.webp','drinks/pewter-goblet.webp','drinks/pewter-tankard.webp','drinks/wooden-tankard.webp','gambling/carved-betting-token.webp','gambling/dice-pair.webp','gambling/stacked-coins.webp','food/bread-chunk.webp','food/cheese-wedge.webp','food/nuts-group.webp','personal/iron-key.webp','personal/smoking-pipe.webp','personal/worn-metal-ring.webp','mystical/carved-rune-token.webp','mystical/small-amulet.webp','bonus/map-scrap.webp','personal/coin-purse.webp','personal/arrowhead-herbs.webp','personal/wooden-flute.webp','personal/whetstone.webp','personal/inkpot-quill.webp','drinks/drinking-horn.webp'].map(name => `./assets/props/${name}`);
 const CARD_ASSETS = ['number-1.svg','number-3.svg','number-4.svg','number-5.svg','number-6.svg','number-7.svg','number-8.svg','number-9.svg','crossbow.svg','runed-crossbow.svg','rune.svg','king.svg','shield.svg','curse-plus-2.svg','quickstep.svg','turnabout.svg'].map(name => `./assets/cards/${name}`);
 const BRAND_ASSETS = ['./assets/brand/runes-wordmark.svg','./assets/brand/tavern-sign.webp','./assets/brand/runes-seal.svg',...['favicon-32','favicon-48','apple-touch-icon','icon-192','icon-512','icon-maskable-512'].map(name => `./assets/brand/icons/${name}.png`)];

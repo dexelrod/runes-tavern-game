@@ -27,6 +27,9 @@ export const SOUND_LIBRARY=Object.freeze({
   colorChange:{src:asset('color-change.wav'),channel:'sfx',volume:.7,cooldown:220,maxVoices:1},
   stopSkip:{src:asset('stop-skip.wav'),channel:'sfx',volume:.68,cooldown:220,maxVoices:1},
   kingPlay:{src:asset('king-play.wav'),channel:'sfx',volume:.66,cooldown:220,maxVoices:1},
+  // Lucky draw (v120): two existing takes, layered under their own levels. The swell starts early so both peak as the card turns over.
+  luckyChime:{src:asset('color-change.wav'),channel:'sfx',volume:.62,cooldown:400,maxVoices:1},
+  luckySwell:{src:asset('king-play.wav'),channel:'sfx',volume:.42,cooldown:400,maxVoices:1},
   quickstepPlay:{src:asset('quickstep-play.wav'),channel:'sfx',volume:.64,cooldown:220,maxVoices:1},
   reverse:{src:asset('reverse.wav'),channel:'sfx',volume:.7,cooldown:220,maxVoices:1},
   plusCard:{src:asset('plus-card.wav'),channel:'sfx',volume:.72,cooldown:220,maxVoices:1},

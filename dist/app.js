@@ -1,4 +1,4 @@
-import { ACTIONS, crossbowAwaitsPickup, currentPlayer, getLegalCards, topCard } from './game-engine/engine.js';
+import { ACTIONS, crossbowAwaitsPickup, currentPlayer, getLegalCards, luckyDrawCard, topCard } from './game-engine/engine.js';
 import { COLORS, TYPES } from './game-engine/cards.js';
 import { VOICED_GUEST_KEYS, createDuelSession, createQuickSession, createTavernMatch, finishRound, restoreSession, standings, startNextRound } from './game-engine/match.js';
 import { LocalGameTransport } from './platform/transport.js';
@@ -290,7 +290,7 @@ const preloadWithin=(promise,ms=5000)=>Promise.race([promise.catch(()=>null),new
 async function warmVoices(names){const language=settings.language,first=names.filter(name=>/_intro_|_title_0/.test(name)),rest=names.filter(name=>!first.includes(name));await audioSystem.preloadVoice(language,first);for(let i=0;i<rest.length;i+=6){if(settings.language!==language)return;await audioSystem.preloadVoice(language,rest.slice(i,i+6));}}
 async function startSession(mode='tavern',saved=null,{guests=null}={}){
   characterController=null;tavernGuests=null;resetKeshTellMemory();clearCharacterTimers();
-  const fresh=()=>mode==='tavern'?createTavernMatch({seed:Date.now(),guestMode:settings.tavernGuestMode,guests}):mode==='duel'?createDuelSession({seed:Date.now(),opponent:getDuelOpponent(settings.duelOpponent)}):createQuickSession({playerCount:settings.playerCount,seed:Date.now()});
+  const fresh=()=>mode==='tavern'?createTavernMatch({seed:Date.now(),guestMode:settings.tavernGuestMode,guests}):mode==='duel'?createDuelSession({seed:Date.now(),opponent:getDuelOpponent(settings.duelOpponent),luckyDraw:settings.luckyDraw}):createQuickSession({playerCount:settings.playerCount,seed:Date.now()});
   let next;try{next=saved?restoreSession(saved):fresh();}catch{clearMatch();next=fresh();}
   // Expressions decode before the character sits down; voices warm in the background.
   if(next.mode==='duel'&&authoredCharacter(next.opponentId))await preloadWithin(authoredCharacter(next.opponentId).preload());
@@ -313,13 +313,14 @@ if(!saved){const epoch=sessionEpoch,firstEncounter=!settings.charactersMet?.[pac
 function commitAction(action){fileLesson(action);const beforeTurn=state?.turn,beforeTop=state?topCard(state)?.id:null;if(action.type===ACTIONS.DRAW&&action.playerId==='p0')blockAiUntil=Date.now()+500;try{transport.submitAction(action);selected=null;}catch(error){const advanced=!!state&&(state.turn!==beforeTurn||topCard(state)?.id!==beforeTop);console.error('Game action or update failed',error);hint=advanced?'':(isEnglish()?'You cannot play that card now':'אי אפשר לשחק את הקלף הזה עכשיו');if(!advanced)feedback('invalid',settings);render();if(advanced)scheduleGame();else setTimeout(()=>{hint='';render();},850);}}
 function submit(action){
   if(motionLocked)return;
-  if(![ACTIONS.PLAY,ACTIONS.DRAW].includes(action.type)||state?.phase!=='playing'){commitAction(action);return;}
+  let lucky=null;try{lucky=luckyDrawCard(state,action);}catch{/* an illegal move is reported by commitAction */}
+  if((![ACTIONS.PLAY,ACTIONS.DRAW].includes(action.type)&&!lucky)||state?.phase!=='playing'){commitAction(action);return;}
   motionLocked=true;
   const pending={action,committed:false};pendingAction=pending;
   // Your own draw is committed first so the card can travel to the exact slot it will occupy in your sorted hand.
-  (action.type===ACTIONS.DRAW&&action.playerId==='p0'?prepareHumanDraw():animateCardMovement(action)).catch(error=>console.error('Card movement animation failed',error)).finally(()=>{if(pending.committed)return;pending.committed=true;pendingAction=null;motionLocked=false;commitAction(action);});
+  (lucky?animateLuckyDraw(lucky):action.type===ACTIONS.DRAW&&action.playerId==='p0'?prepareHumanDraw():animateCardMovement(action)).catch(error=>console.error('Card movement animation failed',error)).finally(()=>{if(pending.committed)return;pending.committed=true;pendingAction=null;motionLocked=false;commitAction(action);});
 }
-function flushPendingAction(){if(!pendingAction||pendingAction.committed)return;const pending=pendingAction;pending.committed=true;pendingAction=null;motionLocked=false;commitAction(pending.action);}
+function flushPendingAction(){document.querySelectorAll('.lucky-draw').forEach(node=>node.remove());if(!pendingAction||pendingAction.committed)return;const pending=pendingAction;pending.committed=true;pendingAction=null;motionLocked=false;commitAction(pending.action);}
 function cardMotionProxy(card,mode){
   const proxy=document.createElement('div');proxy.className=`travelling-card ${mode}`;proxy.setAttribute('aria-hidden','true');
   // Face-down travel contains no hidden front at all. Some mobile WebKit
@@ -376,6 +377,34 @@ async function reshuffleIfEmpty(deck){
   deck?.classList.add('deck-settling');audioSystem.play('shuffle');
   await new Promise(resolve=>setTimeout(resolve,1050));
   deck?.classList.remove('deck-settling');audioSystem.play('deckPutDown');
+}
+// Lucky draw: the card leaves the deck, turns over above the piles, is held up for the table to see, and is
+// put down hard. Whoever drew it, the moment is the same. Reduced motion: the words and the sound, no flight.
+const LUCKY_MS=1180;
+async function animateLuckyDraw(card){
+  const epoch=sessionEpoch,deck=root.querySelector('[data-draw-anchor]'),pile=root.querySelector('[data-discard-anchor]');
+  audioSystem.setSettings(settings);await reshuffleIfEmpty(deck);if(epoch!==sessionEpoch||view!=='game'||!deck||!pile)return;
+  const reduce=motionReduced(),d=deck.getBoundingClientRect(),p=pile.getBoundingClientRect(),w=d.width,h=w*1.4,turn=LUCKY_MS*.34;
+  audioSystem.playCardDraw({delay:0});audioSystem.play('luckySwell',{delay:Math.max(0,turn-125)});audioSystem.play('luckyChime',{delay:turn});
+  const cx=(d.left+d.width/2+p.left+p.width/2)/2,cy=(d.top+d.height/2+p.top+p.height/2)/2,stage=document.createElement('div');
+  stage.className=`lucky-draw ${reduce?'still':''}`;stage.dir=direction();stage.setAttribute('aria-hidden','true');
+  Object.assign(stage.style,{left:`${cx}px`,top:`${cy}px`});stage.style.setProperty('--lucky',colorHex[card.color]||'var(--brass-hi)');stage.style.setProperty('--w',`${w}px`);stage.style.setProperty('--lucky-ms',`${LUCKY_MS}ms`);
+  stage.innerHTML=`<i class="lucky-rays"></i><i class="lucky-ring"></i><div class="lucky-card"><div class="lucky-turn"><div class="travelling-back"><span>${sigilHTML()}</span></div><div class="lucky-front">${cardHTML(card,cardOptions({highlight:false}))}<i class="lucky-glint"></i></div></div></div><b class="lucky-word">${isEnglish()?'Lucky draw':'משיכת מזל'}</b>`;
+  root.querySelector('.table-lesson')?.remove();document.body.append(stage);
+  if(reduce){audioSystem.playCardPlacement({soft:false,delay:520});await new Promise(resolve=>setTimeout(resolve,640));stage.remove();return;}
+  audioSystem.playCardPlacement({soft:false,delay:LUCKY_MS-150});
+  const carrier=stage.querySelector('.lucky-card'),inner=stage.querySelector('.lucky-turn'),back=stage.querySelector('.travelling-back'),front=stage.querySelector('.lucky-front'),timing={duration:LUCKY_MS,fill:'both'};
+  const at=(r,dy=0)=>`translate(${r.left+r.width/2-cx}px,${r.top+r.height/2-cy+dy}px)`;
+  const flight=carrier.animate([
+    {transform:`${at(d)} rotate(-2.5deg) scale(1)`,easing:'cubic-bezier(.2,.7,.25,1)'},
+    {transform:`translate(0,${-h*.2}px) rotate(1.5deg) scale(1.34)`,offset:.36,easing:'linear'},
+    {transform:`translate(0,${-h*.23}px) rotate(.5deg) scale(1.38)`,offset:.74,easing:'cubic-bezier(.6,0,.9,.5)'},
+    {transform:`${at(p)} rotate(-1.2deg) scale(.97)`,offset:.9,easing:'ease-out'},
+    {transform:`${at(p)} rotate(-.6deg) scale(1)`}],timing);
+  // A 2D squeeze for the turn (no 3D backface), like every other card that turns over here.
+  inner.animate([{transform:'scaleX(1)'},{transform:'scaleX(1)',offset:.16},{transform:'scaleX(.02)',offset:.28},{transform:'scaleX(1)',offset:.4},{transform:'scaleX(1)'}],timing);
+  back.animate([{opacity:1},{opacity:1,offset:.28},{opacity:0,offset:.28},{opacity:0}],timing);front.animate([{opacity:0},{opacity:0,offset:.28},{opacity:1,offset:.28},{opacity:1}],timing);
+  await flight.finished.catch(()=>{});requestAnimationFrame(()=>stage.remove());
 }
 async function prepareHumanDraw(){
   audioSystem.setSettings(settings);await reshuffleIfEmpty(root.querySelector('[data-draw-anchor]'));
@@ -436,6 +465,7 @@ function eventFeedback(kind){if(typeof navigator.vibrate==='function')feedback(k
 function cardCountLabel(count){return isEnglish()?(count===0?'No cards':count===1?'1 card':`${count} cards`):(count===0?'אין קלפים':count===1?'קלף אחד':`${count} קלפים`);}
 function cardCountHTML(count){return isEnglish()?(count===0?'No cards':count===1?'<bdi>1</bdi> card':`<bdi>${count}</bdi> cards`):(count===0?'אין קלפים':count===1?'קלף אחד':`<bdi>${count}</bdi> קלפים`);}
 function announce(entries){
+  if(entries.some(x=>x.lucky)){const line=announce(entries.filter(x=>x.type!=='draw').map(({lucky,...x})=>x));return `${isEnglish()?'Lucky draw':'משיכת מזל'} · ${line}`;}
   const names=Object.fromEntries(state.players.map(p=>[p.id,displayName(p)])),player=id=>state.players.find(p=>p.id===id);
   const stop=entries.find(x=>x.type==='stop'),penalty=entries.find(x=>x.type==='drawPenalty'),draw=entries.find(x=>x.type==='draw'),stack=entries.find(x=>x.type==='plus2'),play=entries.findLast?.(x=>x.type==='play'),win=entries.find(x=>x.type==='win'),color=entries.find(x=>x.type==='color');
   if(isEnglish()){
@@ -476,7 +506,7 @@ function winnerLine(player,unit='round'){if(!player)return'';const hand=unit==='
 function onState(action){
   const previousCounts={...lastCounts};
   const entries=state.log.slice(lastLogLength);lastLogLength=state.log.length;
-  const latest=entries.at(-1),stop=entries.find(e=>e.type==='stop'),reverse=entries.find(e=>e.type==='reverse'),again=entries.find(e=>e.type==='playAgain'),penalty=entries.find(e=>e.type==='drawPenalty'),color=entries.find(e=>e.type==='color'),closed=entries.find(e=>e.type==='takiClosed'),opened=entries.find(e=>e.type==='takiOpened'),draw=entries.find(e=>e.type==='draw');
+  const latest=entries.at(-1),stop=entries.find(e=>e.type==='stop'),reverse=entries.find(e=>e.type==='reverse'),again=entries.find(e=>e.type==='playAgain'),penalty=entries.find(e=>e.type==='drawPenalty'),color=entries.find(e=>e.type==='color'),closed=entries.find(e=>e.type==='takiClosed'),opened=entries.find(e=>e.type==='takiOpened'),lucky=entries.some(e=>e.lucky),draw=lucky?null:entries.find(e=>e.type==='draw'); // a lucky draw is told, heard and answered as the play it became
   const played=entries.findLast?.(e=>e.type==='play');const playedCard=played?state.discardPile.find(c=>c.id===played.cardId):null;
   // A card that joins your hand keeps its sorted slot empty until it has travelled there from the deck (flyLandingCards).
   for(const player of state.players){const old=new Set(lastHands[player.id]||[]);if(player.id==='p0')for(const card of player.hand)if(!old.has(card.id))landingCards.set(card.id,{launched:false});lastHands[player.id]=player.hand.map(card=>card.id);lastCounts[player.id]=player.hand.length;}
@@ -1218,7 +1248,7 @@ function pauseHTML(){
   return sheetFrame('pause','pause-title',en?'The table waits':'השולחן ממתין',body,{closeLabel:en?'Return to the table':'חזרה לשולחן'});
 }
 function rulesHTML(){
-  const en=isEnglish(),cards=en?[
+  const luckyTable=view==='game'&&!!state?.luckyDraw,en=isEnglish(),cards=en?[
     ['shield.svg','Shield','The next player loses their turn. In a Duel, you play again.'],
     ['curse-plus-2.svg','Curse','Takes the place of the Two. The next player draws 2 — unless they answer with a Curse (the penalty grows) or a King (it’s cancelled). It can be your last card: you win once the Curse stops, unless it comes all the way back to you.'],
     ['turnabout.svg','Turnabout','Reverses the order of play. No effect in a Duel.'],
@@ -1239,7 +1269,7 @@ function rulesHTML(){
   ];
   const ruleColors={'shield.svg':'blue','curse-plus-2.svg':'red','turnabout.svg':'green','quickstep.svg':'yellow','crossbow.svg':'red'},ruleTypes={'shield.svg':'stop','curse-plus-2.svg':'plus2','turnabout.svg':'reverse','quickstep.svg':'plus','crossbow.svg':'taki','runed-crossbow.svg':'superTaki','rune.svg':'changeColor','king.svg':'king'};
   const ruleCard=asset=>cardHTML({id:`rule-${asset}`,type:ruleTypes[asset],color:ruleColors[asset]||'wild',value:null},cardOptions({highlight:false})).replace(/^<button/,'<span').replace(/<\/button>$/,'</span>').replace(/ aria-label="[^"]*"/,' aria-hidden="true"');
-  const body=`<p class="sheet-lede">${en?'Match the colour, number or symbol. A drawn card waits for your next turn. Empty your hand to win.':'התאימו צבע, מספר או סמל. קלף שנמשך מחכה לתור הבא. מי שמרוקן את היד ראשון — מנצח.'}</p><div class="rule-colours" aria-label="${en?'The four colours':'ארבעת הצבעים'}">${DISPLAY_COLORS.map(c=>`<span class="rule-colour ${c}"><i>${colorRuneHTML(c,'rule-rune')}</i><b>${colorName(c)}</b></span>`).join('')}</div><div class="rule-grid">${cards.map(([asset,name,line])=>`<section class="rule-card">${ruleCard(asset)}<div><h3>${name}</h3><p>${line}</p></div></section>`).join('')}</div><section class="rule-scoring"><h3>${en?'Matches and scoring':'מבנה המשחק וניקוד'}</h3><p>${en?'Tavern Match and Duel last five rounds. The winner of each hand scores one point for every card left in the losing hands. A tie after round five is settled by one deciding hand. Quick Play is a single unscored hand for 2, 3, 4 or 6 players.':'משחק פונדק ודו־קרב נמשכים חמישה סיבובים. מנצח היד מקבל נקודה על כל קלף שנשאר בידיים המפסידות. שוויון אחרי הסיבוב החמישי מוכרע ביד אחת נוספת. משחק מהיר הוא יד אחת ללא ניקוד, ל־2, 3, 4 או 6 שחקנים.'}</p></section><div class="sheet-actions"><button class="primary-button" data-close-sheet>${view==='game'?(en?'Back to the table':'חזרה לשולחן'):(en?'Got it':'הבנתי')}</button></div>`;
+  const body=`<p class="sheet-lede">${en?`Match the colour, number or symbol. ${luckyTable?'Lucky draw is on: a drawn card that fits is played at once.':'A drawn card waits for your next turn.'} Empty your hand to win.`:`התאימו צבע, מספר או סמל. ${luckyTable?'משיכת מזל פועלת: קלף שנמשך ומתאים משוחק מיד.':'קלף שנמשך מחכה לתור הבא.'} מי שמרוקן את היד ראשון — מנצח.`}</p><div class="rule-colours" aria-label="${en?'The four colours':'ארבעת הצבעים'}">${DISPLAY_COLORS.map(c=>`<span class="rule-colour ${c}"><i>${colorRuneHTML(c,'rule-rune')}</i><b>${colorName(c)}</b></span>`).join('')}</div><div class="rule-grid">${cards.map(([asset,name,line])=>`<section class="rule-card">${ruleCard(asset)}<div><h3>${name}</h3><p>${line}</p></div></section>`).join('')}</div><section class="rule-scoring"><h3>${en?'Matches and scoring':'מבנה המשחק וניקוד'}</h3><p>${en?'Tavern Match and Duel last five rounds. The winner of each hand scores one point for every card left in the losing hands. A tie after round five is settled by one deciding hand. Quick Play is a single unscored hand for 2, 3, 4 or 6 players.':'משחק פונדק ודו־קרב נמשכים חמישה סיבובים. מנצח היד מקבל נקודה על כל קלף שנשאר בידיים המפסידות. שוויון אחרי הסיבוב החמישי מוכרע ביד אחת נוספת. משחק מהיר הוא יד אחת ללא ניקוד, ל־2, 3, 4 או 6 שחקנים.'}</p></section><div class="sheet-actions"><button class="primary-button" data-close-sheet>${view==='game'?(en?'Back to the table':'חזרה לשולחן'):(en?'Got it':'הבנתי')}</button></div>`;
   return sheetFrame('rules','rules-title',en?'House Rules':'חוקי הבית',body,{closeLabel:en?'Close rules':'לסגור את החוקים'});
 }
 function sheetHTML(){
@@ -1263,7 +1293,9 @@ function settingsHTML(){
   // something while voiced characters may sit at the Tavern, so it rests disabled when they are off.
   const pickBlocked=settings.tavernGuestMode==='off',pickOn=!!settings.tavernPickGuests;
   const pickRow=`<div class="setting-row toggle-row pick-guests-row ${pickBlocked?'is-disabled':''}"><span class="setting-label" id="setting-tavernPickGuests">${c.pickGuests}${pickBlocked?`<small class="setting-note">${c.pickGuestsBlocked}</small>`:''}</span><button class="switch ${pickOn?'on':''}" role="switch" data-toggle="tavernPickGuests" aria-labelledby="setting-tavernPickGuests" aria-checked="${pickOn}" ${pickBlocked?'disabled':''}><i aria-hidden="true"></i><span class="switch-state">${pickOn?c.on:c.off}</span></button></div>`;
-  const body=`<div class="setting-row language-row"><span class="setting-label" id="setting-language">${c.language}</span><div class="ink-choice" role="radiogroup" aria-labelledby="setting-language"><button role="radio" data-language="he" aria-checked="${settings.language==='he'}" class="${settings.language==='he'?'on':''}" lang="he">עברית</button><i aria-hidden="true">·</i><button role="radio" data-language="en" aria-checked="${settings.language==='en'}" class="${settings.language==='en'?'on':''}" lang="en">English</button></div></div><section class="settings-section"><h3>${c.sound}</h3>${audio(c.gameSounds,'sound','sfxVolume')}${audio(c.music,'music','musicVolume')}${audio(c.ambience,'ambience','ambienceVolume')}</section><section class="settings-section"><h3>${c.gameplay}</h3>${toggle(c.dialogue,'dialogue')}${guestModeRow}${pickRow}${toggle(c.captions,'captions')}${toggle(c.lessons,'tableLessons')}${toggle(c.hints,'playableHints')}${toggle(c.tableMessages,'hideTableMessages')}</section><section class="settings-section"><h3>${c.accessibility}</h3>${toggle(c.haptics,'haptics')}${toggle(c.motion,'reducedMotion')}${toggle(c.contrast,'highContrastCards')}</section><p class="build-mark">RUNES v${APP_VERSION}</p><div class="sheet-actions"><button class="secondary-button" data-close-sheet>${fromPause?(en?'Back to the pause menu':'חזרה לתפריט'):c.close}</button></div>`;
+  // v120: a rule on trial. It is read when a Duel begins, so a Duel in progress keeps the rules it started with.
+  const luckyOn=!!settings.luckyDraw,luckyRow=`<div class="setting-row toggle-row"><span class="setting-label stacked" id="setting-luckyDraw"><span>${en?'Lucky draw in Duels':'משיכת מזל בדו־קרב'} <em class="beta-mark">${en?'Beta':'בטא'}</em></span><small class="setting-note">${en?'A drawn card that fits is played at once. Starts with your next Duel.':'קלף שנמשך ומתאים משוחק מיד. החל מהדו־קרב הבא.'}</small></span><button class="switch ${luckyOn?'on':''}" role="switch" data-toggle="luckyDraw" aria-labelledby="setting-luckyDraw" aria-checked="${luckyOn}"><i aria-hidden="true"></i><span class="switch-state">${luckyOn?c.on:c.off}</span></button></div>`;
+  const body=`<div class="setting-row language-row"><span class="setting-label" id="setting-language">${c.language}</span><div class="ink-choice" role="radiogroup" aria-labelledby="setting-language"><button role="radio" data-language="he" aria-checked="${settings.language==='he'}" class="${settings.language==='he'?'on':''}" lang="he">עברית</button><i aria-hidden="true">·</i><button role="radio" data-language="en" aria-checked="${settings.language==='en'}" class="${settings.language==='en'?'on':''}" lang="en">English</button></div></div><section class="settings-section"><h3>${c.sound}</h3>${audio(c.gameSounds,'sound','sfxVolume')}${audio(c.music,'music','musicVolume')}${audio(c.ambience,'ambience','ambienceVolume')}</section><section class="settings-section"><h3>${c.gameplay}</h3>${toggle(c.dialogue,'dialogue')}${guestModeRow}${pickRow}${toggle(c.captions,'captions')}${toggle(c.lessons,'tableLessons')}${toggle(c.hints,'playableHints')}${toggle(c.tableMessages,'hideTableMessages')}${luckyRow}</section><section class="settings-section"><h3>${c.accessibility}</h3>${toggle(c.haptics,'haptics')}${toggle(c.motion,'reducedMotion')}${toggle(c.contrast,'highContrastCards')}</section><p class="build-mark">RUNES v${APP_VERSION}</p><div class="sheet-actions"><button class="secondary-button" data-close-sheet>${fromPause?(en?'Back to the pause menu':'חזרה לתפריט'):c.close}</button></div>`;
   return sheetFrame('settings','settings-title',c.title,body,{closeLabel:en?'Close settings':'לסגור את ההגדרות'});
 }
 

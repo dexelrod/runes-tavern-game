@@ -99,11 +99,11 @@ export function createQuickSession({playerCount=3,seed=Date.now()}={}){
   return {version:MATCH_VERSION,mode:'quick',phase:'round',round:1,totalRounds:1,suddenDeath:false,seed,scores:{},roster:null,results:[],championId:null,game:createInitialState({playerCount:supportedCount,players:quickRosterFor(seed,supportedCount),seed,firstPlayerIndex:Math.abs(Math.floor(seed/7))%supportedCount})};
 }
 
-export function createDuelSession({seed=Date.now(),opponent}={}){
+export function createDuelSession({seed=Date.now(),opponent,luckyDraw=false}={}){
   if(!opponent?.id)throw new Error('Duel opponent is required');
   const duelHouses={ron:'red',aila:'green',bran:'blue',sela:'yellow',kesh:'blue',roderic:'red',lio:'yellow',mograth:'green',harrow:'blue',rusk:'yellow',bramm:'red',edrin:'green',ragna:'blue',veyra:'green',gorvan:'red',bounty_hunter:'blue'};
   const players=[{id:'p0',name:'אתם',nameKey:'you',kind:'human',archetype:'wanderer',house:'yellow'},{id:'p1',name:opponent.name,nameKey:opponent.id,kind:'ai',archetype:opponent.archetype,house:duelHouses[opponent.id]||'blue',duelOpponentId:opponent.id}];
-  return {version:MATCH_VERSION,mode:'duel',phase:'round',round:1,totalRounds:5,suddenDeath:false,seed,opponentId:opponent.id,scores:scoreMap(players),roster:freshRoster(players),results:[],championId:null,game:createInitialState({playerCount:2,players,seed})};
+  return {version:MATCH_VERSION,mode:'duel',phase:'round',round:1,totalRounds:5,suddenDeath:false,seed,opponentId:opponent.id,luckyDraw:!!luckyDraw,scores:scoreMap(players),roster:freshRoster(players),results:[],championId:null,game:createInitialState({playerCount:2,players,seed,luckyDraw:!!luckyDraw})};
 }
 
 export function calculateRoundScore(game,winnerId=game.winnerId){return game.players.filter(p=>p.id!==winnerId).reduce((sum,p)=>sum+p.hand.length,0);}
@@ -129,7 +129,7 @@ export function roundLeader(match){return match.results.length%Math.max(1,match.
 export function startNextRound(input){
   const match=structuredClone(input); if(!['tavern','duel'].includes(match.mode)||match.phase!=='betweenRounds')throw new Error('No next round');
   if(!match.suddenDeath)match.round++;
-  match.phase='round';match.game=createInitialState({playerCount:match.roster.length,players:freshRoster(match.roster),seed:match.seed+match.results.length*9973,firstPlayerIndex:roundLeader(match)});return match;
+  match.phase='round';match.game=createInitialState({playerCount:match.roster.length,players:freshRoster(match.roster),seed:match.seed+match.results.length*9973,firstPlayerIndex:roundLeader(match),luckyDraw:!!match.luckyDraw});return match;
 }
 
 export function standings(match){return match.roster.map(player=>({...player,score:match.scores[player.id]||0})).toSorted((a,b)=>b.score-a.score||a.name.localeCompare(b.name,'he'));}
