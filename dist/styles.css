@@ -1083,7 +1083,7 @@ input[type=range]::-moz-range-thumb{width:14px;height:26px;border:0;border-radiu
 /* A lesson is a slip of paper by your hand: over the open wood on phones, beside the piles where there is room. */
 .table-lesson{position:absolute;z-index:24;left:50%;bottom:calc(var(--card-w) * 1.4 + var(--hand-lift) + 18px + var(--safe-bottom));width:max-content;max-width:min(88vw,380px);padding:10px 16px 9px;translate:-50% 0;rotate:-.5deg;border-radius:1px;background:var(--parchment) url('./assets/ui-parchment.webp') 0 0/512px;box-shadow:inset 0 0 12px #a27a4238,0 2px 0 #0003,0 8px 12px -2px #000b;color:var(--ink);font:500 17px/1.3 var(--display);text-align:center;text-wrap:pretty;pointer-events:none}
 @media (orientation:landscape){.table-lesson{left:max(3vw,var(--safe-left) + 10px);bottom:calc(var(--card-w) * 1.4 + var(--hand-lift) + 7vh);max-width:min(26vw,300px);translate:0 0;rotate:-1.2deg;text-align:start;font-size:clamp(14px,2.1vh,20px)}}
-@media (orientation:portrait) and (max-height:720px){.table-lesson{bottom:calc(var(--card-w) * 1.4 + var(--hand-lift) + var(--safe-bottom));max-width:94vw;padding:6px 12px 5px;font-size:15px;line-height:1.25}.final-slip .evening-rounds{display:none}.final-slip:has(.parting) .evening-story{display:none}.final-slip:has(.keepsake-note) .parting,.final-slip>small{display:none}.final-slip{padding-top:.6em}.final-slip .keepsake-note{padding:.2em .4em}.final-slip .standings li{padding-block:.1em}.final-slip .result-actions{gap:0 8px}.final-slip .result-actions :is(.secondary-button,.text-button){min-height:42px;padding-inline:2px;font-size:.84em}}
+@media (orientation:portrait) and (max-height:720px){.table-lesson{bottom:calc(var(--card-w) * 1.4 + var(--hand-lift) + var(--safe-bottom));max-width:94vw;padding:6px 12px 5px;font-size:15px;line-height:1.25}}
 /* In a column the Crossbow's own note sits in the same place and says the same thing. */
 @media (orientation:portrait){.crossbow-armed .table-lesson{display:none}}
 /* Round by round the fire burns down: the room falls back and the lamp over the table is what is left. */
@@ -1160,4 +1160,5 @@ input[type=range]::-moz-range-thumb{width:14px;height:26px;border:0;border-radiu
 .book-keepsakes span{display:grid;font:italic 500 15px/1.3 var(--display)}.book-keepsakes b{font:700 16px/1.2 var(--display)}
 .book-bests{margin:18px 0 0;color:var(--ink-soft);font:500 14.5px/1.5 var(--display);text-align:center;text-wrap:balance}
 .forget-link{opacity:.75;font-size:14px}.forget-ask{margin:6px 0 0;font:500 15px/1.5 var(--display);text-align:center}
-
+/* Short phones: the slip keeps the result, the words and the plank; everything else is told elsewhere. */
+@media (orientation:portrait) and (max-height:720px){.final-slip .evening-rounds{display:none}.final-slip:has(.parting) .evening-story{display:none}.final-slip:has(.keepsake-note) .parting,.final-slip>small{display:none}.final-slip{padding-top:.6em}.final-slip .keepsake-note{padding:.2em .4em}.final-slip .standings li{padding-block:.1em}.final-slip .result-actions{gap:0 8px}.final-slip .result-actions :is(.secondary-button,.text-button){min-height:42px;padding-inline:2px;font-size:.84em}}

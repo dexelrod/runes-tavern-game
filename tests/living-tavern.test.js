@@ -95,7 +95,7 @@ test('sixty evenings: nobody repeats themselves, floods the table, or says somet
   assert.ok(distinct.size>=70,`${distinct.size} different things said`);assert.ok(spoken/60>=1.2&&spoken/60<=6,`${spoken/60} a match`);assert.ok(greetings>=35,'people who know you usually say so');assert.ok(memory.pages.length<=60&&JSON.stringify(memory).length<40000,'the record stays small');
 });
 test('lines are only offered when they are true',()=>{
-  const memory=blankMemory(),random=()=>0;assert.equal(createLivingDirector({memory,random}).greet(['bramm']),null,'a stranger gets the ordinary welcome');
+  const memory=blankMemory(),random=()=>0;for(const hour of [12,23,2])assert.equal(createLivingDirector({memory,random,now:()=>new Date(2026,11,15,hour).getTime()}).greet(VOICED_OPPONENTS),null,'a stranger gets the ordinary welcome, at any hour');
   memory.people.bramm={...blankPerson(),met:1,played:1,won:0,streak:-1,lastAt:NOW-DAY,last:{at:NOW-DAY,mode:'duel',won:false,theirs:true,margin:9,kind:'margin'}};
   const said=createLivingDirector({memory,random,now:()=>NOW}).greet(['bramm'])[0];assert.equal(said.id,'bramm_back');
   memory.people.edrin={...blankPerson(),met:1,played:1,lastAt:NOW-DAY,last:{at:NOW-DAY,mode:'duel',won:false,theirs:true,margin:4,kind:'close'}};

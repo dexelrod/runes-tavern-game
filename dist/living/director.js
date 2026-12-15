@@ -40,7 +40,8 @@ export function createLivingDirector({memory,random=Math.random,now=()=>Date.now
   // usual welcome (null: the caller plays the recorded introduction instead).
   function greet(ids,{force=false}={}){
     if(greeted)return null;greeted=true;if(!force&&random()>PACE.greet)return null;
-    const options=ids.map(id=>({id,choice:choose(GREETINGS[id],context(id),PACE.lineRest)})).filter(item=>item.choice);if(!options.length)return null;
+    // Only people who have met you greet you as if they had.
+    const options=ids.filter(id=>{const p=memory.people[id];return p&&(p.met>0||p.played>0||p.walkouts>0);}).map(id=>({id,choice:choose(GREETINGS[id],context(id),PACE.lineRest)})).filter(item=>item.choice);if(!options.length)return null;
     const top=Math.max(...options.map(item=>item.choice.weight)),best=options.filter(item=>item.choice.weight===top),pick=best[Math.floor(random()*best.length)];
     note(pick.choice.id);return [words(pick.choice.id,pick.id,pick.choice)];
   }
