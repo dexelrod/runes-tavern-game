@@ -18,6 +18,8 @@ export function contextFor(memory,id,{now=Date.now(),hour=new Date(now).getHours
   const mark=k=>{const found=p.marks.find(item=>item.k===k&&item.m===p.met);return found?{n:found.n}:null;};
   return {p,last:p.last,bond:relationships?bondOf(p):'none',meetings:p.played+p.sat,days:p.lastAt?Math.floor((now-p.lastAt)/DAY):0,hour,of,
     habit:{...habit,favourite:habit.favourite?colourName(habit.favourite):null},mark,walkout:p.marks.some(item=>item.k==='walkout'&&item.m>p.met),
+    // You bought them a drink since you last played, and not five minutes ago.
+    treated:!!p.drinks?.last&&p.drinks.last.at>=p.lastAt&&now-p.drinks.last.at>6*3600000,
     // Word gets around: a Duel someone else had with you in the last few evenings.
     beatenBy:who=>who!==id&&of(who).last?.mode==='duel'&&of(who).last.theirs&&now-of(who).last.at<7*DAY,
     beat:who=>who!==id&&of(who).last?.mode==='duel'&&of(who).last.won&&now-of(who).last.at<7*DAY,

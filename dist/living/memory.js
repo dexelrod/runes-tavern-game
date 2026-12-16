@@ -18,6 +18,8 @@ const text=(value,limit=40)=>typeof value==='string'?value.slice(0,limit):'';
 const list=value=>Array.isArray(value)?value:[];
 const object=value=>value&&typeof value==='object'&&!Array.isArray(value)?value:{};
 
+// Drinks you have stood them (bar/company.js). Absent until the first one.
+function cleanDrinks(value){const raw=object(value),last=object(raw.last);return raw.n||raw.no?{n:int(raw.n),no:int(raw.no),last:last.at?{item:text(last.item,40),at:when(last.at)}:null,owes:!!raw.owes&&!!last.at}:null;}
 export const blankPerson=()=>({met:0,played:0,won:0,streak:0,bestRun:0,worstRun:0,sat:0,titles:0,walkouts:0,lastAt:0,last:null,marks:[]});
 const blankHabits=()=>({turns:0,pace:0,colours:{red:0,blue:0,green:0,yellow:0},faced:0,answered:0,runs:0,longRuns:0,kings:0,lateKings:0,blows:0,lateBlows:0});
 export const blankMemory=()=>({v:LIVING_VERSION,evenings:0,hands:0,handsWon:0,tavern:{played:0,won:0},duels:{played:0,won:0},quick:{played:0,won:0},since:0,lastAt:0,nights:[],people:{},pairs:{},habits:blankHabits(),pages:[],keepsakes:[],lines:{},bests:{haul:0,sweep:0,escape:0,run:0},lastId:''});
@@ -27,7 +29,7 @@ function cleanPerson(value){
   const raw=object(value),person=blankPerson();
   for(const key of ['met','played','won','bestRun','worstRun','sat','titles','walkouts'])person[key]=int(raw[key]);person.lastAt=when(raw.lastAt);
   person.streak=int(raw.streak,-9999,9999);person.won=Math.min(person.won,person.played);
-  person.last=cleanLast(raw.last);
+  person.last=cleanLast(raw.last);const drinks=cleanDrinks(raw.drinks);if(drinks)person.drinks=drinks;
   person.marks=list(raw.marks).map(object).filter(mark=>text(mark.k)).map(mark=>({k:text(mark.k,24),n:int(mark.n,0,99),m:int(mark.m)})).slice(-LIMITS.marks);
   return person;
 }
@@ -165,4 +167,6 @@ export function rememberMatch(memory,summary,{keepsakes:giving=true}={}){
 }
 // You got up in the middle of a match. They noticed; nobody makes a scene.
 export function rememberWalkout(memory,{id,people=[],at}){if(!id||memory.lastId===id)return false;memory.lastId=id;for(const who of people)if(PEOPLE.includes(who)){const p=person(memory,who);p.walkouts++;p.marks=[...p.marks.filter(mark=>mark.k!=='walkout'),{k:'walkout',n:p.walkouts,m:p.met+1}].slice(-LIMITS.marks);}memory.lastAt=at||memory.lastAt;return true;}
+// An evening worth a page that did not happen at cards.
+export function rememberPage(memory,{k,who=[],at,w=2,n=0}){memory.pages.push({k,at,mode:'tavern',who:who.slice(0,3),n,w});while(memory.pages.length>LIMITS.pages){const old=memory.pages.slice(0,-10),low=Math.min(...old.map(page=>page.w));memory.pages.splice(old.findIndex(page=>page.w===low),1);}}
 export function rememberLine(memory,id){delete memory.lines[id];memory.lines[id]=memory.evenings+1;const ids=Object.keys(memory.lines);if(ids.length>LIMITS.lines)for(const old of ids.slice(0,ids.length-LIMITS.lines))delete memory.lines[old];}

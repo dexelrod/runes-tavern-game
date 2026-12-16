@@ -13,6 +13,9 @@ export function bondWords(id,person,language='en'){const bond=bondOf(person);if(
 export function pageSentence(page,{language='en',name}){
   const he=language==='he',ids=page.who,names=ids.map(name),who=names.length?join(names,he):(he?'זר מהאולם':'a stranger'),w=names[0]||who,f=FEMALE.has(ids[0])&&ids.length===1,n=page.n,v=(m,x)=>f?x:m;
   const S=he?{
+    round:`הזמנתם סיבוב לכל השולחן. ${who} שתו לחייכם.`,
+    round_one:`הזמנתם את ${who}, וישבתם לשתות ביחד.`,
+    stood_you:`${w} ${v('הזמין','הזמינה')} אתכם לשתות, בלי לעשות מזה עניין.`,
     first_win:`הניצחון הראשון מול ${w}.`,
     streak_broken:`אחרי ${n} הפסדים ברצף, ${w} ${v('הפסיד','הפסידה')} לכם.`,
     streak_ended:`ניצחתם את ${w} ${n} פעמים ברצף. הערב זה נגמר.`,
@@ -37,6 +40,9 @@ export function pageSentence(page,{language='en',name}){
     you_buried:`היו לכם ${n} קלפים ביד. ניצחתם באותה היד.`,
     you_grudge:`שלוש קללות באותו ערב, כולן אל ${w}.`
   }:{
+    round:`You bought the table a round. ${who} drank to it.`,
+    round_one:`You bought ${who} a drink, and had one too.`,
+    stood_you:`${w} bought you a drink and made nothing of it.`,
     first_win:`Your first win against ${w}.`,
     streak_broken:`After ${n} losses in a row, you beat ${w}.`,
     streak_ended:`You had beaten ${w} ${n} times running. That ended tonight.`,

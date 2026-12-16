@@ -407,10 +407,68 @@ bdi{unicode-bidi:isolate}
 .evening-rounds b{overflow:hidden;font-weight:600;color:var(--ink);white-space:nowrap}
 .evening-rounds .won b{color:var(--wax);font-weight:800}
 /* Landscape: the slip widens into two columns (what happened · the ledger) so it never has to scroll. */
+/* The bar (v123). One painted room per orientation, hung so that its counter lies exactly on --cy; Hedda
+   leans on that line, the cups stand on it, and the order is a slip of parchment pushed across to you. */
+.coin-sum{display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+.coin-sum i{width:15px;height:15px;border-radius:50%;background:radial-gradient(circle at 38% 34%,#fbe3a1,#cf9f46 62%,#8d672a);box-shadow:inset 0 0 0 1px #8a6526,0 1px 2px #0009}
+.bar-door{display:flex;align-items:center;gap:12px;min-height:48px;margin:6px auto 0;padding:2px 14px;border:0;background:none;color:var(--cream);font:600 18px/1 var(--display);text-shadow:0 2px 3px #000}
+.bar-door img{height:38px;width:auto;filter:drop-shadow(0 4px 4px #000a);transition:translate .2s ease}.bar-door:hover img{translate:0 -2px}
+.bar-door strong{font:inherit;font-size:20px}.bar-door .coin-sum{color:var(--cream-dim);font-size:16px}
+.bar-layer{--cy:calc(44% - 8px);--cup:clamp(58px,16vw,112px);position:absolute;inset:0;overflow:hidden;background:#0d0704}
+.bar-room{position:absolute;left:50%;top:var(--cy);width:max(100%,56vh);aspect-ratio:941/1672;translate:-50% -66.7%;background:url('./assets/bar/bar-portrait.webp') center/100% 100%}
+.bar-head{position:absolute;z-index:6;top:calc(10px + var(--safe-top));inset-inline:calc(12px + var(--safe-left)) calc(12px + var(--safe-right));display:flex;align-items:center;justify-content:space-between;gap:10px}
+.bar-head h1{position:absolute;width:1px;height:1px;margin:0;overflow:hidden;clip-path:inset(50%)}
+.bar-purse{display:inline-flex;align-items:center;gap:4px;min-width:44px;color:#f3dfb2;font:700 21px/1 var(--display);text-shadow:0 2px 3px #000}.bar-purse img{height:40px;width:auto;filter:drop-shadow(0 3px 4px #000a)}
+.bar-scene{position:absolute;inset:0 0 auto;height:var(--cy)}
+.bar-keeper,.bar-guest{position:absolute;bottom:-14px;left:50%;height:min(76%,74vw);aspect-ratio:1;padding:0;border:0;background:none;translate:-50% 0}
+.bar-keeper img,.bar-guest img{display:block;height:100%;width:100%;object-fit:contain;object-position:50% 100%;filter:drop-shadow(0 8px 10px #000b) brightness(.9) saturate(.95)}
+.bar-guest{z-index:2;left:auto;inset-inline-end:-5%;height:min(66%,60vw);bottom:-22px;translate:0 0}.has-guest .bar-keeper{left:auto;inset-inline-start:0;translate:0 0}
+.bar-speech{position:absolute;z-index:3;top:calc(14px + var(--safe-top));left:50%;width:max-content;max-width:min(100% - 168px,400px);margin:0;padding:8px 14px 7px;translate:-50% 0;rotate:-.5deg;background:var(--parchment) url('./assets/ui-parchment.webp') 0 0/512px;box-shadow:0 5px 12px #000a;color:var(--ink);font:italic 500 17px/1.3 var(--display);text-align:center;text-wrap:balance}
+.bar-speech b{display:block;color:var(--wax);font:700 14px/1.1 var(--display)}
+.bar-counter{position:absolute;z-index:4;top:calc(var(--cy) - var(--cup) * .36);left:50%;display:grid;grid-template-columns:repeat(4,1fr);width:min(96%,760px);translate:-50% 0}
+.bar-cup{position:relative;display:grid;place-items:end center;height:var(--cup);padding:0 0 4px;border:0;background:none}
+.bar-cup img{position:relative;height:calc(var(--cup) * .84);width:auto;filter:drop-shadow(0 5px 4px #000c);transition:translate .18s ease,filter .18s ease}.cup-herbal-infusion img{height:calc(var(--cup) * .64)}
+.bar-cup:hover img{translate:0 -2px}.bar-cup.is-chosen img{translate:0 -7px;filter:drop-shadow(0 12px 6px #000a) brightness(1.18)}
+.bar-cup:before{content:"";position:absolute;bottom:0;width:100%;height:30%;border-radius:50%;background:radial-gradient(#ffca7a66,#ffb85a00 70%);opacity:0;transition:opacity .18s}.bar-cup.is-chosen:before{opacity:1}
+.order-slip{position:absolute;z-index:5;top:calc(var(--cy) + var(--cup) * 1.78);bottom:0;left:50%;width:min(100%,620px);translate:-50% 0;overflow:auto;background:var(--parchment) url('./assets/ui-parchment.webp') 0 0/512px;box-shadow:0 -6px 18px #000a;color:var(--ink)}
+.order-body{display:flex;flex-direction:column;gap:10px;min-height:100%;padding:14px calc(18px + var(--safe-right)) calc(12px + var(--safe-bottom)) calc(18px + var(--safe-left))}
+.order-drink,.order-offer{display:flex;align-items:center;gap:14px}.order-cup{width:84px;height:88px;object-fit:contain;filter:drop-shadow(0 4px 5px #0006)}
+.order-body h2{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 12px;margin:0;font:700 23px/1.1 var(--display)}.order-body h2 .coin-sum{align-self:center;font-size:19px}
+.order-body p{margin:3px 0 0;font:500 16px/1.3 var(--display)}.order-body small{color:var(--ink-soft);font:italic 500 14px/1.2 var(--display)}
+.order-for{display:flex;justify-content:center;gap:4px}
+.order-who{display:grid;justify-items:center;gap:3px;flex:0 1 74px;min-width:0;padding:4px 0;border:0;background:none;color:var(--ink-soft);font:600 14px/1.1 var(--display)}.order-who.is-chosen{color:var(--ink);font-weight:700}
+.order-who span{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.order-body .order-face{--face:48px;direction:ltr;display:block;flex:none;position:relative;width:var(--face);height:var(--face);overflow:hidden;border-radius:50%;background:radial-gradient(#5a3a22,#2a180d);box-shadow:inset 0 0 0 2px #7a5b38,0 2px 3px #0005}.order-body .is-chosen .order-face{box-shadow:0 0 0 2px var(--parchment),0 0 0 4px var(--wax)}
+.order-face>img{display:block;width:calc(var(--z) * 100%);max-width:none;margin:calc(50% - var(--y) * var(--z) * 100%) 0 0 calc(50% - var(--x) * var(--z) * 100%)}.order-face.is-you img,.order-face.is-round img{width:74%;height:74%;margin:13%;object-fit:contain}
+.order-actions{display:flex;flex-direction:column;align-items:center;gap:2px;margin-top:auto}.order-actions .primary-button{min-width:min(100%,260px)}
+.order-body .order-note{color:var(--ink-soft);font-size:15px;font-style:italic;text-align:center}.order-actions [aria-disabled=true]{filter:saturate(.35) brightness(.82)}
+.order-empty{margin:auto!important;text-align:center;font-size:18px!important;font-style:italic!important}
+.order-people{display:grid;gap:8px;margin:0;padding:0;list-style:none}.order-people li{display:flex;align-items:center;gap:12px}.order-people b{display:block;font:700 15px/1.1 var(--display);color:var(--wax)}
+.order-people q,.order-quote q{font:italic 500 16px/1.25 var(--display);quotes:"“" "”"}html[lang=he] :is(.order-people,.order-quote) q{quotes:"״" "״"}.order-people .passed .order-face{filter:saturate(.35)}
+/* What you drink stands by your hand; what you bought them stands by theirs. It never takes a tap. */
+.table-drink{position:absolute;pointer-events:none;width:auto;filter:drop-shadow(0 4px 3px #000b)}
+.table-drink.yours{z-index:1;height:46px;inset-inline-end:calc(12px + var(--safe-right));bottom:calc(var(--card-w) * 1.4 + var(--hand-lift) + 18px + var(--safe-bottom))}
+.table-drink.theirs{z-index:3;height:30px;top:calc(100% + 2px);inset-inline-end:2px}
+.round-over .table-drink{opacity:.4}
+.takings{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:44px;margin:.3em 0 0;padding:2px 6px;border:0;background:none;color:inherit;font:600 16px/1.15 var(--display)}
+.takings img{height:32px;width:auto}.takings b{white-space:nowrap;color:var(--wax);text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:4px}
+/* Wide: one row of cups along the counter, and the slip lies in front of it. */
+@media (orientation:landscape){
+  .bar-layer{--cy:56%;--cup:clamp(50px,13vh,150px)}
+  .bar-room{width:max(100%,130vh);aspect-ratio:1672/941;translate:-50% -67%;background-image:url('./assets/bar/bar-landscape.webp')}
+  .bar-keeper{height:min(82%,52vw);bottom:-1.6vh}.bar-guest{height:min(78%,46vw);inset-inline-end:16%;bottom:-2.4vh}.has-guest .bar-keeper{inset-inline-start:22%}
+  .bar-layer:not(.has-guest) .bar-speech{top:auto;bottom:40%;left:calc(50% + min(26vh,17vw));translate:0 0;max-width:min(30vw,340px)}html[dir=rtl] .bar-layer:not(.has-guest) .bar-speech{left:auto;right:calc(50% + min(26vh,17vw))}
+  .bar-counter{top:calc(var(--cy) - var(--cup) * .3);grid-template-columns:repeat(8,1fr);width:min(94%,130vh)}
+  .order-slip{top:auto;width:min(96%,920px);max-height:32%}
+  .order-body{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:6px 22px;padding-block:12px}
+  .order-for{grid-column:1}.order-actions{grid-column:2;grid-row:1/span 2}.order-body>.order-note{grid-column:1/-1}.order-actions .primary-button{min-width:200px}.order-empty{grid-column:1}
+  .order-people{grid-template-columns:repeat(auto-fit,minmax(190px,1fr))}
+  .table-drink.yours{height:clamp(44px,9vh,92px);inset-inline-end:clamp(14px,6vw,120px)}.table-drink.theirs{height:clamp(26px,6.4vh,58px)}
+}
 @media (orientation:landscape) and (min-width:640px){
   .round-slip,.final-slip{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);align-items:center;column-gap:1.5em;width:min(100%,38em)}
   .round-slip{grid-template-areas:"k k" "t t" "y s" "n s" "a a"}
-  .final-slip{grid-template-areas:"k k" "t t" "l l" "w a" "s a" "r r"}.evening-story{grid-area:l}.evening-rounds{grid-area:r}
+  .final-slip{grid-template-areas:"k k" "t t" "l l" "w p" "s a" "r r"}.takings{grid-area:p}.evening-story{grid-area:l}.evening-rounds{grid-area:r}
   .result-slip>small{grid-area:k}.result-slip>h2{grid-area:t}.tally{grid-area:y}.tie-note{grid-area:n}.result-slip .standings{grid-area:s;margin-bottom:.375em}.result-actions{grid-area:a}
 }
 .flying-coin{position:fixed;z-index:120;width:18px;height:18px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#f7dd94,#c79a45 60%,#8a6425);box-shadow:inset 0 0 0 2px #a87d34,0 2px 3px #0008;pointer-events:none}
@@ -597,6 +655,7 @@ input[type=range]::-moz-range-thumb{width:14px;height:26px;border:0;border-radiu
 }
 /* Tablet portrait */
 @media (min-width:600px) and (orientation:portrait){
+  .bar-layer{--cy:46%}.order-body{zoom:1.25}.order-slip{width:min(100%,720px)}.bar-speech{font-size:22px}
   .screen-game{--head:calc(60px + var(--safe-top));--seat-h:110px;--card-w:clamp(92px,15vw,140px);--pile-w:clamp(110px,18vw,170px);--back-w:30px;--hand-lift:34px;--rim-curve:4%}
   .screen-game.with-figures{--fig-h:clamp(150px,17vh,230px)}
   .screen-game.mode-quick{--fig-h:clamp(40px,8vh,110px)}
@@ -658,7 +717,6 @@ input[type=range]::-moz-range-thumb{width:14px;height:26px;border:0;border-radiu
   .seats-4 .seat-w,.seats-4 .seat-e,.seats-5 .seat-w,.seats-5 .seat-e{top:calc(var(--seat-h) * .62)}
   .hand-frame{padding-inline:clamp(16px,8vw,150px)}
   .player-place{position:absolute;bottom:calc(14px + var(--safe-bottom));inset-inline-end:clamp(12px,3vw,48px);display:flex;align-items:flex-end;gap:10px}
-  .player-drink{display:none}
   .player-place .seat-score{position:static;font-size:clamp(15px,1.8vh,21px)}
   .seat-score{font-size:15px}
   .home-choices{width:min(100%,560px)}
@@ -698,6 +756,8 @@ input[type=range]::-moz-range-thumb{width:14px;height:26px;border:0;border-radiu
 /* Big desktop: the three objects sit across the table, scaled with the
    window height so 1366×768 and 2560×1440 frame the same shot. */
 @media (orientation:landscape) and (min-width:1000px) and (min-height:600px){
+  .order-body{zoom:1.18}.bar-speech{font-size:20px}
+  .bar-door{position:absolute;inset-inline-end:calc(4vw + var(--safe-right));bottom:calc(clamp(10px,2.4vh,34px) + var(--safe-bottom));margin:0}.bar-door img{height:clamp(44px,7.4vh,76px)}.bar-door strong{font-size:clamp(20px,2.6vh,26px)}
   .screen-home{--rim:42%;--rim-curve:9%;--sign-w:clamp(330px,50vh,640px)}
   .home-layer{padding-bottom:calc(clamp(14px,3vh,40px) + var(--safe-bottom))}
   .home-title{margin-top:clamp(18px,6vh,90px)}
@@ -774,6 +834,10 @@ input[type=range]::-moz-range-thumb{width:14px;height:26px;border:0;border-radiu
   .resume-copy strong{font-size:15px}.resume-copy small{font-size:12px}
   .home-tools{grid-area:tools;align-self:start;margin:6px 0 0}
   .screen-home:not(.has-resume) .home-tools{grid-area:slip;margin-top:20px}
+  .bar-door{grid-area:tools;align-self:center;margin:0 auto}.has-resume .bar-door{grid-area:4/1;align-self:start}
+  .bar-layer{--cy:51%;--cup:54px}.bar-speech{font-size:15px}.bar-layer:not(.has-guest) .bar-speech{bottom:26%}.order-people{grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:4px 10px}.order-people li{gap:8px;align-items:flex-start}
+  .order-slip{width:min(96%,820px);max-height:37%}.order-body{grid-template-columns:minmax(0,1fr) auto auto;gap:4px 14px;padding-block:8px}.order-for{grid-column:2}.order-actions{grid-column:3;grid-row:1}.order-actions .primary-button{min-width:150px}
+  .order-cup{width:56px;height:60px}.order-body h2{font-size:19px}.order-body p,.order-people q,.order-quote q{font-size:14px}.order-body .order-face{--face:38px}.order-who{flex-basis:54px;font-size:13px}.order-done{grid-column:1/3}
 }
 
 
@@ -1075,7 +1139,6 @@ input[type=range]::-moz-range-thumb{width:14px;height:26px;border:0;border-radiu
 /* A lesson is a slip of paper by your hand: over the open wood on phones, beside the piles where there is room. */
 .table-lesson{position:absolute;z-index:24;left:50%;bottom:calc(var(--card-w) * 1.4 + var(--hand-lift) + 18px + var(--safe-bottom));width:max-content;max-width:min(88vw,380px);padding:10px 16px 9px;translate:-50% 0;rotate:-.5deg;border-radius:1px;background:var(--parchment) url('./assets/ui-parchment.webp') 0 0/512px;box-shadow:inset 0 0 12px #a27a4238,0 2px 0 #0003,0 8px 12px -2px #000b;color:var(--ink);font:500 17px/1.3 var(--display);text-align:center;text-wrap:pretty;pointer-events:none}
 @media (orientation:landscape){.table-lesson{left:max(3vw,var(--safe-left) + 10px);bottom:calc(var(--card-w) * 1.4 + var(--hand-lift) + 7vh);max-width:min(26vw,300px);translate:0 0;rotate:-1.2deg;text-align:start;font-size:clamp(14px,2.1vh,20px)}}
-@media (orientation:portrait) and (max-height:720px){.table-lesson{bottom:calc(var(--card-w) * 1.4 + var(--hand-lift) + var(--safe-bottom));max-width:94vw;padding:6px 12px 5px;font-size:15px;line-height:1.25}}
 /* In a column the Crossbow's own note sits in the same place and says the same thing. */
 @media (orientation:portrait){.crossbow-armed .table-lesson{display:none}}
 /* Round by round the fire burns down: the room falls back and the lamp over the table is what is left. */
@@ -1153,7 +1216,10 @@ input[type=range]::-moz-range-thumb{width:14px;height:26px;border:0;border-radiu
 .book-bests{margin:18px 0 0;color:var(--ink-soft);font:500 14.5px/1.5 var(--display);text-align:center;text-wrap:balance}
 .forget-link{opacity:.75;font-size:14px}.forget-ask{margin:6px 0 0;font:500 15px/1.5 var(--display);text-align:center}
 /* Short phones: the slip keeps the result, the words and the plank; everything else is told elsewhere. */
-@media (orientation:portrait) and (max-height:720px){.final-slip .evening-rounds{display:none}.final-slip:has(.parting) .evening-story{display:none}.final-slip:has(.keepsake-note) .parting,.final-slip>small{display:none}.final-slip{padding-top:.6em}.final-slip .keepsake-note{padding:.2em .4em}.final-slip .standings li{padding-block:.1em}.final-slip .result-actions{gap:0 8px}.final-slip .result-actions :is(.secondary-button,.text-button){min-height:42px;padding-inline:2px;font-size:.84em}}
+@media (orientation:portrait) and (max-height:720px){.final-slip .evening-rounds{display:none}.final-slip:has(.parting) .evening-story{display:none}.final-slip:has(.keepsake-note) .parting,.final-slip>small{display:none}.final-slip{padding-top:.6em}.final-slip .keepsake-note{padding:.2em .4em}.final-slip .standings li{padding-block:.1em}.final-slip .result-actions{gap:0 8px}.final-slip .result-actions :is(.secondary-button,.text-button){min-height:42px;padding-inline:2px;font-size:.84em}.table-lesson{bottom:calc(var(--card-w) * 1.4 + var(--hand-lift) + var(--safe-bottom));max-width:94vw;padding:6px 12px 5px;font-size:15px;line-height:1.25}
+  .bar-layer{--cy:35%;--cup:50px}.bar-scene .bar-keeper{left:auto;inset-inline-start:-4%;translate:0 0;height:min(80%,56vw)}.bar-layer:not(.has-guest) .bar-speech{left:auto;right:auto;inset-inline-end:8px;top:calc(60px + var(--safe-top));max-width:50%;translate:0 0;font-size:15px}
+  .order-body{gap:6px;padding-top:10px}.order-cup{width:60px;height:62px}.order-body h2{font-size:20px}.order-body .order-face{--face:40px}.order-people{gap:3px}.order-people q{font-size:15px;line-height:1.15}.order-actions:has([data-order-more]){flex-flow:row wrap;justify-content:center;gap:0 8px}.order-actions .order-note{width:100%;margin:0}.order-actions:has([data-order-more]) .primary-button{min-width:150px}.bar-door{margin-top:0;min-height:44px}.takings{min-height:40px;margin:0}.takings img{height:24px}.final-slip .standings{margin-block:.2em}.final-slip .keepsake-note{margin:0}.keepsake-row{margin-top:0}.home-choice{min-height:74px;padding-block:3px}.has-resume .keepsake-row{display:none}
+}
 /* Settings (v122): three ways to spend the evening, pressed like house seals, then the pages of the ledger. */
 .preset-choice{margin-top:8px}
 .presets{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:8px}

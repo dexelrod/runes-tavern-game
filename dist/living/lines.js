@@ -19,6 +19,7 @@ const late=c=>c.hour>=23||c.hour<4,away=c=>c.days>=7&&c.days<60,longAway=c=>c.da
 /* ───────────── Sitting down ───────────── */
 export const GREETINGS=Object.freeze({
   bramm:[
+    ['bramm_drink','12_mock_generous','You bought me a drink the other night. I’ve forgiven you for some of it.','הזמנתם אותי לשתות לא מזמן. סלחתי לכם על חלק מהדברים.',c=>c.treated,4],
     ['bramm_chair','16_rules_lawyer','I’ve worked it out. It’s the chair. We’re swapping.','הבנתי מה הבעיה. זה הכיסא. מתחלפים.',c=>c.p.streak>=3,3],
     ['bramm_told','08_dismissive_lucky','You again. I’ve told everyone it was the deck.','שוב הפרצוף הזה. כבר סיפרתי לכולם שזה היה בגלל החפיסה.',c=>won(c)&&duelLast(c),2],
     ['bramm_rematch','04_smug_challenge','Sit. I’ve had all day to think of excuses. I won’t need them.','לשבת. היה לי יום שלם להכין תירוצים. לא אצטרך אותם.',c=>won(c)&&duelLast(c),2],
@@ -38,6 +39,7 @@ export const GREETINGS=Object.freeze({
     ['bramm_champion','32_angry_at_spectators','They called you champion the other night. In MY tavern.','קראו לכם אלופים באותו ערב. בפונדק שלי.',c=>tavernLast(c)&&won(c),3]
   ],
   edrin:[
+    ['edrin_drink','looking_for_drink','Somebody bought me a drink here. Lovely person. Have you seen them?','מישהו הזמין אותי כאן לשתות. אדם נהדר. ראיתם אותו?',c=>c.treated,4],
     ['edrin_again','casual_acceptance','Oh. It’s you. Good. Did we finish the last one?','אה. זה אתם. יופי. סיימנו את הקודם?',c=>c.meetings>=1,1],
     ['edrin_yours','looking_for_drink','Is that your mug or mine? …You’ve been here before. You’d know.','הכוס הזאת שלכם או שלי? …כבר הייתם כאן. אתם בטח יודעים.',c=>c.meetings>=2,1],
     ['edrin_lost','mildly_impressed','You beat me last time. I think. Somebody told me.','ניצחתם אותי בפעם הקודמת. נדמה לי. מישהו סיפר לי.',c=>won(c)&&duelLast(c),2],
@@ -54,6 +56,7 @@ export const GREETINGS=Object.freeze({
     ['edrin_marathon','draw_sigh','Last time went on a bit. I think I had two birthdays.','הפעם הקודמת קצת התארכה. נדמה לי שחגגתי שני ימי הולדת.',c=>c.mark('saw_marathon'),4]
   ],
   ragna:[
+    ['ragna_drink','wager_improved','You poured for me. So tonight I’ll beat you properly.','הזמנתם אותי לשתות. אז הערב אנצח אתכם כמו שצריך.',c=>c.treated,4],
     ['ragna_back','wager_improved','You came back. Good. Cowards don’t.','חזרתם. טוב. פחדנים לא חוזרים.',c=>lost(c)&&duelLast(c),2],
     ['ragna_owes','judging_wager','You beat me. I’ve been thinking about it. Sit down.','ניצחתם אותי. אני חושבת על זה מאז. לשבת.',c=>won(c)&&duelLast(c),2],
     ['ragna_trouble','enjoying_challenge','Nobody takes three from me. Except you. I’m not angry. I’m AWAKE.','אף אחד לא לוקח ממני שלושה. חוץ מכם. אני לא כועסת. אני ערה.',c=>c.p.streak===3,3],
@@ -71,6 +74,7 @@ export const GREETINGS=Object.freeze({
     ['ragna_quick','more_like_it','You play fast. Good. I hate waiting.','אתם משחקים מהר. טוב. אני שונאת לחכות.',c=>c.habit.quick,3]
   ],
   kesh:[
+    ['kesh_drink','dry_amusement','I kept the cup you gave me. It has told me nothing.','שמרתי את הכוס שנתתם לי. היא לא סיפרה לי כלום.',c=>c.treated,4],
     ['kesh_again','dry_amusement','The same road, the same traveller. Sit.','אותה דרך, אותם הולכי דרך. לשבת.',c=>c.meetings>=2,1],
     ['kesh_expected','intro_quiet_signs','I left the chair out. Something said I should.','השארתי את הכיסא בחוץ. משהו אמר לי לעשות את זה.',c=>c.meetings>=1,1],
     ['kesh_won','turning_rune','You won last time. The stone has been quiet since.','ניצחתם בפעם הקודמת. מאז האבן שותקת.',c=>won(c)&&duelLast(c),2],
@@ -86,6 +90,7 @@ export const GREETINGS=Object.freeze({
     ['kesh_rival','player_good_move_approval','Neither of us arrives first for long.','אף אחד מאיתנו לא מגיע ראשון לאורך זמן.',c=>c.bond==='rival',2]
   ],
   veyra:[
+    ['veyra_drink','amused','That drink you bought me? I slept fine. I wrote it down.','המשקה שהזמנתם לי? ישנתי מצוין. רשמתי את זה.',c=>c.treated,4],
     ['veyra_notes','banter_explaining','Good, you’re here. I have questions about last time.','יופי, הגעתם. יש לי שאלות על הפעם הקודמת.',c=>c.meetings>=1,1],
     ['veyra_won','curious','You beat me. I wrote it all down. I still don’t see how.','ניצחתם אותי. רשמתי הכול. אני עדיין לא מבינה איך.',c=>won(c)&&duelLast(c),2],
     ['veyra_lost','amused','I won last time. Once proves nothing. Sit.','ניצחתי בפעם הקודמת. פעם אחת לא מוכיחה כלום. לשבת.',c=>lost(c)&&duelLast(c),2],
@@ -102,6 +107,7 @@ export const GREETINGS=Object.freeze({
     ['veyra_rival','curious','We’re exactly balanced. That almost never happens on its own.','אנחנו כמעט מאוזנים. זה כמעט אף פעם לא קורה מעצמו.',c=>c.bond==='rival',2]
   ],
   gorvan:[
+    ['gorvan_drink','sincere_nod','I have not forgotten the glass. I forget very little.','לא שכחתי את הכוס ההיא. אני שוכח מעט מאוד.',c=>c.treated,4],
     ['gorvan_again','pleasant','Good evening. I had hoped it would be you.','ערב טוב. קיוויתי שזה תהיו אתם.',c=>c.meetings>=2,1],
     ['gorvan_seat','formal','Your seat. I asked them not to move it.','המקום שלכם. ביקשתי שלא יזיזו אותו.',c=>c.meetings>=1,1],
     ['gorvan_won','sincere_nod','You won, last time. I have thought of it fondly.','ניצחתם בפעם הקודמת. אני נזכר בזה בחיבה.',c=>won(c)&&duelLast(c),2],
@@ -118,6 +124,7 @@ export const GREETINGS=Object.freeze({
     ['gorvan_marathon','reminiscing','Our last game was almost a proper siege. Thank you.','המשחק האחרון שלנו היה כמעט מצור של ממש. תודה.',c=>c.mark('saw_marathon'),4]
   ],
   bounty_hunter:[
+    ['hunter_drink','approval','Good drink. That night.','משקה טוב. באותו ערב.',c=>c.treated,4],
     ['hunter_you','attention','You.','אתם.',c=>c.meetings>=1,1],
     ['hunter_sit','neutral','Same seat.','אותו מקום.',c=>c.meetings>=2,1],
     ['hunter_won','approval','You won last time. I checked the table. Nothing under it.','ניצחתם בפעם הקודמת. בדקתי את השולחן. אין כלום מתחתיו.',c=>won(c)&&duelLast(c),2],

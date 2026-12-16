@@ -17,7 +17,12 @@ import { RAGNA_DOUBLE_LINES, debugMarkRagnaVoiceMissing, ragnaEventFor } from '.
 import { debugMarkKeshVoiceMissing, keshDebugMissingVoices, keshDecisionIsMajor, keshEventFor, keshExpressionURL, keshTellFor, keshUnrecorded } from './duel/kesh.js';
 import { allTavernVoices, createTavernDirector, recommendTavernCompany } from './duel/tavern-director.js';
 import { eveningStory, storyLine, tableLead } from './game-engine/story.js';
-import { blankMemory, forgetLiving, loadLiving, rememberMatch, rememberWalkout, saveLiving } from './living/memory.js';
+import { PEOPLE, blankMemory, forgetLiving, loadLiving, rememberMatch, rememberPage, rememberWalkout, saveLiving } from './living/memory.js';
+import { cheapest, itemOf } from './bar/catalog.js';
+import { POT, accept, buy, clearTable, drinkUp, loadPurse, noteHeard, payOut, priceOf, savePurse, tonight } from './bar/purse.js';
+import { offer, rememberDrink, rememberReturn, returnsFavour } from './bar/company.js';
+import { houseGift, keeperSays } from './bar/innkeeper.js';
+import { barHTML, glassHTML } from './ui/bar.js';
 import { nextHand, observe, openTrack, summarise } from './living/observer.js';
 import { createLivingDirector, homeGuest, homeLine, readOf } from './living/director.js';
 import { bondWords, bookOf } from './living/book.js';
@@ -59,6 +64,26 @@ let closedBook=blankMemory();
 const recall=()=>prefs().memory?tavernMemory:closedBook;
 const livingVoice=()=>prefs().text; // these lines exist as words only
 const personIds=match=>(match?.roster||[]).filter(p=>p.id!=='p0').map(p=>p.duelOpponentId||p.nameKey).filter(Boolean);
+// The purse (bar/purse.js). Storage is the truth: each change starts from what is written there now,
+// and counts only once the new state is written. Anything else leaves every coin where it was.
+const purseStore=loadPurse(localStorage,{duels:Object.values(settings.duelRecords||{}).reduce((sum,record)=>sum+(record?.won||0),0),taverns:livingStore.memory.tavern.won});
+let purse=purseStore.purse,bar=null;
+if(purseStore.fresh)savePurse(purse);
+function settle(change){
+  if(purseStore.readOnly)return {ok:false,why:'unsaved'};
+  const stored=loadPurse(localStorage),result=change(stored.fresh||stored.readOnly?purse:stored.purse);
+  if(!result.ok){purse=result.purse;return result;}
+  if(stored.readOnly||!savePurse(result.purse))return {ok:false,why:'unsaved'};
+  purse=result.purse;return result;
+}
+// A hand is over: the glasses go down, and at the end of a match your points are coins.
+function settleHand(){
+  settle(now=>({ok:true,purse:drinkUp(now,personIds(session))}));if(session.phase!=='matchFinished')return;
+  const won=session.championId==='p0',points=session.mode==='quick'?0:session.scores?.p0||0,pot=won?POT[session.mode]||0:0,paid=settle(now=>payOut(now,{id:`${session.mode}:${session.seed}`,coins:points+pot}));
+  if(paid.ok)session.takings=points+pot;
+  if(session.mode!=='quick'){const ranks=standings(session),margin=Math.abs((ranks[0]?.score||0)-(ranks[1]?.score||0)),rival=session.roster.find(p=>p.id===session.championId);
+    settle(now=>({ok:true,purse:{...now,company:{ids:personIds(session),at:Date.now(),mode:session.mode,won,champion:won?'':rival?.duelOpponentId||rival?.nameKey||'',margin}}}));}
+}
 // Leaving an unfinished match for a new one: the company notices.
 function clearMatch(){
   const saved=session&&view==='game'?session:loadMatch();
@@ -320,7 +345,7 @@ function setSession(next){
     if(action.type!=='init')try{const seen=observe(session.living.track,before,nextState,{thinkMs:activeNow()-humanTurnSince});session.living.track=seen.track;livingMoment=seen.moments.toSorted((a,b)=>b.w-a.w)[0]||null;humanTurnSince=activeNow();}catch(error){livingMoment=null;console.error('The tavern missed a moment',error);}
     try{onState(action);}catch(error){console.error('Non-blocking game presentation error',error);screenReaderLine='';captionLine='';}
     if(nextState.phase==='finished'&&session.phase==='round'){
-      session=finishRound(session);closeEvening();const opponentWon=session.results.at(-1)?.winnerId==='p1',finalDuel=session.mode==='duel'&&session.phase==='matchFinished';
+      session=finishRound(session);closeEvening();settleHand();const opponentWon=session.results.at(-1)?.winnerId==='p1',finalDuel=session.mode==='duel'&&session.phase==='matchFinished';
       // An authored character speaks exactly one result line, chosen from the real match state:
       // round win / round loss while the match continues, match win / match loss at the end.
       if(isBrammDuel()&&finalDuel){
@@ -399,7 +424,8 @@ async function startSession(mode='tavern',saved=null,{guests=null}={}){
   // Voiced Tavern guests: faces decode before they sit down; their Tavern lines warm in the background.
   const tavernGuestIds=next.mode==='tavern'?[...new Set((next.roster||next.game?.players||[]).filter(isVoicedGuest).map(p=>p.nameKey))]:[];
   if(tavernGuestIds.length)await preloadWithin(Promise.all(tavernGuestIds.map(id=>AUTHORED_CHARACTERS[id].preload())));
-  setSession(next);if(!saved)blockAiUntil=Date.now()+1300;
+  if(!saved)settle(now=>({ok:true,purse:clearTable(now,next.mode==='quick'?Object.keys(now.table.guests):personIds(next))}));
+  setSession(next);if(!saved)blockAiUntil=Date.now()+1300;bar=null;
   view='game';sheet=null;eventBanner=null;audioSystem.setSettings(settings);if(settings.ambience)audioSystem.startAmbience();if(settings.music)audioSystem.startMusic({newRound:true});deckSettling=!saved;render();if(!saved)beginDeckArrival();runActiveClock(true);if(tavernGuestIds.length){void warmVoices(tavernGuestIds.flatMap(allTavernVoices));if(!saved){const epoch=sessionEpoch,timer=setTimeout(()=>{if(epoch===sessionEpoch&&!livingGreet())tavernEvent('intro',{});},motionReduced()?500:1900);characterSequenceTimers.push(timer);
   // Gorvan at a Tavern table: his presence cue once an app session, never at every table.
   if(tavernGuestIds.includes('gorvan')&&!gorvanSfx.tavernEntrance){gorvanSfx.tavernEntrance=true;audioSystem.play('gorvanEntrance',{delay:motionReduced()?150:1150,volume:.8});}}scheduleTavernIdle();}const pack=authoredPack();if(pack){void warmVoices(Object.keys(pack.voiceLibrary));
@@ -967,6 +993,7 @@ function homeHTML(){
       <button class="home-choice quick-choice" data-open="quick"><span class="choice-object">${cardBackStackHTML('object-cards',3)}</span><span class="choice-copy"><strong>${t.quick}</strong><small>${t.quickSub}</small></span></button>
     </nav>
     ${on.keepsakes&&tavernMemory.keepsakes.length?`<button class="keepsake-row" data-open="book" aria-label="${en?'Things the regulars left with you. Open the tavern’s book.':'דברים שהקבועים השאירו אצלכם. לפתוח את ספר הפונדק.'}">${tavernMemory.keepsakes.map(item=>`<img class="keepsake keepsake-${item.id}" src="./assets/props/${KEEPSAKES[item.id].art}" alt="" draggable="false">`).join('')}</button>`:''}
+    <button class="bar-door" data-open-bar aria-label="${en?`The bar. ${purse.coins} coins in your purse`:`הבר. ${purse.coins} מטבעות בארנק`}"><img src="./assets/bar/table/house-ale-full.webp" alt="" draggable="false"><strong>${en?'The bar':'הבר'}</strong><span class="coin-sum"><i aria-hidden="true"></i><bdi>${purse.coins}</bdi></span></button>
     <div class="home-tools">${tavernMemory.evenings?`<button class="tool-button" data-open="book">${en?'The book':'ספר הפונדק'}</button><i aria-hidden="true">·</i>`:''}<button class="tool-button" data-open="rules">${t.rules}</button><i aria-hidden="true">·</i><button class="tool-button" data-open="settings">${t.settings}</button></div>
   </section>${sheetHTML()}</main>`;
 }
@@ -1087,6 +1114,90 @@ function bindTavernPick(){
   root.querySelector('[data-pick-sit]')?.addEventListener('click',event=>{if(tavernPicks.length<3)return;settings.tavernPicks=[...tavernPicks];saveSettings(settings);requestStart(button=>begin([...tavernPicks],button),event.currentTarget);});
   root.querySelector('[data-pick-random]')?.addEventListener('click',event=>requestStart(button=>begin(null,button),event.currentTarget));
 }
+// ── The bar ───────────────────────────────────────────────────────────────────
+// One visit. Whoever you are playing with, or just played with, is there too; otherwise it is
+// whoever happens to be leaning on the counter. Hedda speaks in words only, like all of it.
+const barLine=line=>line&&prefs().text?line.captions[isEnglish()?'en':'he']:'';
+const barFace=(id,face)=>{const pack=AUTHORED_CHARACTERS[id];return pack?pack.expressionURL(prefs().faces&&pack.expressions.includes(face)?face:pack.defaultExpression):`./assets/characters/table/${id}-seated.webp`;};
+// Where each head is in its picture: centre across, centre down (both in picture widths), and how close to look.
+const HEADS=Object.freeze({bramm:[.5,.37,2.5],edrin:[.47,.28,2.5],ragna:[.46,.2,2.6],kesh:[.54,.21,2.5],veyra:[.51,.18,3.1],gorvan:[.51,.2,2.8],bounty_hunter:[.5,.19,2.9],aila:[.46,.2,2.4],bran:[.51,.25,2.4],sela:[.52,.26,2.2],mograth:[.48,.25,2.4],rusk:[.5,.26,2.3]});
+const barCameo=(id,face)=>{const [x,y,z]=HEADS[id]||[.49,.23,2.4];return `<span class="order-face" style="--x:${x};--y:${y};--z:${z}"><img src="${barFace(id,face)}" alt="" onerror="this.onerror=null;this.src='${barFace(id)}'"></span>`;};
+const heard=(...lines)=>settle(now=>({ok:true,purse:noteHeard(now,lines.filter(Boolean).map(line=>line.id))}));
+const newOrder=()=>`buy:${Date.now()}:${Math.random().toString(36).slice(2,8)}`;
+function barCompany(saved){
+  if(saved&&saved.mode!=='quick')return personIds(saved);
+  if(purse.company.ids.length&&Date.now()-purse.company.at<6*3600000)return purse.company.ids;
+  const ids=[],pool=[...VOICED_OPPONENTS];while(ids.length<3&&pool.length)ids.push(...pool.splice(pool.indexOf(homeGuest(recall(),pool,{relationships:prefs().relationships})),1));return ids;
+}
+function keeperContext(extra={}){
+  const on=prefs(),night=purse.company,last=night.mode&&Date.now()-night.at<2*3600000&&bar?.from!=='table'?night:null;
+  return {first:!purse.keeper.visits,evenings:on.memory?tavernMemory.evenings:0,titles:on.memory?tavernMemory.tavern.won:0,rounds:on.memory?purse.rounds:0,last,name:last?personName(last.ids[0]):'',waiting:bar?.from==='table',days:on.memory&&purse.keeper.lastAt?Math.floor((Date.now()-purse.keeper.lastAt)/86400000):0,hour:new Date().getHours(),coins:purse.coins,company:bar?.company||[],...extra};
+}
+function keeperTurn(kind,extra){const line=keeperSays(kind,keeperContext(extra),{heard:purse.heard});if(line){bar.keeper=line;heard(line);}return line;}
+function openBar(){
+  const inGame=view==='game';
+  if(inGame){flushPendingAction();persist();sessionEpoch++;pauseGameTimers({leaving:true});clearTimeout(deckAudioTimer);}
+  const saved=inGame?session:readSavedSession(),unfinished=saved&&saved.phase!=='matchFinished';
+  bar={from:inGame?(unfinished?'table':'slip'):'home',company:barCompany(inGame||unfinished?saved:null),item:null,to:'you',order:newOrder(),offer:null,result:null,guest:null,note:'',keeper:null};
+  const gift=houseGift(purse,{cheapest,won:bar.from==='slip'&&purse.company.won}),favour=gift||(purse.table.you&&purse.table.you.sips<3)?null:returnsFavour(recall(),bar.company);
+  if(gift){if(gift.why==='first')keeperTurn('enter');else keeperTurn('gift',{broke:gift.why==='broke'});bar.offer={id:newOrder(),item:gift.item,by:'house'};}
+  else{keeperTurn('enter');if(favour){bar.offer={id:newOrder(),item:favour.item,by:favour.id,line:favour.line};bar.guest={id:favour.id,face:favour.line.face};heard(favour.line);}}
+  settle(now=>({ok:true,purse:{...now,keeper:{...now.keeper,visits:now.keeper.visits+1,lastAt:Date.now()}}}));
+  view='bar';sheet=null;selected=null;audioSystem.setSettings(settings);if(settings.ambience)audioSystem.startAmbience();render();
+}
+function barScreenHTML(){
+  const glass=tonight(purse.table.you)?purse.table.you:null;
+  return `<main class="app-shell screen-bar ${motionReduced()?'reduced-motion':''}" dir="${direction()}">${barHTML({language:settings.language,coins:purse.coins,item:bar.item,to:bar.to,from:bar.from==='home'?'home':'game',note:bar.note,yours:glass,
+    company:bar.company.map(id=>({id,name:personName(id),short:(NAME_FORMS[id]?.[isEnglish()?'en':'he']||[personName(id)]).at(-1),cameo:barCameo(id)})),
+    keeper:{face:prefs().faces?bar.keeper?.face||'neutral':'neutral',text:barLine(bar.keeper)},guest:bar.guest?{face:barFace(bar.guest.id,bar.guest.face),rest:barFace(bar.guest.id)}:null,
+    offer:bar.offer&&{...bar.offer,name:bar.offer.by==='house'?'':personName(bar.offer.by),line:barLine(bar.offer.line)},
+    result:bar.result&&{...bar.result,outcomes:bar.result.outcomes.map(one=>({...one,name:personName(one.id),cameo:barCameo(one.id,one.line?.face),text:barLine(one.line)}))}})}</main>`;
+}
+// Pay: decide who takes it, charge exactly for those cups in one transaction, then tell everybody.
+function payForOrder(){
+  const item=itemOf(bar.item);if(!item||bar.result||bar.offer)return;
+  const round=bar.to==='round',asked=bar.to==='you'?[]:round?bar.company:[bar.to],yours=round||bar.to==='you',quoted=priceOf(item.id,asked.length+(yours?1:0));
+  if(quoted>purse.coins){keeperTurn('short',{short:quoted-purse.coins});render();return;}
+  const night=purse.company,last=bar.from!=='table'&&night.mode&&tonight(night)?{mode:night.mode,won:night.won,champion:night.champion,people:night.ids}:null;
+  const outcomes=asked.map(id=>offer(recall(),id,item.id,{glass:tonight(purse.table.guests[id])?purse.table.guests[id]:null,last,round,heard:purse.heard})),takers=outcomes.filter(one=>one.took).map(one=>one.id),to=[...(yours?['you']:[]),...takers];
+  let paid=0;
+  if(to.length){
+    const done=settle(now=>buy(now,{id:bar.order,item:item.id,to,round:round&&takers.length>0}));
+    if(!done.ok){bar.note=done.why==='short'?(isEnglish()?'Your purse is lighter than it was. You weren’t charged.':'בארנק נשאר פחות משהיה. לא חויבתם.'):done.why==='repeated'?'':(isEnglish()?'Hedda couldn’t write it down, so you weren’t charged.':'הֶדָה לא הצליחה לרשום את זה, ולכן לא חויבתם.');render();return;}
+    paid=done.total;feedback('coin',settings);
+  }
+  if(prefs().memory&&outcomes.length){
+    const at=Date.now();for(const one of outcomes)rememberDrink(tavernMemory,one.id,{item:item.id,took:one.took,at});
+    // The first round you ever bought, and any round of the Reserve, is something people tell.
+    if(round&&takers.length&&(purse.rounds===1||item.id==='crimson-reserve'))rememberPage(tavernMemory,{k:takers.length>1?'round':'round_one',who:takers,at,w:item.id==='crimson-reserve'?3:2});
+    saveTavern();
+  }
+  heard(...outcomes.map(one=>one.line));keeperTurn(!takers.length&&!yours?'refused':round?'round':yours?'you':'treat',{item:item.id,how:outcomes[0]?.how});
+  const speaker=outcomes.filter(one=>AUTHORED_CHARACTERS[one.id]).toSorted((a,b)=>b.took-a.took)[0];bar.guest=speaker?{id:speaker.id,face:speaker.line?.face}:null;
+  bar.result={item:item.id,outcomes,paid,took:takers.length,yours};render();focusBar('[data-leave-bar].primary-button');
+}
+function focusBar(selector){requestAnimationFrame(()=>root.querySelector(selector)?.focus({preventScroll:true}));}
+function leaveBar(button){
+  if(button?.classList.contains('loading'))return;
+  if(bar.from!=='home'){button?.classList.add('loading');audioSystem.stopAmbience();const saved=loadMatch();if(saved){startSession(saved.mode,saved);return;}}
+  audioSystem.stopAmbience();audioSystem.stopMusic(true);bar=null;view='home';render();focusBar('.bar-door');
+}
+function bindBar(){
+  root.querySelectorAll('[data-open-bar]').forEach(b=>b.onclick=openBar);if(view!=='bar')return;
+  root.querySelectorAll('[data-leave-bar]').forEach(b=>b.onclick=()=>leaveBar(b));
+  root.querySelectorAll('[data-drink]').forEach(b=>b.onclick=()=>{if(bar.offer)return;tapFeedback('play',settings);const id=b.dataset.drink;Object.assign(bar,{item:id,result:null,note:'',order:newOrder()});if(bar.guest)bar.guest=null;render();focusBar(`[data-drink="${id}"]`);});
+  root.querySelectorAll('[data-for]').forEach(b=>{b.onclick=()=>{const id=b.dataset.for;Object.assign(bar,{to:id,note:'',order:newOrder()});render();focusBar(`[data-for="${id}"]`);};
+    b.onkeydown=event=>{const step={ArrowRight:1,ArrowLeft:-1,ArrowDown:1,ArrowUp:-1}[event.key];if(!step)return;event.preventDefault();const all=[...root.querySelectorAll('[data-for]')],turn=!isEnglish()&&event.key.length>9?-step:step;all[(all.indexOf(b)+turn+all.length)%all.length].click();};});
+  root.querySelector('[data-pay]')?.addEventListener('click',payForOrder);
+  root.querySelector('[data-order-more]')?.addEventListener('click',()=>{Object.assign(bar,{item:null,result:null,guest:null,note:'',order:newOrder()});render();focusBar('.bar-cup');});
+  root.querySelector('[data-ask-keeper]')?.addEventListener('click',()=>{keeperTurn('ask');render();focusBar('[data-ask-keeper]');});
+  root.querySelector('[data-take-offer]')?.addEventListener('click',()=>{
+    const gift=bar.offer,done=settle(now=>accept(now,gift));bar.offer=null;
+    if(!done.ok)bar.note=isEnglish()?'Hedda couldn’t write it down. Try again in a moment.':'הֶדָה לא הצליחה לרשום את זה. נסו שוב עוד רגע.';
+    else{if(gift.by!=='house'&&prefs().memory){rememberReturn(tavernMemory,gift.by);rememberPage(tavernMemory,{k:'stood_you',who:[gift.by],at:Date.now()});saveTavern();}bar.result={item:gift.item,outcomes:[],paid:0,took:0,yours:true,gift:true};feedback('precise',settings);}
+    render();focusBar('[data-order-more]');});
+  root.querySelector('[data-decline-offer]')?.addEventListener('click',()=>{const gift=bar.offer;if(gift.by==='house')settle(now=>({ok:true,purse:{...now,keeper:{...now.keeper,giftAt:now.keeper.matches}}}));bar.offer=null;bar.guest=null;render();focusBar('.bar-cup');});
+}
 function tableEngravingHTML(){return `<svg class="table-engraving" viewBox="0 0 1000 620" preserveAspectRatio="none" aria-hidden="true"><g><path d="M162 323C185 169 330 91 505 91c177 0 319 77 339 231"/><path d="M842 345C811 491 671 548 501 548c-171 0-310-57-341-204"/></g><g class="engraving-marks"><path d="m149 324 28-29 28 29-28 29zM823 324l28-29 28 29-28 29z"/><path d="m487 91 16-20 16 20-16 20zM487 548l16-20 16 20-16 20z"/></g></svg>`;}
 function cardBackStackHTML(className,count=2){const back=cardHTML(null,cardOptions({hidden:true,small:true})).replace(/ aria-label="[^"]+"/,'');return `<span class="${className}" aria-hidden="true">${back.repeat(count)}</span>`;}
 // Living tavern: flickering light sources, rising embers and drifting dust over the painted room.
@@ -1182,20 +1293,21 @@ function seatHTML(player,position){
     ?(characterCaptionLine?`<div class="speech character-speech" lang="${characterCaptionLocale}" dir="${characterCaptionLocale==='he'?'rtl':'ltr'}" role="status" aria-live="polite">${characterCaptionLine}</div>`:'')
     :(quip?.player===player.id?`<div class="speech ${freshQuip()} ${quip.guest?'guest-speech':''}" role="status" ${quip.lang?`lang="${quip.lang}" dir="${quip.lang==='he'?'rtl':'ltr'}"`:''}>${quip.text}</div>`:'');
   const label=active?(en?`${name}'s turn, ${cardCountLabel(count)}`:`התור של ${name}, ${cardCountLabel(count)}`):`${name}, ${cardCountLabel(count)}`;
-  return `<div class="seat seat-${position} ${seatFigureHTML(player)?'has-figure':''} ${duelOpponent?`duel-seat opponent-${duelOpponent.id}`:''} ${active?'active':''} ${count===1&&state.phase==='playing'?'last-card':''} ${stopped?'sealed':''} ${propRattled.has(player.id)?'rattled':''} ${winning?'winner-seat':''}" data-player-id="${player.id}" data-seat="${position}" role="group" aria-label="${label}">
+  return `<div class="seat seat-${position} ${guestGlass(player)?'has-drink':''} ${seatFigureHTML(player)?'has-figure':''} ${duelOpponent?`duel-seat opponent-${duelOpponent.id}`:''} ${active?'active':''} ${count===1&&state.phase==='playing'?'last-card':''} ${stopped?'sealed':''} ${propRattled.has(player.id)?'rattled':''} ${winning?'winner-seat':''}" data-player-id="${player.id}" data-seat="${position}" role="group" aria-label="${label}">
     ${seatFigureHTML(player)}
     <div class="seat-plate">${house}<span class="seat-name"><b${nameFitAttr(playerKey(player))}>${name}</b>${epithet?`<small>${epithet}</small>`:''}</span><span class="seat-count" title="${cardCountLabel(count)}"><i class="mini-back" aria-hidden="true"></i><bdi>${count}</bdi></span></div>
     ${seatScoreHTML(player)}
     <div class="seat-fan" data-hand-anchor aria-hidden="true">${backs}</div>
     ${revealedHandHTML(player)}
-    ${propsHTML(player)}
+    ${propsHTML(player)}${glassHTML(guestGlass(player),'theirs')}
     ${stopped?`<span class="stop-seal" style="animation-delay:${-Math.round(performance.now()-(eventBanner.at||performance.now()))}ms" aria-hidden="true"></span>`:''}${speech}
   </div>`;
 }
+const guestGlass=player=>session.mode==='quick'?null:purse.table.guests[player.duelOpponentId||player.nameKey];
 function seatsHTML(players){const layout=SEAT_LAYOUTS[players.length]||SEAT_LAYOUTS[5];return players.map((player,index)=>seatHTML(player,layout[index]||'n')).join('');}
 function playerPlaceHTML(player){
   const scored=['tavern','duel'].includes(session.mode);
-  return `<div class="player-place" aria-hidden="true">${session.mode==='duel'&&isAuthoredDuel()?'':`<img class="player-drink" src="./assets/props/drinks/wooden-tankard.webp" alt="" draggable="false">`}${scored?seatScoreHTML(player):''}</div>`;
+  return `<div class="player-place" aria-hidden="true">${scored?seatScoreHTML(player):''}</div>`;
 }
 function headScoreHTML(){
   if(!['tavern','duel'].includes(session.mode))return'';
@@ -1289,7 +1401,7 @@ function gameHTML(){
       <span class="sr-only" aria-live="polite" aria-atomic="true">${screenReaderLine}</span>
     </div>
     <footer class="hand-area ${isHumanTurn?'your-turn':''} ${shieldBlock?'shield-blocked':''}"${shieldBlock?` style="--sb-t:${-Math.round(performance.now()-shieldBlock.at)}ms"`:''}>
-      ${playerPlaceHTML(human)}
+      ${playerPlaceHTML(human)}${glassHTML(purse.table.you,'yours')}
       ${shieldBlockHTML()}
       ${lessonHTML()}
       ${hint?`<div class="turn-whisper" role="status">${hint}</div>`:''}
@@ -1309,7 +1421,7 @@ function summaryHTML(){
   const slipEnter=slipShownFor!==session.results.length?'enter':'';slipShownFor=session.results.length;
   const en=isEnglish(),result=session.results.at(-1),winner=session.roster?.find(p=>p.id===result?.winnerId)||state.players.find(p=>p.id===result?.winnerId);
   if(session.mode==='quick'){
-    return `<div class="result-slip ${slipEnter} quick-slip" role="dialog" aria-labelledby="result-title"><small>${en?'Hand over':'סוף היד'}</small><h2 id="result-title">${winnerLine(winner,'hand')}</h2><div class="result-actions"><button class="primary-button" data-quick>${en?'Deal again':'יד נוספת'}</button><button class="text-button" data-home>${en?'Leave the table':'לצאת מהשולחן'}</button></div></div>`;
+    return `<div class="result-slip ${slipEnter} quick-slip" role="dialog" aria-labelledby="result-title"><small>${en?'Hand over':'סוף היד'}</small><h2 id="result-title">${winnerLine(winner,'hand')}</h2>${takingsHTML()}<div class="result-actions"><button class="primary-button" data-quick>${en?'Deal again':'יד נוספת'}</button><button class="text-button" data-home>${en?'Leave the table':'לצאת מהשולחן'}</button></div></div>`;
   }
   const scoreRows=standings(session).map((p,i)=>`<li class="${p.id===result.winnerId?'won':''}"><span>${displayName(p)}</span><b><bdi>${p.score}</bdi></b></li>`).join('');
   if(session.phase==='matchFinished'){
@@ -1322,7 +1434,7 @@ function summaryHTML(){
       :`<button class="primary-button" data-tavern>${en?'Another evening':'ערב נוסף'}</button><button class="text-button" data-home>${en?'Leave the table':'לצאת מהשולחן'}</button>`;
     const story=eveningStory(session),share=`<button class="secondary-button" data-share-evening aria-label="${session.mode==='duel'?(en?'Share the Duel':'לשתף את הדו־קרב'):(en?'Share the evening':'לשתף את הערב')}">${en?'Share':'לשתף'}</button>`;
     const hands=story?`<ol class="evening-rounds" aria-label="${en?'Who won each round':'מי ניצח בכל סיבוב'}">${story.rounds.map(hand=>{const who=session.roster.find(p=>p.id===hand.winnerId);return `<li class="${hand.winnerId===session.championId?'won':''}"><b${nameFitAttr(playerKey(who))}>${displayName(who)}</b><bdi>+${hand.points}</bdi></li>`;}).join('')}</ol>`:'';
-    return `<div class="result-slip ${slipEnter} final-slip ${session.championId==='p0'?'you-won':''}" role="dialog" aria-labelledby="result-title"><small>${session.mode==='duel'?(en?'Final score':'תוצאה סופית'):(en?'End of the evening':'סוף הערב')}</small><h2 id="result-title">${title}</h2>${story?`<p class="evening-story">${storyLine(story,settings.language)}</p>`:''}${partingHTML()}<ol class="standings">${scoreRows}</ol>${hands}<div class="result-actions">${actions.replace('<button class="text-button"',`${share}<button class="text-button"`)}</div></div>`;
+    return `<div class="result-slip ${slipEnter} final-slip ${session.championId==='p0'?'you-won':''}" role="dialog" aria-labelledby="result-title"><small>${session.mode==='duel'?(en?'Final score':'תוצאה סופית'):(en?'End of the evening':'סוף הערב')}</small><h2 id="result-title">${title}</h2>${story?`<p class="evening-story">${storyLine(story,settings.language)}</p>`:''}${partingHTML()}<ol class="standings">${scoreRows}</ol>${hands}${takingsHTML()}<div class="result-actions">${actions.replace('<button class="text-button"',`${share}<button class="text-button"`)}</div></div>`;
   }
   const losers=session.roster.filter(p=>p.id!==result.winnerId);
   const breakdown=losers.map(p=>`<span><small${nameFitAttr(playerKey(p))}>${displayName(p)}</small><bdi>${result.remaining[p.id]}</bdi></span>`).join('<i aria-hidden="true">+</i>');
@@ -1330,6 +1442,8 @@ function summaryHTML(){
   const kicker=result.suddenDeath?(en?'Deciding hand':'יד מכרעת'):(en?`Round <bdi>${result.round}</bdi> of <bdi>${session.totalRounds}</bdi>`:`סיבוב <bdi>${result.round}</bdi> מתוך <bdi>${session.totalRounds}</bdi>`);
   return `<div class="result-slip ${slipEnter} round-slip" role="dialog" aria-labelledby="result-title"><small>${kicker}</small><h2 id="result-title">${winnerLine(winner)}</h2><div class="tally"><div class="tally-sum">${breakdown}</div><strong class="tally-total"><bdi>+${result.points}</bdi></strong></div>${session.suddenDeath?`<p class="tie-note">${en?'Tied at the top — one more hand decides it.':'שוויון בראש הטבלה — יד אחת נוספת תכריע.'}</p>`:''}<ol class="standings compact">${scoreRows}</ol><div class="result-actions"><button class="primary-button" data-next>${nextLabel}</button><button class="text-button" data-home>${en?'Save and leave':'לשמור ולצאת'}</button></div></div>`;
 }
+// What you carry away, and the way to the bar with it.
+function takingsHTML(){const en=isEnglish(),n=session.takings||0,pot=n&&session.mode!=='quick'&&session.championId==='p0'?(en?', with the pot':', כולל הקופה'):'';return `<button class="takings" data-open-bar><img src="./assets/bar/leather-coin-pouch.webp" alt=""><span>${n?(en?`<bdi>${n}</bdi> ${n===1?'coin':'coins'}${pot}`:n===1?`מטבע אחד${pot}`:`<bdi>${n}</bdi> מטבעות${pot}`):(en?'No winnings tonight':'הערב בלי זכיות')}</span><b>${en?'To the bar':'לבר'}</b></button>`;}
 // The finished match as a picture: the faces are the ones sitting there right now.
 let sharing=false;
 async function shareTonight(button){
@@ -1358,7 +1472,7 @@ function quickSheetHTML(){
 }
 function pauseHTML(){
   const en=isEnglish();
-  const body=`<div class="pause-actions"><button class="primary-button" data-close-sheet>${en?'Back to the table':'חזרה לשולחן'}</button><div class="pause-links"><button class="secondary-button" data-pause-nav="rules">${en?'House rules':'חוקי הבית'}</button><i aria-hidden="true">·</i><button class="secondary-button" data-pause-nav="settings">${en?'Settings':'הגדרות'}</button></div><button class="text-button" data-home>${en?'Save and leave the table':'לשמור ולקום מהשולחן'}</button></div>`;
+  const body=`<div class="pause-actions"><button class="primary-button" data-close-sheet>${en?'Back to the table':'חזרה לשולחן'}</button><div class="pause-links"><button class="secondary-button" data-pause-nav="rules">${en?'House rules':'חוקי הבית'}</button><i aria-hidden="true">·</i><button class="secondary-button" data-pause-nav="settings">${en?'Settings':'הגדרות'}</button></div><button class="secondary-button" data-open-bar>${en?'Go to the bar':'לגשת לבר'}</button><button class="text-button" data-home>${en?'Save and leave the table':'לשמור ולקום מהשולחן'}</button></div>`;
   return sheetFrame('pause','pause-title',en?'The table waits':'השולחן ממתין',body,{closeLabel:en?'Return to the table':'חזרה לשולחן'});
 }
 // The tavern's book (living/book.js): who knows you, what is still being told, how you play.
@@ -1449,7 +1563,7 @@ function render(){
   const on=prefs(),page=document.documentElement.classList;page.toggle('reduced-motion',on.calm);page.toggle('still-cards',!on.cards);page.toggle('still-faces',!on.faces);page.toggle('steady-light',!on.lighting);
   document.querySelector('meta[name="description"]')?.setAttribute('content',isEnglish()?'RUNES — a card game around a tavern table: Quick Play, a five-round Tavern Match, and Duels with the regulars.':'רונות — משחק קלפים סביב שולחן פונדק: משחק מהיר, משחק פונדק בן חמישה סיבובים ודו־קרב מול הקבועים.');
   const openSheet=root.querySelector('.tavern-sheet'),sheetScroll=openSheet?{kind:openSheet.className,top:openSheet.scrollTop}:null;
-  root.innerHTML=view==='home'?homeHTML():view==='duelSelect'?duelSelectHTML():view==='tavernSelect'?tavernSelectHTML():gameHTML();
+  root.innerHTML=view==='home'?homeHTML():view==='duelSelect'?duelSelectHTML():view==='tavernSelect'?tavernSelectHTML():view==='bar'?barScreenHTML():gameHTML();
   // Changing screens is a change of light, not a page load: the new view comes up out of the dark.
   if(view!==lastRenderedView){root.firstElementChild?.classList.add('screen-enter');lastRenderedView=view;}
   // Re-rendering while a sheet is open (a toggle, a language switch) keeps its scroll position.
@@ -1542,7 +1656,7 @@ function bind(){
     // cleared once the player actually sits down.
     if(tavernPickOn()){if(view==='game'){clearMatch();goHome();}openTavernPick();return;}
     requestStart(()=>{clearMatch();startSession('tavern');});});
-  bindTavernPick();
+  bindTavernPick();bindBar();
   root.querySelector('[data-quick]')?.addEventListener('click',()=>requestStart(()=>{clearMatch();startSession('quick');}));
   root.querySelector('[data-abandon]')?.addEventListener('click',event=>{const begin=wantedStart;if(!begin||event.currentTarget.classList.contains('loading'))return;wantedStart=null;begin(event.currentTarget);});
   root.querySelectorAll('[data-resume]').forEach(b=>b.onclick=event=>{const button=event.currentTarget;if(button.classList.contains('loading'))return;button.classList.add('loading');button.setAttribute('aria-busy','true');const saved=loadMatch();startSession(saved?.mode||'tavern',saved);});
@@ -1595,7 +1709,7 @@ document.addEventListener('keydown',event=>{if(!sheet)return;if(event.key==='Esc
 if('serviceWorker'in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
 function registerWebMCP(){const context=document.modelContext;if(!context?.registerTool)return;try{void Promise.resolve(context.registerTool({name:'read_game_state',title:'Read RUNES game',description:'Read the current RUNES match status.',inputSchema:{type:'object',properties:{},additionalProperties:false},annotations:{readOnlyHint:true,untrustedContentHint:false},execute(){return session?{mode:session.mode,phase:session.phase,round:session.round,totalRounds:session.totalRounds,suddenDeath:session.suddenDeath,scores:session.scores,currentPlayer:currentPlayer(state).name,activeColor:state.activeColor,humanCardCount:state.players[0].hand.length,opponents:state.players.slice(1).map(p=>({name:p.name,cardCount:p.hand.length}))}:{phase:'home'};}})).catch(()=>{});}catch{}}
 // Read-only snapshot for automated playtests and support; it exposes no controls.
-window.RunesQA=Object.freeze({memory:()=>structuredClone(tavernMemory),living:()=>session?.living?structuredClone({...session.living,director:livingDirector?.snapshot()||null}):null,snapshot:()=>({view,sheet,motionLocked,pendingAction:!!pendingAction,pendingBotTurn:!!pendingBotTurn,roundResultVisible,selected,hint,sessionPhase:session?.phase||null,turn:state?.turn??null,current:state?currentPlayer(state).id:null,blockAiUntil:Math.max(0,blockAiUntil-Date.now()),voice:audioSystem.voiceName||null,voiceInterruptions:audioSystem.voiceInterruptions||0,guests:tavernGuests?Object.fromEntries(Object.entries(tavernGuests.seats).map(([seat,item])=>[seat,item.id])):null,guestFaces:tavernGuests?Object.fromEntries(Object.entries(tavernGuests.seats).map(([seat,item])=>[seat,item.face])):null,guestSpeaking:!!tavernGuests?.speaking,characterExpression:isAuthoredDuel()?characterExpression:null,characterCaption:characterCaptionLine||null,quip:quip?{player:quip.player,text:quip.text,guest:!!quip.guest}:null})});
+window.RunesQA=Object.freeze({purse:()=>structuredClone(purse),memory:()=>structuredClone(tavernMemory),living:()=>session?.living?structuredClone({...session.living,director:livingDirector?.snapshot()||null}):null,snapshot:()=>({view,sheet,motionLocked,pendingAction:!!pendingAction,pendingBotTurn:!!pendingBotTurn,roundResultVisible,selected,hint,sessionPhase:session?.phase||null,turn:state?.turn??null,current:state?currentPlayer(state).id:null,blockAiUntil:Math.max(0,blockAiUntil-Date.now()),voice:audioSystem.voiceName||null,voiceInterruptions:audioSystem.voiceInterruptions||0,guests:tavernGuests?Object.fromEntries(Object.entries(tavernGuests.seats).map(([seat,item])=>[seat,item.id])):null,guestFaces:tavernGuests?Object.fromEntries(Object.entries(tavernGuests.seats).map(([seat,item])=>[seat,item.face])):null,guestSpeaking:!!tavernGuests?.speaking,characterExpression:isAuthoredDuel()?characterExpression:null,characterCaption:characterCaptionLine||null,quip:quip?{player:quip.player,text:quip.text,guest:!!quip.guest}:null})});
 // Developer hooks (console only). Each acts only while that character is at the table.
 function characterDebug(id,extra={}){
   const pack=AUTHORED_CHARACTERS[id],active=()=>authoredPack()?.id===id&&characterController;
