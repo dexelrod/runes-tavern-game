@@ -513,7 +513,7 @@ async function reshuffleIfEmpty(deck){
 }
 // Lucky draw: the card leaves the deck, turns over above the piles, is held up for the table to see, and is
 // put down hard. Whoever drew it, the moment is the same. Reduced motion: the words and the sound, no flight.
-const LUCKY_MS=1180;
+const LUCKY_MS=780;
 async function animateLuckyDraw(card){
   const epoch=sessionEpoch,deck=root.querySelector('[data-draw-anchor]'),pile=root.querySelector('[data-discard-anchor]');
   audioSystem.setSettings(settings);await reshuffleIfEmpty(deck);if(epoch!==sessionEpoch||view!=='game'||!deck||!pile)return;
@@ -524,8 +524,8 @@ async function animateLuckyDraw(card){
   Object.assign(stage.style,{left:`${cx}px`,top:`${cy}px`});stage.style.setProperty('--lucky',colorHex[card.color]||'var(--brass-hi)');stage.style.setProperty('--w',`${w}px`);stage.style.setProperty('--lucky-ms',`${LUCKY_MS}ms`);
   stage.innerHTML=`<i class="lucky-rays"></i><i class="lucky-ring"></i><div class="lucky-card"><div class="lucky-turn"><div class="travelling-back"><span>${sigilHTML()}</span></div><div class="lucky-front">${cardHTML(card,cardOptions({highlight:false}))}<i class="lucky-glint"></i></div></div></div><b class="lucky-word">${isEnglish()?'Lucky draw':'משיכת מזל'}</b>`;
   root.querySelector('.table-lesson')?.remove();document.body.append(stage);
-  if(reduce){audioSystem.playCardPlacement({soft:false,delay:520});await new Promise(resolve=>setTimeout(resolve,640));stage.remove();return;}
-  audioSystem.playCardPlacement({soft:false,delay:LUCKY_MS-150});
+  if(reduce){audioSystem.playCardPlacement({soft:false,delay:360});await new Promise(resolve=>setTimeout(resolve,480));stage.remove();return;}
+  audioSystem.playCardPlacement({soft:false,delay:LUCKY_MS*.87});
   const carrier=stage.querySelector('.lucky-card'),inner=stage.querySelector('.lucky-turn'),back=stage.querySelector('.travelling-back'),front=stage.querySelector('.lucky-front'),timing={duration:LUCKY_MS,fill:'both'};
   const at=(r,dy=0)=>`translate(${r.left+r.width/2-cx}px,${r.top+r.height/2-cy+dy}px)`;
   const flight=carrier.animate([

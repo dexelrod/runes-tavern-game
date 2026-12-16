@@ -1162,14 +1162,14 @@ input[type=range]::-moz-range-thumb{width:14px;height:26px;border:0;border-radiu
 .lucky-turn{position:relative;width:100%;height:100%}
 .lucky-front{position:absolute;inset:0;overflow:hidden;border-radius:6px;box-shadow:0 18px 26px #000b}
 .lucky-front .card{--cw:var(--w)}
-.lucky-glint{position:absolute;inset:-20% -60%;background:linear-gradient(105deg,transparent 42%,#fff6d8e6 50%,transparent 58%);translate:-70% 0;animation:lucky-glint .42s ease-in-out calc(var(--lucky-ms) * .42) both}
+.lucky-glint{position:absolute;inset:-20% -60%;background:linear-gradient(105deg,transparent 42%,#fff6d8e6 50%,transparent 58%);translate:-70% 0;animation:lucky-glint calc(var(--lucky-ms) * .36) ease-in-out calc(var(--lucky-ms) * .42) both}
 .lucky-rays{left:calc(var(--w) * -1.9);top:calc(var(--w) * -2.2);width:calc(var(--w) * 3.8);height:calc(var(--w) * 3.8);border-radius:50%;background:radial-gradient(closest-side,#ffdf9c8c,#e8a94b3d 46%,transparent 76%),repeating-conic-gradient(from 4deg,#ffe2a638 0 7deg,transparent 7deg 20deg);-webkit-mask:radial-gradient(closest-side,#000 30%,transparent);mask:radial-gradient(closest-side,#000 30%,transparent);animation:lucky-rays var(--lucky-ms) ease-out both}
-.lucky-ring{left:calc(var(--w) * -.8);top:calc(var(--w) * -1.1);width:calc(var(--w) * 1.6);height:calc(var(--w) * 1.6);border:3px solid var(--lucky);border-radius:50%;box-shadow:0 0 16px var(--lucky),inset 0 0 16px var(--lucky);animation:lucky-ring .56s ease-out calc(var(--lucky-ms) * .3) both}
+.lucky-ring{left:calc(var(--w) * -.8);top:calc(var(--w) * -1.1);width:calc(var(--w) * 1.6);height:calc(var(--w) * 1.6);border:3px solid var(--lucky);border-radius:50%;box-shadow:0 0 16px var(--lucky),inset 0 0 16px var(--lucky);animation:lucky-ring calc(var(--lucky-ms) * .5) ease-out calc(var(--lucky-ms) * .3) both}
 .lucky-word{left:0;top:calc(var(--w) * .86);width:max-content;translate:-50% 0;color:#ffe3a6;font:800 clamp(26px,calc(var(--w) * .27),44px)/1 var(--display);text-shadow:0 2px 2px #000,0 0 18px #000,0 0 5px #000;animation:lucky-word var(--lucky-ms) ease-out both}
 @keyframes lucky-glint{to{translate:70% 0}}
 @keyframes lucky-rays{0%,22%{opacity:0;scale:.5;rotate:0deg}42%{opacity:1;scale:1}74%{opacity:.85}92%,100%{opacity:0;scale:1.08;rotate:16deg}}
 @keyframes lucky-ring{0%{opacity:0;scale:.5}20%{opacity:.95}100%{opacity:0;scale:1.9}}
-@keyframes lucky-word{0%,26%{opacity:0;scale:1.25}38%,76%{opacity:1;scale:1}90%,100%{opacity:0;scale:1}}
+@keyframes lucky-word{0%,18%{opacity:0;scale:1.25}30%,82%{opacity:1;scale:1}96%,100%{opacity:0;scale:1}}
 .lucky-draw.still>:not(.lucky-word){display:none}.lucky-draw.still .lucky-word{animation:none}
 
 /* ── v121: The Living Tavern ── */
