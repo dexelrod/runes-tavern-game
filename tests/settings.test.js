@@ -91,6 +91,6 @@ test('banter off: single lines stay, exchanges between characters stop',()=>{
   assert.ok(run(true).talks>0);const off=run(false);assert.equal(off.talks,0);assert.ok(off.lines>0);
 });
 test('leaving an unfinished match is asked about once, on every way into a new one',()=>{
-  assert.equal(app.split('requestStart(').length-1,7,'its definition, then Duel, random Duel, Tavern, Quick and the two picker doors');
+  assert.equal(app.split('requestStart(').length-1,8,'its definition, then Duel, random Duel, Tavern, Quick, the two picker doors and a Duel out of a conversation');
   assert.match(app,/settings\.confirmLeave&&unfinishedMatch\(\)/);
 });

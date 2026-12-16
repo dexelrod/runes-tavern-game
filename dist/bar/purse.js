@@ -17,7 +17,7 @@ const LIMITS={ledger:60,heard:40},EVENING=10*3600000;
 const object=value=>value&&typeof value==='object'&&!Array.isArray(value)?value:{},list=value=>Array.isArray(value)?value:[];
 const int=(value,min=0,max=1e9)=>Number.isFinite(value)?Math.min(max,Math.max(min,Math.round(value))):min,when=value=>int(value,0,8.64e15),text=(value,limit=60)=>typeof value==='string'?value.slice(0,limit):'';
 
-export const blankPurse=()=>({v:PURSE_VERSION,coins:0,ledger:[],table:{you:null,guests:{}},rounds:0,keeper:{visits:0,lastAt:0,giftAt:-99,matches:0},company:{ids:[],at:0,mode:'',won:false,champion:'',margin:0},heard:[]});
+export const blankPurse=()=>({v:PURSE_VERSION,coins:0,ledger:[],table:{you:null,guests:{}},rounds:0,keeper:{visits:0,lastAt:0,giftAt:-99,matches:0},company:{ids:[],at:0,mode:'',won:false,champion:'',margin:0},heard:[],mine:{}});
 const cleanGlass=value=>{const raw=object(value);return itemOf(raw.item)?.kind==='drink'?{item:raw.item,sips:int(raw.sips,0,DRY),at:when(raw.at),by:text(raw.by,20)||'you'}:null;};
 export function cleanPurse(value){
   const raw=object(value);if(!Number.isInteger(raw.v)||raw.v<1||raw.v>PURSE_VERSION||!Number.isFinite(raw.coins))return null;
@@ -25,7 +25,7 @@ export function cleanPurse(value){
   purse.ledger=list(raw.ledger).map(object).filter(entry=>text(entry.id)).map(entry=>({id:text(entry.id,80),at:when(entry.at),k:text(entry.k,12),n:int(entry.n,-MAX_COINS,MAX_COINS),...(text(entry.item)?{item:text(entry.item,40)}:{})})).slice(-LIMITS.ledger);
   purse.table.you=cleanGlass(object(raw.table).you);for(const id of PEOPLE){const glass=cleanGlass(object(object(raw.table).guests)[id]);if(glass)purse.table.guests[id]={...glass,count:int(raw.table.guests[id].count,1,9)};}
   const keeper=object(raw.keeper);purse.keeper={visits:int(keeper.visits),lastAt:when(keeper.lastAt),giftAt:int(keeper.giftAt,-99),matches:int(keeper.matches),...(cleanName(keeper.calls)?{calls:cleanName(keeper.calls)}:{})};
-  purse.company={ids:list(object(raw.company).ids).filter(id=>PEOPLE.includes(id)).slice(0,5),at:when(object(raw.company).at),mode:['duel','tavern'].includes(object(raw.company).mode)?raw.company.mode:'',won:!!object(raw.company).won,champion:text(object(raw.company).champion,24),margin:int(object(raw.company).margin,0,999)};purse.heard=list(raw.heard).map(id=>text(id,48)).filter(Boolean).slice(-LIMITS.heard);
+  purse.company={ids:list(object(raw.company).ids).filter(id=>PEOPLE.includes(id)).slice(0,5),at:when(object(raw.company).at),mode:['duel','tavern'].includes(object(raw.company).mode)?raw.company.mode:'',won:!!object(raw.company).won,champion:text(object(raw.company).champion,24),margin:int(object(raw.company).margin,0,999)};for(const [id,n] of Object.entries(object(raw.mine)))if(itemOf(id)&&int(n))purse.mine[id]=int(n,0,99999);purse.heard=list(raw.heard).map(id=>text(id,48)).filter(Boolean).slice(-LIMITS.heard);
   return purse;
 }
 // There were no coins before the bar opened. Whoever already plays here finds that the
@@ -66,7 +66,7 @@ export function buy(purse,{id,item:itemId,to,at=Date.now(),round=false}){
   if(!id||!item||!DELIVER[item.kind]||!who.length||who.some(one=>one!=='you'&&!PEOPLE.includes(one)))return {ok:false,purse,why:'invalid'};
   if(known(purse,id))return {ok:false,purse,why:'repeated'};
   const total=priceOf(itemId,who.length);if(!(total>=0)||total>purse.coins)return {ok:false,purse,why:'short',short:total-purse.coins};
-  const next=DELIVER[item.kind](enter(purse,{id,at,k:round?'round':'buy',n:-total,item:item.id}),{item,to:who,at});return {ok:true,purse:round?{...next,rounds:next.rounds+1}:next,total};
+  const next=DELIVER[item.kind](enter(purse,{id,at,k:round?'round':'buy',n:-total,item:item.id}),{item,to:who,at});if(who.includes('you'))next.mine={...next.mine,[item.id]:(next.mine?.[item.id]||0)+1};return {ok:true,purse:round?{...next,rounds:next.rounds+1}:next,total};
 }
 // A drink somebody else paid for: the house, or a regular who owed you one.
 export function accept(purse,{id,item:itemId,by='house',at=Date.now()}){
@@ -83,5 +83,7 @@ export function clearTable(purse,present=[],at=Date.now()){
   const stays=glass=>glass&&glass.sips<DRY&&at-glass.at<EVENING;
   return {...purse,table:{you:stays(purse.table.you)?purse.table.you:null,guests:Object.fromEntries(Object.entries(purse.table.guests).filter(([id,glass])=>present.includes(id)&&stays(glass)))}};
 }
+// What you usually have: read from what you bought yourself, once there is a habit to speak of.
+export function favouriteOf(purse){const [first,second]=Object.entries(purse.mine||{}).sort(([,a],[,b])=>b-a);return first&&first[1]>=3&&first[1]>(second?.[1]||0)?first[0]:null;}
 export const tonight=(glass,at=Date.now())=>!!glass&&at-glass.at<EVENING;
 export const noteHeard=(purse,ids)=>({...purse,heard:[...purse.heard.filter(id=>!ids.includes(id)),...ids].slice(-LIMITS.heard)});

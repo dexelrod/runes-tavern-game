@@ -28,6 +28,7 @@ If the tests fail, fix them before pushing. Never push a red build to `main`.
 - New authored characters: build them on `dist/duel/authored-pack.js` (see Veyra, Gorvan and the Bounty Hunter) — script + expression map + one language rule; the Duel dispatch and Tavern seat are generic. Optional pack hooks: `refineEvent` (name extra moments), `looks` (seat-aware glances); banter options `topic`, `needs`, `pauseScale`, `hush`; per-line listener faces via a 4th line element `{react:[[guest, face, delay]]}`.
 
 - `dist/living/` — memory, moments, written dialogue and the tavern's book; read `LIVING_TAVERN.md` before touching it
+- `dist/talk/` — conversations, stories, rumours and reputation; read `THE_REGULARS.md`, and check every new line against `WORLD_BIBLE.md` (spoilers)
 - `dist/bar/` — the purse, the drinks and Hedda the innkeeper; read `TAVERN_BAR.md`
 
 ## Owner's local copy

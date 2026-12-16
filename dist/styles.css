@@ -455,6 +455,18 @@ bdi{unicode-bidi:isolate}
 .takings{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:44px;margin:.3em 0 0;padding:2px 6px;border:0;background:none;color:inherit;font:600 16px/1.15 var(--display)}
 .takings img{height:32px;width:auto}.takings b{white-space:nowrap;color:var(--wax);text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:4px}
 /* Wide: one row of cups along the counter, and the slip lies in front of it. */
+/* Conversations (v129): the bar's room, one face, and the words on the slip below. */
+.talk-layer{--cy:42%;--cup:14px}.talk-layer .talk-face{height:min(88%,92vw);bottom:-10px}.talk-bounty_hunter .talk-face,.talk-gorvan .talk-face,.talk-veyra .talk-face,.talk-ragna .talk-face{height:min(96%,100vw)}
+.talk-layer .order-body{gap:8px;padding-top:16px}.order-body .you-said{margin:0 0 6px;color:var(--ink-soft);font:italic 500 16px/1.3 var(--display)}
+.talk-words{min-height:5.6em}.order-body .they-said{margin:0;font:500 20px/1.38 var(--display);text-wrap:pretty}.they-said b{display:block;color:var(--wax);font:700 15px/1.2 var(--display)}
+.say-list{display:grid;margin:0;padding:0;list-style:none;border-top:1px solid #6a4b2c44}.say-list li{border-bottom:1px solid #6a4b2c33}
+.say{width:100%;min-height:46px;padding:7px 4px;border:0;background:none;color:var(--ink);font:600 18px/1.2 var(--display);text-align:start}.say:active{color:var(--wax)}
+.talk-more{display:grid;justify-items:center;margin-top:auto}.talk-more .secondary-button{min-width:60%;min-height:52px;font-size:19px}
+.talk-also{display:flex;flex-wrap:wrap;justify-content:center;gap:0 6px;margin-top:auto}
+.who-is-in{display:grid;justify-items:center;gap:4px}.who-is-in p{font-style:italic}.who-is-in .order-for{display:grid;grid-template-columns:repeat(4,minmax(0,74px));justify-content:center}.order-body:has(.who-is-in) .order-empty{margin:4px auto!important}
+.slip-say{display:grid;justify-items:center}.slip-say .say{width:auto;min-height:36px;padding:3px 8px;font-size:1em;text-align:center;text-decoration:underline;text-decoration-color:#6a4b2c66;text-underline-offset:4px}.final-slip:has(.slip-say) :is(.standings,.evening-rounds,.evening-story){display:none}.parting .answer-link{min-height:30px;margin-block:-6px;padding:0 8px;font-size:1.05em}.slip-answer small{display:block;color:var(--ink-soft)}
+.book-told summary{min-height:44px;padding:11px 0;font:700 17px/1.3 var(--display);cursor:pointer}.book-told summary small{color:var(--ink-soft);font-weight:500}.book-told .book-lines{margin:0 0 10px}
+.duel-other{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:0 10px}
 @media (orientation:landscape){
   .bar-layer{--cy:56%;--cup:clamp(50px,13vh,150px)}
   .bar-room{width:max(100%,130vh);aspect-ratio:1672/941;translate:-50% -67%;background-image:url('./assets/bar/bar-landscape.webp')}
@@ -466,6 +478,11 @@ bdi{unicode-bidi:isolate}
   .order-for{grid-column:1}.order-actions{grid-column:2;grid-row:1/span 2}.order-body>.order-note{grid-column:1/-1}.order-actions .primary-button{min-width:200px}.order-empty{grid-column:1}
   .order-people{grid-template-columns:repeat(auto-fit,minmax(190px,1fr))}
   .table-drink.yours{height:clamp(44px,9vh,92px);inset-inline-end:clamp(14px,6vw,120px)}.seat .table-drink.theirs{height:calc(var(--back-w) * 1.5);top:auto;bottom:6px;left:calc(50% + var(--back-w) * 2.4);right:auto}.seat-w .table-drink.theirs{left:auto;right:calc(50% + var(--back-w) * 2.4)}
+  /* Wider than tall: the person on one side, the paper on the other; and the bar's company in a single row. */
+  .talk-layer{--cy:74%}.talk-layer .bar-scene{inset-inline-end:min(54%,640px)}.talk-layer .talk-face,.talk-layer.talk-layer .talk-face{height:min(88%,44vw);bottom:-1.6vh}
+  .talk-layer .order-slip{inset:0;inset-inline-start:auto;left:auto;width:min(54%,640px);max-height:none;translate:0 0}html[dir=rtl] .talk-layer .order-slip{right:auto;left:0}
+  .talk-layer .bar-room{width:max(100%,200vh)}.talk-layer .order-body{display:flex;align-items:stretch;padding-block:calc(16px + var(--safe-top)) 12px}.talk-layer .talk-words{min-height:0}
+  .order-body:has(.who-is-in){display:flex;flex-flow:row wrap;align-items:center;justify-content:center;gap:2px 22px}.order-body:has(.who-is-in) .order-empty{width:100%;margin:0!important;font-size:16px!important}.who-is-in{display:flex;gap:0 18px}.who-is-in p{display:none}.who-is-in .order-for{grid-template-columns:repeat(7,64px)}.order-body:has(.who-is-in) .order-actions{flex-direction:row;margin:0}
 }
 @media (orientation:landscape) and (min-width:640px){
   .round-slip,.final-slip{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);align-items:center;column-gap:1.5em;width:min(100%,38em)}
@@ -841,6 +858,7 @@ input[type=range]::-moz-range-thumb{width:14px;height:26px;border:0;border-radiu
   .bar-layer{--cy:51%;--cup:54px}.bar-speech{font-size:15px}.bar-layer:not(.has-guest) .bar-speech{bottom:26%}.order-people{grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:4px 10px}.order-people li{gap:8px;align-items:flex-start}
   .order-slip{width:min(96%,820px);max-height:37%}.order-body{grid-template-columns:minmax(0,1fr) auto auto;gap:4px 14px;padding-block:8px}.order-for{grid-column:2}.order-actions{grid-column:3;grid-row:1}.order-actions .primary-button{min-width:150px}
   .order-cup{width:56px;height:60px}.order-body h2{font-size:19px}.order-body p,.order-people q,.order-quote q{font-size:14px}.order-body .order-face{--face:38px}.order-who{flex-basis:54px;font-size:13px}.order-done{grid-column:1/3}
+  .talk-layer .they-said{font-size:17px}.talk-layer .say{min-height:40px;font-size:16px;padding-block:4px}.talk-layer .text-button{min-height:38px;font-size:15px}.who-is-in .order-for{grid-template-columns:repeat(7,50px)}.order-body:has(.who-is-in) .order-empty{display:none}
 }
 
 
@@ -1222,6 +1240,7 @@ input[type=range]::-moz-range-thumb{width:14px;height:26px;border:0;border-radiu
 @media (orientation:portrait) and (max-height:720px){.final-slip .evening-rounds{display:none}.final-slip:has(.parting) .evening-story{display:none}.final-slip:has(.keepsake-note) .parting,.final-slip>small{display:none}.final-slip{padding-top:.6em}.final-slip .keepsake-note{padding:.2em .4em}.final-slip .standings li{padding-block:.1em}.final-slip .result-actions{gap:0 8px}.final-slip .result-actions :is(.secondary-button,.text-button){min-height:42px;padding-inline:2px;font-size:.84em}.table-lesson{bottom:calc(var(--card-w) * 1.4 + var(--hand-lift) + var(--safe-bottom));max-width:94vw;padding:6px 12px 5px;font-size:15px;line-height:1.25}
   .bar-layer{--cy:35%;--cup:50px}.bar-scene .bar-keeper{left:auto;inset-inline-start:-4%;translate:0 0;height:min(80%,56vw)}.bar-layer:not(.has-guest) .bar-speech{left:auto;right:auto;inset-inline-end:8px;top:calc(60px + var(--safe-top));max-width:50%;translate:0 0;font-size:15px}
   .order-body{gap:6px;padding-top:10px}.order-cup{width:60px;height:62px}.order-body h2{font-size:20px}.order-body .order-face{--face:40px}.order-people{gap:3px}.order-people q{font-size:15px;line-height:1.15}.order-actions:has([data-order-more]){flex-flow:row wrap;justify-content:center;gap:0 8px}.order-actions .order-note{width:100%;margin:0}.order-actions:has([data-order-more]) .primary-button{min-width:150px}.bar-door{margin-top:0;min-height:44px}.takings{min-height:40px;margin:0}.takings img{height:24px}.final-slip .standings{margin-block:.2em}.final-slip .keepsake-note{margin:0}.keepsake-row{margin-top:0}.home-choice{min-height:74px;padding-block:3px}.has-resume .keepsake-row{display:none}
+  .talk-layer{--cy:33%;--cup:14px}.talk-layer .bar-keeper.talk-face{inset-inline-start:auto;left:50%;translate:-50% 0;height:min(94%,80vw)}.talk-words{min-height:4.2em}.order-body .they-said{font-size:18px;line-height:1.3}.say{min-height:42px;font-size:17px}.duel-other .random-regular{padding-inline:6px}
 }
 /* Settings (v122): three ways to spend the evening, pressed like house seals, then the pages of the ledger. */
 .preset-choice{margin-top:8px}

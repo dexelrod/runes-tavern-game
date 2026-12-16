@@ -9,9 +9,10 @@ import { cleanName } from './names.js';
 export const LIVING_KEY='taki-pocket-living',LIVING_BACKUP='taki-pocket-living-prev',LIVING_VERSION=1;
 export const PEOPLE=Object.freeze(DUEL_OPPONENTS.map(item=>item.id));
 export const isVoicedPerson=id=>VOICED_OPPONENTS.includes(id);
-const LIMITS={pages:60,marks:8,lines:420,recent:5};
+const LIMITS={pages:60,marks:8,lines:420,recent:5,told:500,said:60};
 const COLOURS=['red','blue','green','yellow'];
 
+const KEY=/^[a-z]\w{0,39}$|^\d{1,16}$/;
 const num=(value,min=0,max=1e9)=>Number.isFinite(value)?Math.min(max,Math.max(min,value)):min;
 const int=(value,min=0,max=1e9)=>Math.round(num(value,min,max));
 const when=value=>int(value,0,8.64e15); // a moment in time, in milliseconds
@@ -23,7 +24,7 @@ const object=value=>value&&typeof value==='object'&&!Array.isArray(value)?value:
 function cleanDrinks(value){const raw=object(value),last=object(raw.last);return raw.n||raw.no?{n:int(raw.n),no:int(raw.no),last:last.at?{item:text(last.item,40),at:when(last.at)}:null,owes:!!raw.owes&&!!last.at}:null;}
 export const blankPerson=()=>({met:0,played:0,won:0,streak:0,bestRun:0,worstRun:0,sat:0,titles:0,walkouts:0,lastAt:0,last:null,marks:[]});
 const blankHabits=()=>({turns:0,pace:0,colours:{red:0,blue:0,green:0,yellow:0},faced:0,answered:0,runs:0,longRuns:0,kings:0,lateKings:0,blows:0,lateBlows:0});
-export const blankMemory=()=>({v:LIVING_VERSION,evenings:0,hands:0,handsWon:0,tavern:{played:0,won:0},duels:{played:0,won:0},quick:{played:0,won:0},since:0,lastAt:0,nights:[],people:{},pairs:{},habits:blankHabits(),pages:[],keepsakes:[],lines:{},bests:{haul:0,sweep:0,escape:0,run:0},lastId:'',arrivedAt:0,copiedAt:0});
+export const blankMemory=()=>({v:LIVING_VERSION,evenings:0,hands:0,handsWon:0,tavern:{played:0,won:0},duels:{played:0,won:0},quick:{played:0,won:0},since:0,lastAt:0,nights:[],people:{},pairs:{},habits:blankHabits(),pages:[],keepsakes:[],lines:{},bests:{haul:0,sweep:0,escape:0,run:0},lastId:'',arrivedAt:0,copiedAt:0,aways:0,talks:0,told:{},said:{},lastTalk:null,event:null});
 
 function cleanLast(value){const last=object(value);return last.at?{at:when(last.at),mode:last.mode==='tavern'?'tavern':'duel',won:!!last.won,theirs:!!last.theirs,margin:int(last.margin,0,999),kind:text(last.kind,20)}:null;}
 function cleanPerson(value){
@@ -52,6 +53,12 @@ export function cleanMemory(value){
   memory.keepsakes=[...new Set(list(raw.keepsakes).map(object).filter(item=>isVoicedPerson(item.id)).map(item=>item.id))].map(id=>({id,at:when(list(raw.keepsakes).find(item=>item?.id===id).at)}));
   for(const [id,at] of Object.entries(object(raw.lines)).slice(-LIMITS.lines))memory.lines[text(id,48)]=int(at);
   for(const key of Object.keys(memory.bests))memory.bests[key]=int(object(raw.bests)[key],0,999);
+  // Conversations (talk/engine.js). Ids are kept even if this version does not know them, so nothing told is lost.
+  for(const key of ['aways','talks'])memory[key]=int(raw[key]);
+  for(const [id,at] of Object.entries(object(raw.told)).slice(-LIMITS.told))if(KEY.test(id))memory.told[id]=int(at);
+  for(const [key,value] of Object.entries(object(raw.said)).slice(-LIMITS.said))if(KEY.test(key)&&KEY.test(value))memory.said[key]=String(value);
+  const talk=object(raw.lastTalk);if(KEY.test(talk.who)&&talk.at)memory.lastTalk={who:talk.who,at:when(talk.at),evenings:int(talk.evenings)};
+  const event=object(raw.event);if(Number.isFinite(event.day))memory.event={day:int(event.day),id:KEY.test(event.id)?event.id:''};
   memory.lastId=text(raw.lastId,60);
   return memory;
 }
@@ -142,6 +149,7 @@ const KEEPSAKE_DEEDS=Object.freeze({
 export function rememberMatch(memory,summary,{keepsakes:giving=true}={}){
   if(!summary?.id||summary.id===memory.lastId)return {pages:[],bonds:{},keepsakes:[],repeated:true};
   memory.lastId=summary.id;const at=summary.at,night=dayOf(at);
+  if(memory.lastAt&&at-memory.lastAt>=14*86400000)memory.aways++;
   memory.since||=at;memory.lastAt=at;memory.evenings++;if(!memory.nights.includes(night))memory.nights=[...memory.nights,night].slice(-LIMITS.recent);
   const book=memory[summary.mode==='duel'?'duels':summary.mode];book.played++;if(summary.won)book.won++;
   memory.hands+=summary.hands||0;memory.handsWon+=summary.handsWon||0;learnHabits(memory,summary.habits);

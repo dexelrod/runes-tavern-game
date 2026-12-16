@@ -17,11 +17,11 @@ import { RAGNA_DOUBLE_LINES, debugMarkRagnaVoiceMissing, ragnaEventFor } from '.
 import { debugMarkKeshVoiceMissing, keshDebugMissingVoices, keshDecisionIsMajor, keshEventFor, keshExpressionURL, keshTellFor, keshUnrecorded } from './duel/kesh.js';
 import { allTavernVoices, createTavernDirector, recommendTavernCompany } from './duel/tavern-director.js';
 import { eveningStory, storyLine, tableLead } from './game-engine/story.js';
-import { PEOPLE, blankMemory, forgetLiving, loadLiving, rememberMatch, rememberPage, rememberWalkout, saveLiving } from './living/memory.js';
+import { PEOPLE, blankMemory, forgetLiving, loadLiving, rememberLine, rememberMatch, rememberPage, rememberWalkout, saveLiving } from './living/memory.js';
 import { DRY, cheapest, itemOf } from './bar/catalog.js';
-import { POT, accept, buy, clearTable, drinkUp, loadPurse, noteHeard, payOut, priceOf, savePurse, tonight } from './bar/purse.js';
+import { POT, accept, buy, clearTable, drinkUp, favouriteOf, loadPurse, noteHeard, payOut, priceOf, savePurse, tonight } from './bar/purse.js';
 import { offer, rememberDrink, rememberReturn, returnsFavour } from './bar/company.js';
-import { houseGift, keeperSays } from './bar/innkeeper.js';
+import { KEEPER, houseGift, keeperSays } from './bar/innkeeper.js';
 import { headOf } from './bar/heads.js';
 import { barHTML, glassHTML } from './ui/bar.js';
 import { nextHand, observe, openTrack, summarise } from './living/observer.js';
@@ -30,6 +30,9 @@ import { bondWords, bookOf } from './living/book.js';
 import { cleanName, freshName, inLine, slateLine, traitsOf } from './living/names.js';
 import { aboutProgress, codeBefore, gatherProgress, moveIn, readCode, writeCode } from './platform/progress.js';
 import { importBody, nameBody, progressPage } from './ui/progress.js';
+import { farewell, greeting, hear, keep, quiet, sitDown, slipEntry, slipReplies, talkContext, tell, toldNotes, topicsFor, wordsOf } from './talk/engine.js';
+import { REPUTATIONS, knownNames } from './talk/reputation.js';
+import { slipTalkHTML, talkHTML, whoIsInHTML } from './ui/talk.js';
 import { KEEPSAKES } from './living/lines.js';
 import { nextLesson } from './ui/lessons.js';
 import { drawEvening, shareEvening } from './ui/share-card.js';
@@ -219,13 +222,19 @@ function closeEvening(){
     // Without relationships nobody mentions a first win or a streak: tonight is all there is to talk about.
     const told=on.relationships?summary:{...summary,pages:summary.pages.filter(page=>!['first_win','streak_broken','streak_ended'].includes(page.k))};
     const parting=livingDirector&&on.text?livingDirector.parting(companyIds(),told,{champion:summary.champion}):null;
-    session.living.closing={parting,keepsakes:change.keepsakes};saveTavern();
+    // Something to say back, to whoever beat you or whom you beat.
+    const replies=parting&&(summary.won||summary.champion===parting.guest)?slipReplies(recall(),parting.guest,summary.won):null;if(replies)rememberLine(recall(),replies);
+    session.living.closing={parting,keepsakes:change.keepsakes,...(replies?{replies,picked:null}:{})};saveTavern();
   }catch(error){console.error('The evening could not be written down',error);session.living.closing={parting:null,keepsakes:[]};}
 }
 const personName=id=>displayOpponent(getDuelOpponent(id)).name.replace('\u00a0',' ');
 function partingHTML(){
   const closing=session.living?.closing;if(!closing)return'';const en=isEnglish(),he=!en,parts=[];
-  if(closing.parting&&prefs().text)parts.push(`<p class="parting"><q>${closing.parting.captions[he?'he':'en']}</q><cite>${personName(closing.parting.guest)}</cite></p>`);
+  // Answering is folded away behind one word, so the way to the next match never moves.
+  if(closing.parting&&prefs().text){
+    const k=he?'he':'en',entry=slipEntry(closing.replies),picked=closing.picked??null,name=personName(closing.parting.guest);
+    parts.push(slipTalkHTML({en,name,line:closing.parting.captions[k],replies:entry?.replies.map(one=>one.say[k])||[],open:!!entry&&answering&&picked===null,picked,answer:picked===null?'':entry.replies[picked].beats[0][k]}));
+  }
   for(const id of prefs().keepsakes?closing.keepsakes||[]:[])parts.push(`<p class="keepsake-note"><img src="./assets/props/${KEEPSAKES[id].art}" alt=""><span><b>${KEEPSAKES[id].name[he?'he':'en']}</b>${KEEPSAKES[id].why[he?'he':'en']}</span></p>`);
   return parts.length?`<div class="closing-words">${parts.join('')}</div>`:'';
 }
@@ -339,7 +348,7 @@ function recordDuelResult(){if(session?.mode!=='duel'||session.phase!=='matchFin
 // What the regulars noticed about you leaves the table the moment Adaptive opponents is switched off.
 function forgetReads(){for(const p of [...(session?.roster||[]),...(session?.game?.players||[]),...(state?.players||[])])delete p.read;}
 function setSession(next){
-  sessionEpoch++;clearTimeout(eventTimer);clearTimeout(quipTimer);clearTimeout(roundEndTimer);clearTimeout(duelReactionTimer);clearTimeout(duelIdleTimer);clearCharacterTimers();audioSystem.stopVoice();
+  sessionEpoch++;answering=false;clearTimeout(eventTimer);clearTimeout(quipTimer);clearTimeout(roundEndTimer);clearTimeout(duelReactionTimer);clearTimeout(duelIdleTimer);clearCharacterTimers();audioSystem.stopVoice();
   quip=null;duelReaction='idle';captionLine='';roundResultVisible=next.phase!=='round';closedBook=blankMemory();session=next;if(!prefs().adaptive)forgetReads();state=session.game;ragnaSlip=false;
   const pack=authoredPack();
   setupTavernGuests();keshPlan=null;keshTellPending=false;livingMoment=null;mood=null;
@@ -1003,7 +1012,7 @@ function homeHTML(){
     </nav>
     ${on.keepsakes&&tavernMemory.keepsakes.length?`<button class="keepsake-row" data-open="book" aria-label="${en?'Things the regulars left with you. Open the tavern’s book.':'דברים שהקבועים השאירו אצלכם. לפתוח את ספר הפונדק.'}">${tavernMemory.keepsakes.map(item=>`<img class="keepsake keepsake-${item.id}" src="./assets/props/${KEEPSAKES[item.id].art}" alt="" draggable="false">`).join('')}</button>`:''}
     <button class="bar-door" data-open-bar aria-label="${en?`The bar. ${purse.coins} coins in your purse`:`הבר. ${purse.coins} מטבעות בארנק`}"><img src="./assets/bar/table/house-ale-full.webp" alt="" draggable="false"><strong>${en?'The bar':'הבר'}</strong><span class="coin-sum"><i aria-hidden="true"></i><bdi>${purse.coins}</bdi></span></button>
-    <div class="home-tools">${tavernMemory.evenings?`<button class="tool-button" data-open="book">${en?'The book':'ספר הפונדק'}</button><i aria-hidden="true">·</i>`:''}${settings.playerName||tavernMemory.evenings?'':`<button class="tool-button" data-open-name>${en?'Your name':'השם שלכם'}</button><i aria-hidden="true">·</i>`}<button class="tool-button" data-open="rules">${t.rules}</button><i aria-hidden="true">·</i><button class="tool-button" data-open="settings">${t.settings}</button></div>
+    <div class="home-tools">${tavernMemory.evenings||tavernMemory.talks?`<button class="tool-button" data-open="book">${en?'The book':'ספר הפונדק'}</button><i aria-hidden="true">·</i>`:''}${settings.playerName||tavernMemory.evenings||tavernMemory.talks?'':`<button class="tool-button" data-open-name>${en?'Your name':'השם שלכם'}</button><i aria-hidden="true">·</i>`}<button class="tool-button" data-open="rules">${t.rules}</button><i aria-hidden="true">·</i><button class="tool-button" data-open="settings">${t.settings}</button></div>
   </section>${sheetHTML()}</main>`;
 }
 // The duel table: the four voiced regulars, one at a time, sitting across from
@@ -1041,7 +1050,7 @@ function duelSelectHTML(){
     <div class="duel-controls">
       <div class="duel-dots" role="group" aria-label="${en?'Choose an opponent':'בחירת יריב'}">${dots}</div>
       <button class="primary-button duel-sit" data-opponent="${current.id}">${duelSitLabel(current)}</button>
-      <button class="random-regular" data-random-opponent><img src="./assets/props/gambling/dice-pair.webp" alt="" draggable="false"><span>${en?'Or a random regular':'או יריב אקראי מהקבועים'}</span></button>
+      <div class="duel-other"><button class="random-regular" data-random-opponent><img src="./assets/props/gambling/dice-pair.webp" alt="" draggable="false"><span>${en?'Or a random regular':'או יריב אקראי מהקבועים'}</span></button>${prefs().text?`<button class="random-regular just-talk" data-just-talk>${en?'Just talk':'רק לדבר'}</button>`:''}</div>
       <p class="select-note">${en?'Five rounds, one opponent. Every card left in a losing hand is a point.':'חמישה סיבובים מול יריב אחד. כל קלף שנשאר ביד המפסידה שווה נקודה.'}</p>
     </div>
   </section>${sheetHTML()}</main>`;
@@ -1154,6 +1163,7 @@ function serveSound(item,{paid=false,round=false,back=false}={}){
   barCue(item.sound.pour,at);barCue(round?'barRound':item.sound.cup,at+1420);
 }
 function openBar(){
+  audioSystem.stopVoice();
   hushBar();
   const inGame=view==='game';
   if(inGame){flushPendingAction();persist();sessionEpoch++;pauseGameTimers({leaving:true});clearTimeout(deckAudioTimer);}
@@ -1167,7 +1177,7 @@ function openBar(){
 }
 function barScreenHTML(){
   const glass=tonight(purse.table.you)?purse.table.you:null;
-  return `<main class="app-shell screen-bar ${motionReduced()?'reduced-motion':''}" dir="${direction()}">${barHTML({language:settings.language,coins:purse.coins,item:bar.item,to:bar.to,from:bar.from==='home'?'home':'game',note:bar.note,yours:glass,nameless:!settings.playerName&&prefs().text,
+  return `<main class="app-shell screen-bar ${motionReduced()?'reduced-motion':''}" dir="${direction()}">${barHTML({language:settings.language,coins:purse.coins,item:bar.item,to:bar.to,from:bar.from==='home'?'home':'game',note:bar.note,yours:glass,back:bar.talk?(isEnglish()?`Back to ${anyName(bar.talk.who)}`:`חזרה אל ${anyName(bar.talk.who)}`):'',whoIsIn:prefs().text&&!bar.talk?whoIsInHTML({language:settings.language,hedda:anyName('hedda'),people:bar.from==='table'?[]:VOICED_OPPONENTS.map(id=>({id,short:(NAME_FORMS[id]?.[isEnglish()?'en':'he']||[personName(id)]).at(-1),cameo:barCameo(id)}))}):'',nameless:!settings.playerName&&prefs().text,
     company:bar.company.map(id=>({id,name:personName(id),short:(NAME_FORMS[id]?.[isEnglish()?'en':'he']||[personName(id)]).at(-1),cameo:barCameo(id)})),
     keeper:{face:prefs().faces?bar.keeper?.face||'neutral':'neutral',text:barLine(bar.keeper)},guest:bar.guest?{face:barFace(bar.guest.id,bar.guest.face),rest:barFace(bar.guest.id)}:null,
     offer:bar.offer&&{...bar.offer,name:bar.offer.by==='house'?'':personName(bar.offer.by),line:barLine(bar.offer.line)},
@@ -1200,8 +1210,71 @@ function payForOrder(){
 function focusBar(selector){requestAnimationFrame(()=>root.querySelector(selector)?.focus({preventScroll:true}));}
 function leaveBar(button){
   if(button?.classList.contains('loading'))return;hushBar();
+  if(bar.talk){const {who,from}=bar.talk;bar.talk=null;openTalk(who,from,{back:true});return;}
   if(bar.from!=='home'){button?.classList.add('loading');audioSystem.stopAmbience();const saved=loadMatch();if(saved){startSession(saved.mode,saved);return;}}
   audioSystem.stopAmbience();audioSystem.stopMusic(true);bar=null;view='home';render();focusBar('.bar-door');
+}
+// ── Conversations ─────────────────────────────────────────────────────────────
+// `talk` is the one you are in: who, where you came from, what is on the paper now, what they have
+// still to say (`queue`), what you may answer, and what comes after that whatever you answer (`tail`).
+let talk=null,answering=false;
+const anyName=id=>id==='hedda'?KEEPER.name[isEnglish()?'en':'he']:personName(id),anyNames=id=>id==='hedda'?KEEPER.name:{en:localizeDuelOpponent(getDuelOpponent(id),'en').name.replace('\u00a0',' '),he:getDuelOpponent(id).name.replace('\u00a0',' ')};
+const talkFacts=()=>{const on=prefs(),liked=itemOf(favouriteOf(purse));return {name:settings.playerName,remembers:on.memory,relationships:on.relationships,colourName:colorName,coins:purse.coins,favourite:liked?.name||null};};
+// A recorded word as you sit down, now and then, heard before anything is read. Never over the writing.
+const TALK_VOICES=Object.freeze({bramm:'bramm_idle_02',edrin:'edrin_idle_01',ragna:'ragna_good_move_03',kesh:'kesh_omen_01',veyra:'veyra_intro_02',gorvan:'gorvan_idle_02',bounty_hunter:'bounty_hunter_intro_01'}),greetedAloud=new Set();
+function openTalk(who,from,{back=false}={}){
+  hushBar();const memory=recall();sitDown(memory,who);void AUTHORED_CHARACTERS[who]?.preload();
+  talk={who,from,queue:[],beat:null,said:'',replies:[],tail:[],topics:[],values:{},ended:false,voice:null};
+  const c=talkContext(memory,who,talkFacts()),first=back?quiet(c):greeting(c);talk.values={rival:c.latest?anyNames(c.latest.id):''};
+  view='talk';sheet=null;selected=null;audioSystem.setSettings(settings);if(settings.ambience)audioSystem.startAmbience({place:'bar'});
+  begin(first);const name=TALK_VOICES[who],voice=!back&&prefs().voice&&!greetedAloud.has(who)&&resolveCharacterVoice(name,settings.language);
+  if(voice){
+    greetedAloud.add(who);talk.queue=[talk.beat,...talk.queue];talk.beat={face:first.beats[0].face,en:voice.caption,he:voice.caption};talk.voice=name;const mine=talk;
+    // When it has been said the written line follows by itself; a tap gets there sooner.
+    const on=()=>{if(talk===mine&&mine.voice===name)nextBeat();};
+    void speakCharacterVoice({voice:name,locale:settings.language,priority:'HIGH'},{onEnded:()=>setTimeout(on,350)}).then(node=>{if(!node)on();});
+  }
+  render();
+}
+// Put an entry on the paper. Told is told from the first line, so leaving halfway does not repeat it.
+function begin(entry,said=''){
+  const memory=recall();hear(memory,entry);Object.assign(talk,{queue:[...entry.beats],said,replies:entry.replies,tail:entry.tail,values:{...talk.values,...(entry.values||{})}});
+  talk.beat=talk.queue.shift();refreshTopics();saveTavern();
+}
+function refreshTopics(){talk.topics=topicsFor(talkContext(recall(),talk.who,talkFacts()),{nameOf:anyNames});}
+function nextBeat(){if(talk.voice){talk.voice=null;audioSystem.stopVoice();}if(talk.queue.length){talk.beat=talk.queue.shift();talk.said='';}render();focusTalk();}
+const focusTalk=()=>focusBar('.talk-more button,.say-list .say');
+function talkScreenHTML(){
+  const k=isEnglish()?'en':'he',c=talkContext(recall(),talk.who,talkFacts()),values={...talk.values},beat=wordsOf(talk.beat,c,values),more=talk.queue.length>0,known=VOICED_OPPONENTS.includes(talk.who);
+  const face=prefs().faces?talk.beat.face:'',art=talk.who==='hedda'?KEEPER.art(face||'neutral'):barFace(talk.who,face),say=(text,extra={})=>wordsOf(text,c,{...values,...extra})[k];
+  return `<main class="app-shell screen-bar screen-talk ${motionReduced()?'reduced-motion':''}" dir="${direction()}">${talkHTML({language:settings.language,who:talk.who,name:anyName(talk.who),face:art,rest:talk.who==='hedda'?KEEPER.art('neutral'):barFace(talk.who),text:beat[k],said:talk.said,more,replies:more?[]:talk.replies.map(one=>say(one.say)),topics:talk.topics.map(entry=>say(entry.ask,entry.values)),ended:talk.ended,canDrink:bar?.from!=='table',canPlay:known})}${sheetHTML()}</main>`;
+}
+function leaveTalk(){
+  const from=talk?.from;talk=null;audioSystem.stopVoice();
+  if(from==='bar'&&bar){Object.assign(bar,{item:null,result:null,guest:null,note:'',to:'you',order:newOrder()});view='bar';render();focusBar('.who-is-in button');return;}
+  audioSystem.stopAmbience();bar=null;view=from==='select'?'duelSelect':'home';render();
+}
+function bindTalk(){
+  root.querySelectorAll('[data-talk-to]').forEach(b=>b.onclick=()=>{tapFeedback('play',settings);openTalk(b.dataset.talkTo,'bar');});
+  root.querySelector('[data-just-talk]')?.addEventListener('click',()=>{bar=null;openTalk(featuredDuelOpponent(),'select');});
+  root.querySelectorAll('[data-slip-say]').forEach(b=>b.onclick=()=>{
+    const closing=session?.living?.closing,entry=slipEntry(closing?.replies);if(!entry||closing.picked!==null)return;closing.picked=+b.dataset.slipSay;answering=false;const beat=entry.replies[closing.picked].beats[0];keep(recall(),entry.replies[closing.picked]);persist();
+    // Whoever it was said to pulls the face that goes with it.
+    if(isAuthoredDuel())setCharacterExpression(beat.face);else{const seat=guestSeatOf(entry.who);if(seat)setGuestFace(seat,beat.face,0);}
+    render();});
+  root.querySelector('[data-slip-answer]')?.addEventListener('click',()=>{answering=true;render();focusBar('.slip-say .say');});
+  if(view!=='talk')return;
+  root.querySelectorAll('[data-leave-talk]').forEach(b=>b.onclick=leaveTalk);
+  root.querySelectorAll('[data-talk-on]').forEach(b=>b.onclick=nextBeat);
+  root.querySelectorAll('[data-topic]').forEach(b=>b.onclick=()=>{const entry=talk.topics[+b.dataset.topic];tapFeedback('play',settings);begin(entry,b.textContent);render();focusTalk();});
+  root.querySelectorAll('[data-reply]').forEach(b=>b.onclick=()=>{const reply=talk.replies[+b.dataset.reply];tapFeedback('play',settings);keep(recall(),reply);talk.queue=[...reply.beats,...talk.tail];talk.replies=[];talk.tail=[];talk.said=b.textContent;talk.beat=talk.queue.shift();refreshTopics();saveTavern();render();focusTalk();});
+  root.querySelector('[data-sit-quiet]')?.addEventListener('click',()=>{begin(quiet(talkContext(recall(),talk.who,talkFacts())));render();focusTalk();});
+  root.querySelector('[data-say-bye]')?.addEventListener('click',()=>{begin(farewell(talkContext(recall(),talk.who,talkFacts())));talk.ended=true;render();focusTalk();});
+  root.querySelector('[data-talk-play]')?.addEventListener('click',event=>{const who=talk.who;requestStart(button=>startDuelWith(who,button),event.currentTarget);});
+  root.querySelector('[data-talk-drink]')?.addEventListener('click',()=>{
+    const {who,from}=talk;talk=null;if(from!=='bar'||!bar)openBar();
+    if(who!=='hedda'&&!bar.company.includes(who))bar.company=[who,...bar.company].slice(0,3);
+    Object.assign(bar,{talk:{who,from},to:who==='hedda'?'you':who,item:null,result:null,guest:null,note:'',order:newOrder()});view='bar';render();focusBar('.bar-cup');});
 }
 function bindBar(){
   root.querySelectorAll('[data-open-bar]').forEach(b=>b.onclick=openBar);if(view!=='bar')return;
@@ -1496,6 +1569,12 @@ function pauseHTML(){
   const body=`<div class="pause-actions"><button class="primary-button" data-close-sheet>${en?'Back to the table':'חזרה לשולחן'}</button><div class="pause-links"><button class="secondary-button" data-pause-nav="rules">${en?'House rules':'חוקי הבית'}</button><i aria-hidden="true">·</i><button class="secondary-button" data-pause-nav="settings">${en?'Settings':'הגדרות'}</button></div><button class="secondary-button" data-open-bar>${en?'Go to the bar':'לגשת לבר'}</button><button class="text-button" data-home>${en?'Save and leave the table':'לשמור ולקום מהשולחן'}</button></div>`;
   return sheetFrame('pause','pause-title',en?'The table waits':'השולחן ממתין',body,{closeLabel:en?'Return to the table':'חזרה לשולחן'});
 }
+// Who you have become here: what they call you, and what you drink.
+function identity(){
+  const en=isEnglish(),k=en?'en':'he',names=knownNames(tavernMemory).map(id=>`<b>${REPUTATIONS[id][k]}</b>`),drink=itemOf(favouriteOf(purse));
+  return `${names.length?(en?`They have called you ${joinNames(names)}. `:`קראו לכם כאן ${joinNames(names)}. `):''}${drink?(en?`Usually has the ${drink.name.en}.`:`בדרך כלל: ${drink.name.he}.`):''}`;
+}
+const toldHTML=()=>toldNotes(tavernMemory,isEnglish()?'en':'he').map(({who,notes})=>`<details class="book-told"><summary>${anyName(who)} <small><bdi>${notes.length}</bdi></small></summary><ul class="book-lines">${notes.map(note=>`<li>${note}</li>`).join('')}</ul></details>`).join('');
 // Someone who has not heard that you changed your name is still using the old one.
 function callsYou(id){const calls=tavernMemory.people[id]?.calls,en=isEnglish();return calls&&calls!==settings.playerName&&prefs().memory?(en?`still calls you ${inLine(calls,'en')}`:`עדיין קורא לכם ${inLine(calls,'he')}`):'';}
 // The tavern's book (living/book.js): who knows you, what is still being told, how you play.
@@ -1503,12 +1582,12 @@ function bookHTML(){
   const en=isEnglish(),on=prefs(),book=bookOf(tavernMemory,{language:settings.language,name:personName,colourName:colorName,order:VOICED_OPPONENTS,relationships:on.relationships,keepsakes:on.keepsakes}),date=(at,options)=>new Date(at).toLocaleDateString(en?'en-GB':'he-IL',options),num=n=>`<bdi>${n}</bdi>`;
   const since=book.since?(en?`You first sat down on ${date(book.since,{day:'numeric',month:'long'})}. `:`התיישבתם כאן לראשונה ב־${date(book.since,{day:'numeric',month:'long'})}. `):'';
   const titles=book.tavern.won?(en?`${book.tavern.won===1?'One evening':`${num(book.tavern.won)} evenings`} as Tavern Champion. `:`${book.tavern.won===1?'ערב אחד':`${num(book.tavern.won)} ערבים`} בתור אלופי הפונדק. `):'';
-  const lede=`${settings.playerName?(en?`Signed, <b>${inLine(settings.playerName,'en')}</b>. `:`על החתום: <b>${inLine(settings.playerName,'he')}</b>. `):''}${since}${en?(book.evenings===1?'One match so far. ':`${num(book.evenings)} matches so far. `):(book.evenings===1?'משחק אחד עד עכשיו. ':`${num(book.evenings)} משחקים עד עכשיו. `)}${titles}`;
+  const lede=`${settings.playerName?(en?`Signed, <b>${inLine(settings.playerName,'en')}</b>. `:`על החתום: <b>${inLine(settings.playerName,'he')}</b>. `):''}${since}${!book.evenings?(en?'No matches yet. ':'עוד בלי משחקים. '):en?(book.evenings===1?'One match so far. ':`${num(book.evenings)} matches so far. `):(book.evenings===1?'משחק אחד עד עכשיו. ':`${num(book.evenings)} משחקים עד עכשיו. `)}${titles}${identity()}`;
   const folk=book.people.map(p=>{const opponent=getDuelOpponent(p.id),pack=authoredCharacter(p.id),keep=p.keepsake&&KEEPSAKES[p.keepsake];
     const facts=[p.played?(en?`Duels ${num(p.won)}–${num(p.lost)}`:`דו־קרבות ${num(p.won)}–${num(p.lost)}`):'',p.sat?(en?`${p.sat===1?'one evening':`${num(p.sat)} evenings`} at the Tavern`:`${p.sat===1?'ערב אחד':`${num(p.sat)} ערבים`} בפונדק`):'',callsYou(p.id)].filter(Boolean).join(' · ');
     return `<li><span class="book-face portrait-card">${pack?`<span class="character-art-stage character-cameo character-${p.id}"><img class="character-art" src="${pack.expressionURL(pack.defaultExpression)}" alt="" loading="lazy"></span>`:characterArtHTML(opponent,{context:'cameo'})}</span><span class="book-person"><b>${p.name}</b>${p.words?`<em>${p.words}</em>`:''}<small>${facts}</small></span>${keep?`<img class="book-keepsake" src="./assets/props/${keep.art}" alt="${keep.name[en?'en':'he']}" title="${keep.name[en?'en':'he']}">`:''}</li>`;}).join('');
   const section=(title,inner)=>inner?`<section class="book-section"><h3>${title}</h3>${inner}</section>`:'',lines=items=>items.length?`<ul class="book-lines">${items.map(item=>`<li>${item}</li>`).join('')}</ul>`:'';
-  const body=`<p class="sheet-lede">${lede}</p>${on.memory?'':`<p class="book-closed">${en?'Character memory is off, so nobody is writing. Everything here is kept.':'זיכרון הדמויות כבוי, ולכן אף אחד לא כותב. כל מה שכאן נשמר.'}</p>`}${folk?`<ul class="book-people">${folk}</ul>`:''}${section(en?'Still being told':'עוד מספרים על זה',book.pages.length?`<ul class="book-pages">${book.pages.map(page=>`<li><time>${date(page.at,{day:'numeric',month:'short'})}</time><span>${page.text}</span></li>`).join('')}</ul>`:'')}${section(en?'What they’ve noticed about you':'דברים ששמו לב אליהם',lines(book.habits))}${section(en?'Between the regulars':'בין הקבועים',lines(book.debts))}${book.keepsakes.length?section(en?'Left with you':'השאירו אצלכם',`<ul class="book-keepsakes">${book.keepsakes.map(item=>`<li><img src="./assets/props/${item.art}" alt=""><span><b>${item.name}</b>${item.why}</span></li>`).join('')}</ul>`):''}${book.bests.length?`<p class="book-bests">${book.bests.join(' · ')}</p>`:''}<div class="sheet-actions"><button class="primary-button" data-close-sheet>${en?'Close the book':'לסגור את הספר'}</button><button class="secondary-button" data-open-name>${settings.playerName?(en?'Change your name':'לשנות את השם'):(en?'Sign your name':'לחתום את השם')}</button>${forgetAsked?`<p class="forget-ask">${en?'Nobody here will remember you. Sure?':'אף אחד כאן לא יזכור אתכם. בטוח?'} <button class="text-button" data-forget="yes">${en?'Forget everything':'לשכוח הכול'}</button> <button class="text-button" data-forget="no">${en?'Keep it':'להשאיר'}</button></p>`:`<button class="text-button forget-link" data-forget="ask">${en?'Start a new book':'להתחיל ספר חדש'}</button>`}</div>`;
+  const body=`<p class="sheet-lede">${lede}</p>${on.memory?'':`<p class="book-closed">${en?'Character memory is off, so nobody is writing. Everything here is kept.':'זיכרון הדמויות כבוי, ולכן אף אחד לא כותב. כל מה שכאן נשמר.'}</p>`}${folk?`<ul class="book-people">${folk}</ul>`:''}${section(en?'Still being told':'עוד מספרים על זה',book.pages.length?`<ul class="book-pages">${book.pages.map(page=>`<li><time>${date(page.at,{day:'numeric',month:'short'})}</time><span>${page.text}</span></li>`).join('')}</ul>`:'')}${section(en?'What they’ve told you':'דברים שסיפרו לכם',toldHTML())}${section(en?'What they’ve noticed about you':'דברים ששמו לב אליהם',lines(book.habits))}${section(en?'Between the regulars':'בין הקבועים',lines(book.debts))}${book.keepsakes.length?section(en?'Left with you':'השאירו אצלכם',`<ul class="book-keepsakes">${book.keepsakes.map(item=>`<li><img src="./assets/props/${item.art}" alt=""><span><b>${item.name}</b>${item.why}</span></li>`).join('')}</ul>`):''}${book.bests.length?`<p class="book-bests">${book.bests.join(' · ')}</p>`:''}<div class="sheet-actions"><button class="primary-button" data-close-sheet>${en?'Close the book':'לסגור את הספר'}</button><button class="secondary-button" data-open-name>${settings.playerName?(en?'Change your name':'לשנות את השם'):(en?'Sign your name':'לחתום את השם')}</button>${forgetAsked?`<p class="forget-ask">${en?'Nobody here will remember you. Sure?':'אף אחד כאן לא יזכור אתכם. בטוח?'} <button class="text-button" data-forget="yes">${en?'Forget everything':'לשכוח הכול'}</button> <button class="text-button" data-forget="no">${en?'Keep it':'להשאיר'}</button></p>`:`<button class="text-button forget-link" data-forget="ask">${en?'Start a new book':'להתחיל ספר חדש'}</button>`}</div>`;
   return sheetFrame('book','book-title',en?'The tavern’s book':'ספר הפונדק',body,{closeLabel:en?'Close the book':'לסגור את הספר'});
 }
 function rulesHTML(){
@@ -1630,7 +1709,7 @@ function render(){
   const on=prefs(),page=document.documentElement.classList;page.toggle('reduced-motion',on.calm);page.toggle('still-cards',!on.cards);page.toggle('still-faces',!on.faces);page.toggle('steady-light',!on.lighting);
   document.querySelector('meta[name="description"]')?.setAttribute('content',isEnglish()?'RUNES — a card game around a tavern table: Quick Play, a five-round Tavern Match, and Duels with the regulars.':'רונות — משחק קלפים סביב שולחן פונדק: משחק מהיר, משחק פונדק בן חמישה סיבובים ודו־קרב מול הקבועים.');
   const openSheet=root.querySelector('.tavern-sheet'),sheetScroll=openSheet?{kind:openSheet.className,top:openSheet.scrollTop}:null;
-  root.innerHTML=view==='home'?homeHTML():view==='duelSelect'?duelSelectHTML():view==='tavernSelect'?tavernSelectHTML():view==='bar'?barScreenHTML():gameHTML();
+  root.innerHTML=view==='home'?homeHTML():view==='duelSelect'?duelSelectHTML():view==='tavernSelect'?tavernSelectHTML():view==='bar'?barScreenHTML():view==='talk'?talkScreenHTML():gameHTML();
   // Changing screens is a change of light, not a page load: the new view comes up out of the dark.
   if(view!==lastRenderedView){root.firstElementChild?.classList.add('screen-enter');lastRenderedView=view;}
   // Re-rendering while a sheet is open (a toggle, a language switch) keeps its scroll position.
@@ -1734,7 +1813,7 @@ function bind(){
     // cleared once the player actually sits down.
     if(tavernPickOn()){if(view==='game'){clearMatch();goHome();}openTavernPick();return;}
     requestStart(()=>{clearMatch();startSession('tavern');});});
-  bindTavernPick();bindBar();
+  bindTavernPick();bindBar();bindTalk();
   root.querySelector('[data-quick]')?.addEventListener('click',()=>requestStart(()=>{clearMatch();startSession('quick');}));
   root.querySelector('[data-abandon]')?.addEventListener('click',event=>{const begin=wantedStart;if(!begin||event.currentTarget.classList.contains('loading'))return;wantedStart=null;begin(event.currentTarget);});
   root.querySelectorAll('[data-resume]').forEach(b=>b.onclick=event=>{const button=event.currentTarget;if(button.classList.contains('loading'))return;button.classList.add('loading');button.setAttribute('aria-busy','true');const saved=loadMatch();startSession(saved?.mode||'tavern',saved);});
@@ -1943,7 +2022,7 @@ root.addEventListener('pointerdown',()=>audioSystem.prime(),{once:true,capture:t
 const suspendAudio=()=>audioSystem.stopAll();
 document.addEventListener('visibilitychange',()=>{
   if(document.hidden){suspendAudio();return;}
-  if(view==='bar'&&settings.ambience)audioSystem.startAmbience({place:'bar'});
+  if(['bar','talk'].includes(view)&&settings.ambience)audioSystem.startAmbience({place:'bar'});
   if(view==='game'){if(settings.ambience)audioSystem.startAmbience();if(settings.music)audioSystem.startMusic();}
 });
 window.addEventListener('pagehide',()=>{flushPendingAction();persist();suspendAudio();});

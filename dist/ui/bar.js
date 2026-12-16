@@ -12,7 +12,7 @@ export function barHTML(view){
   const coins=n=>en?`${n} ${n===1?'coin':'coins'}`:n===1?'מטבע אחד':`${n} מטבעות`;
   const cups=CATALOG.map(drink=>`<button class="bar-cup cup-${drink.id} ${drink.id===view.item?'is-chosen':''}" data-drink="${drink.id}" aria-pressed="${drink.id===view.item}" aria-label="${drink.name[k]}, ${coins(drink.price)}"><img src="${drink.art.full}" alt="" draggable="false"></button>`).join('');
   const guest=view.guest?`<div class="bar-guest"><img src="${view.guest.face}" alt="" draggable="false" onerror="this.onerror=null;this.src='${view.guest.rest}'"></div>`:'';
-  const back=view.from==='game'?(en?'Back to the table':'חזרה לשולחן'):(en?'Leave the bar':'לצאת מהבר');
+  const back=view.back?view.back:view.from==='game'?(en?'Back to the table':'חזרה לשולחן'):(en?'Leave the bar':'לצאת מהבר');
   const leave=kind=>`<button class="${kind}" data-leave-bar>${back}</button>`;
   let slip;
   if(view.offer){const drink=itemOf(view.offer.item);
@@ -30,7 +30,7 @@ export function barHTML(view){
     slip=`<div class="order-drink"><img class="order-cup" src="${item.art.shelf}" alt=""><div><h2>${item.name[k]} ${coinHTML(item.price)}</h2><p>${item.note[k]}</p>${item.strong?'':`<small>${en?'No alcohol':'ללא אלכוהול'}</small>`}</div></div>
       <div class="order-for" role="radiogroup" aria-label="${en?'Who is it for?':'למי זה?'}">${who('you',en?'Me':'לי',`<i class="order-face is-you"><img src="./assets/bar/drink-coaster.webp" alt=""></i>`)}${faces}${everyone}</div>
       ${view.note||warn?`<p class="order-note" role="status">${view.note||warn}</p>`:''}<div class="order-actions"><button class="primary-button" data-pay ${short>0?'aria-disabled="true"':''}>${short>0?(en?`${coins(short)} short`:short===1?'חסר מטבע אחד':`חסרים ${coins(short)}`):(en?`Pay ${coins(total)}`:`לשלם ${coins(total)}`)}</button></div>`;
-  }else slip=`<p class="order-empty">${view.coins<cheapest?(en?'Not enough for a cup tonight. Whatever you win at the table comes here with you.':'הערב אין מספיק אפילו לכוס. מה שתרוויחו בשולחן יגיע לכאן איתכם.'):(en?'Take your pick from the counter.':'בחרו משהו מהדלפק.')}</p>${view.note?`<p class="order-note" role="status">${view.note}</p>`:''}<div class="order-actions">${view.nameless?`<button class="secondary-button" data-open-name>${en?`Tell ${KEEPER.name.en} your name`:`לספר ל${KEEPER.name.he} איך קוראים לכם`}</button>`:''}${leave('secondary-button')}</div>`;
+  }else slip=`<p class="order-empty">${view.coins<cheapest?(en?'Not enough for a cup tonight. Whatever you win at the table comes here with you.':'הערב אין מספיק אפילו לכוס. מה שתרוויחו בשולחן יגיע לכאן איתכם.'):(en?'Take your pick from the counter.':'בחרו משהו מהדלפק.')}</p>${view.note?`<p class="order-note" role="status">${view.note}</p>`:''}${view.whoIsIn||''}<div class="order-actions">${view.nameless?`<button class="secondary-button" data-open-name>${en?`Tell ${KEEPER.name.en} your name`:`לספר ל${KEEPER.name.he} איך קוראים לכם`}</button>`:''}${leave('secondary-button')}</div>`;
   return `<section class="bar-layer ${view.guest?'has-guest':''}">
     <div class="bar-room" aria-hidden="true"></div>
     <header class="bar-head"><button class="icon-button back-button" data-leave-bar aria-label="${back}"><span aria-hidden="true">${en?'‹':'›'}</span></button><h1>${en?'The bar':'הבר'}</h1><span class="bar-purse" role="status" aria-label="${en?`Your purse: ${coins(view.coins)}`:`בארנק שלכם: ${coins(view.coins)}`}"><img src="./assets/bar/leather-coin-pouch.webp" alt=""><bdi>${view.coins}</bdi></span></header>

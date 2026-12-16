@@ -6,10 +6,11 @@
 import { bondOf, habitsOf, pairKey, blankPerson, person, rememberLine } from './memory.js';
 import { GREETINGS, HOME_LINES, MOMENTS, PARTINGS, SCENES } from './lines.js';
 import { NAMED_GREETINGS, NAMED_HOME, NAMED_MOMENTS, NAMED_PARTINGS, NAMED_SCENES, NAMING, fillLine, freshName, learnName, traitsOf } from './names.js';
+import { REPUTATION_GREETINGS, nameInUse } from '../talk/reputation.js';
 
 // What anybody could say, and what they can say once they know your name.
 const both=(plain,named)=>Object.freeze(Object.fromEntries([...new Set([...Object.keys(plain),...Object.keys(named)])].map(id=>[id,[...(plain[id]||[]),...(named[id]||[])]])));
-const SAY=Object.freeze({greet:both(GREETINGS,NAMED_GREETINGS),moment:both(MOMENTS,NAMED_MOMENTS),part:both(PARTINGS,NAMED_PARTINGS),home:both(HOME_LINES,NAMED_HOME),scenes:[...SCENES,...NAMED_SCENES]});
+const SAY=Object.freeze({greet:both(both(GREETINGS,NAMED_GREETINGS),REPUTATION_GREETINGS),moment:both(MOMENTS,NAMED_MOMENTS),part:both(PARTINGS,NAMED_PARTINGS),home:both(HOME_LINES,NAMED_HOME),scenes:[...SCENES,...NAMED_SCENES]});
 
 export const PACE=Object.freeze({greet:.85,scene:.4,scenesPerMatch:2,perHand:1,perMatch:5,quiet:7000,lineRest:6,sceneRest:10,chance:{1:.35,2:.7,3:1}});
 const DAY=86400000;
@@ -24,7 +25,7 @@ export function contextFor(memory,id,{now=Date.now(),hour=new Date(now).getHours
   // answered yet. With memory off nobody is told anything, and the name is simply known.
   const fresh=remembers?freshName(p,name):null,you=fresh?'':name;
   return {p,you:fresh&&fresh!=='gone'?name:you,old:fresh==='gone'||fresh==='renamed'?p.calls:'',fresh,name:traitsOf(name),
-    moved:!!p.met&&memory.arrivedAt>p.lastAt,copied:!!p.met&&memory.copiedAt>p.lastAt&&memory.copiedAt>memory.arrivedAt,last:p.last,bond:relationships?bondOf(p):'none',meetings:p.played+p.sat,days:p.lastAt?Math.floor((now-p.lastAt)/DAY):0,hour,of,
+    moved:!!p.met&&memory.arrivedAt>p.lastAt,rep:relationships?nameInUse(memory):null,copied:!!p.met&&memory.copiedAt>p.lastAt&&memory.copiedAt>memory.arrivedAt,last:p.last,bond:relationships?bondOf(p):'none',meetings:p.played+p.sat,days:p.lastAt?Math.floor((now-p.lastAt)/DAY):0,hour,of,
     habit:{...habit,favourite:habit.favourite?colourName(habit.favourite):null},mark,walkout:p.marks.some(item=>item.k==='walkout'&&item.m>p.met),
     // You bought them a drink since you last played, and not five minutes ago.
     treated:!!p.drinks?.last&&p.drinks.last.at>=p.lastAt&&now-p.drinks.last.at>6*3600000,

@@ -38,7 +38,7 @@ test('layout is driven by shared table variables, not per-screen magic offsets',
   // v121: + the tavern's book, parting words and keepsakes.
   // v120: + the Lucky draw flourish.
   // v123: + the bar.
-  assert.ok(css.length<129000,'stylesheet stays a single readable system');
+  assert.ok(css.length<132000,'stylesheet stays a single readable system');
 });
 
 test('cards scale as one object and stay opaque when unplayable',()=>{
