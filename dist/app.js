@@ -22,6 +22,7 @@ import { cheapest, itemOf } from './bar/catalog.js';
 import { POT, accept, buy, clearTable, drinkUp, loadPurse, noteHeard, payOut, priceOf, savePurse, tonight } from './bar/purse.js';
 import { offer, rememberDrink, rememberReturn, returnsFavour } from './bar/company.js';
 import { houseGift, keeperSays } from './bar/innkeeper.js';
+import { headOf } from './bar/heads.js';
 import { barHTML, glassHTML } from './ui/bar.js';
 import { nextHand, observe, openTrack, summarise } from './living/observer.js';
 import { createLivingDirector, homeGuest, homeLine, readOf } from './living/director.js';
@@ -1119,9 +1120,7 @@ function bindTavernPick(){
 // whoever happens to be leaning on the counter. Hedda speaks in words only, like all of it.
 const barLine=line=>line&&prefs().text?line.captions[isEnglish()?'en':'he']:'';
 const barFace=(id,face)=>{const pack=AUTHORED_CHARACTERS[id];return pack?pack.expressionURL(prefs().faces&&pack.expressions.includes(face)?face:pack.defaultExpression):`./assets/characters/table/${id}-seated.webp`;};
-// Where each head is in its picture: centre across, centre down (both in picture widths), and how close to look.
-const HEADS=Object.freeze({bramm:[.5,.37,2.5],edrin:[.47,.28,2.5],ragna:[.46,.2,2.6],kesh:[.54,.21,2.5],veyra:[.51,.18,3.1],gorvan:[.51,.2,2.8],bounty_hunter:[.5,.19,2.9],aila:[.46,.2,2.4],bran:[.51,.25,2.4],sela:[.52,.26,2.2],mograth:[.48,.25,2.4],rusk:[.5,.26,2.3]});
-const barCameo=(id,face)=>{const [x,y,z]=HEADS[id]||[.49,.23,2.4];return `<span class="order-face" style="--x:${x};--y:${y};--z:${z}"><img src="${barFace(id,face)}" alt="" onerror="this.onerror=null;this.src='${barFace(id)}'"></span>`;};
+const barCameo=(id,face)=>{const [x,y,z]=headOf(id,prefs().faces?face:'');return `<span class="order-face" style="--x:${x};--y:${y};--z:${z}"><img src="${barFace(id,face)}" alt="" onerror="this.onerror=null;this.src='${barFace(id)}'"></span>`;};
 const heard=(...lines)=>settle(now=>({ok:true,purse:noteHeard(now,lines.filter(Boolean).map(line=>line.id))}));
 const newOrder=()=>`buy:${Date.now()}:${Math.random().toString(36).slice(2,8)}`;
 function barCompany(saved){

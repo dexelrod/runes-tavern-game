@@ -5,7 +5,7 @@ import { CONTROL_PROFILE, OMEN_PROFILE, PATIENT_PROFILE, PRESSURE_PROFILE, SHOWM
 // What the last planned decision was, for presentation only (never read by the engine).
 export const lastBotDecision={playerId:null,turn:null,slip:false};
 
-export function chooseColor(hand, avoid=null){ const counts=Object.fromEntries(COLORS.map(c=>[c,0])); for(const card of hand) if(counts[card.color]!==undefined) counts[card.color]++; const ranked=COLORS.toSorted((a,b)=>counts[b]-counts[a]);return ranked.find(color=>color!==avoid&&counts[color]>0)||ranked.find(color=>color!==avoid)||ranked[0]; }
+export function chooseColor(hand, avoid=null){ const counts=Object.fromEntries(COLORS.map(c=>[c,0])); for(const card of hand) if(counts[card.color]!==undefined) counts[card.color]++; const ranked=COLORS.toSorted((a,b)=>counts[b]-counts[a]);return ranked.find(color=>color!==avoid&&counts[color]>0)||ranked.find(color=>counts[color]>0)||ranked.find(color=>color!==avoid)||ranked[0]; }
 function scoreCard(card, state, hand){
   let score=10;
   if(card.type===TYPES.TAKI) score += hand.filter(c=>c.color===card.color).length*8;

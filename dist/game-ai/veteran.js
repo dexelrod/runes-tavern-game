@@ -115,7 +115,10 @@ export function veteranColour(hand,state,me,{avoid=null,profile=null}={}){
   // Regulars who know you (me.read, from living/director.js) would rather not name the colour you always name.
   const known=colour=>me.read?.favourite===colour?-6:0;
   const score=colour=>known(colour)+counts[colour]*10+actions[colour]*2+(view.gaps.has(colour)?(view.danger?12:4):0)-(colour===avoid?1:0)+omen(colour);
-  return COLORS.toSorted((a,b)=>score(b)-score(a))[0];
+  // Name a colour you can play. What the others seem to lack only decides between colours in your own hand:
+  // calling one you do not hold, and then drawing on your next turn, is not a clever block, it is a blunder.
+  const held=COLORS.filter(colour=>counts[colour]>0);
+  return (held.length?held:COLORS).toSorted((a,b)=>score(b)-score(a))[0];
 }
 
 function scoreCard(card,state,me,view,P){
