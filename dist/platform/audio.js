@@ -44,6 +44,19 @@ export const SOUND_LIBRARY=Object.freeze({
   gorvanCurse:{src:gorvanSfx('gorvan_sfx_curse.mp3'),channel:'sfx',volume:.36,cooldown:3500,maxVoices:1}
 });
 
+// The bar (v126). Owner's recordings, trimmed to start at once and levelled to one loudness, so `volume`
+// alone sets the balance. A list of sources is a set of takes: one is picked, never the same twice running.
+const barTake=name=>asset(`bar/${name}.mp3`),barSound=(files,volume,cooldown=120,more={})=>Object.freeze({takes:files.map(barTake),channel:'sfx',volume,cooldown,maxVoices:1,rateJitter:.02,volumeJitter:.05,...more});
+export const BAR_SOUNDS=Object.freeze({
+  barEnter:barSound(['enter'],.28,800),barSelect:barSound(['cup-select-1','cup-select-2'],.22,60,{maxVoices:2}),
+  barPay:barSound(['coins-pay-1','coins-pay-2','coins-pay-3'],.5),barCoinsBack:barSound(['coins-back'],.36),barPurseEmpty:barSound(['purse-empty'],.4,400),barPurseFill:barSound(['purse-fill'],.54,2000),
+  barPourAle:barSound(['pour-ale'],.26),barPourHot:barSound(['pour-hot'],.24),
+  // No recording of its own yet: the ale pour, a shade higher and thinner. Swap the file name when there is one.
+  barPourWine:barSound(['pour-ale'],.22,120,{rate:1.16}),
+  barCupWood:barSound(['cup-down-wood'],.45),barCupClay:barSound(['cup-down-clay'],.42),barCupMetal:barSound(['cup-down-metal'],.42),
+  barRound:barSound(['round'],.68,600),barSip:barSound(['sip-1','sip-2'],.22,2000)
+});
+export const BAR_AMBIENCE=Object.freeze(['loop-1','loop-2'].map(barTake));
 export const CARD_PLAY_VARIATIONS=Object.freeze(['cardPlay','cardPlayVariation1','cardPlayVariation2','cardPlayVariation3','cardPlayVariation4','cardPlayVariation5']);
 export const CARD_DRAW_VARIATIONS=Object.freeze(['cardDraw','cardDrawVariation1','cardDrawVariation2']);
 // v118: music and ambience ship as MP3 instead of uncompressed WAV (134 MB → 18 MB). MP3,
@@ -105,17 +118,22 @@ export class AudioSystem{
     node.source.onended=()=>{if(this.voiceSource!==node)return;this.voiceSource=null;this.voiceName=null;this.voicePriority=0;this.voiceLocked=false;const callback=this.voiceOnEnded;this.voiceOnEnded=null;this.duckMusic(1,260);callback?.(buffer.duration||0);};try{node.source.start(0);return {...node,duration:buffer.duration||0};}catch{this.voiceSource=null;this.voicePriority=0;this.voiceLocked=false;return null;}
   }
   stopVoice({restoreMusic=true}={}){this.voiceRequest++;const node=this.voiceSource;this.voiceSource=null;this.voiceName=null;this.voicePriority=0;this.voiceLocked=false;this.voiceOnEnded=null;if(node){node.stopped=true;try{node.source.onended=null;node.source.stop(0);}catch{}}if(restoreMusic)this.duckMusic(1,180);}
+  // One take of a sound that has several.
+  take(sound){if(!sound?.takes)return sound;const last=(this.lastTakes||=new Map()).get(sound.takes),fresh=sound.takes.filter(src=>src!==last),from=fresh.length?fresh:sound.takes,src=from[Math.floor(Math.random()*from.length)];this.lastTakes.set(sound.takes,src);return {...sound,src};}
+  loadBar(){if(this.ensureContext())void Promise.allSettled([...new Set(Object.values(BAR_SOUNDS).flatMap(sound=>sound.takes))].map(src=>this.load(src)));}
+  cancel(timers){for(const timer of timers){clearTimeout(timer);this.timers.delete(timer);}}
   play(name,{delay=0,volume=1,rate=1}={}){
-    if(delay>0){const timer=setTimeout(()=>{this.timers.delete(timer);void this.play(name,{volume,rate});},delay);this.timers.add(timer);return timer;}const definition=SOUND_LIBRARY[name];if(!definition||!this.enabled||!this.channelEnabled.sfx)return null;
+    if(delay>0){const timer=setTimeout(()=>{this.timers.delete(timer);void this.play(name,{volume,rate});},delay);this.timers.add(timer);return timer;}const definition=this.take(SOUND_LIBRARY[name]||BAR_SOUNDS[name]);if(!definition||!this.enabled||!this.channelEnabled.sfx)return null;
     const stamp=globalThis.performance?.now?.()??Date.now(),last=this.lastPlayed.get(name)||-Infinity;if(stamp-last<(definition.cooldown||0))return null;const active=this.activeSfx.get(name)||new Set();for(const node of [...active])if(node.stopped)active.delete(node);if(active.size>=(definition.maxVoices||1))return null;
     this.lastPlayed.set(name,stamp);void this.playSfxBuffer(name,definition,{volume,rate},active);return {name,pending:true};
   }
-  async playSfxBuffer(name,definition,{volume,rate},active){const buffer=await this.load(definition.src);if(!buffer||!this.channelEnabled.sfx)return null;const jitter=(amount=0)=>1+(Math.random()*2-1)*amount,node=this.makeSource(buffer,'sfx',{volume:definition.volume*volume*jitter(definition.volumeJitter),rate:Math.max(.75,Math.min(1.25,rate*jitter(definition.rateJitter)))});if(!node)return null;active.add(node);this.activeSfx.set(name,active);node.source.onended=()=>{node.stopped=true;active.delete(node);};try{node.source.start(0);return node;}catch{node.stopped=true;active.delete(node);return null;}}
+  async playSfxBuffer(name,definition,{volume,rate},active){const buffer=await this.load(definition.src);if(!buffer||!this.channelEnabled.sfx)return null;const jitter=(amount=0)=>1+(Math.random()*2-1)*amount,node=this.makeSource(buffer,'sfx',{volume:definition.volume*volume*jitter(definition.volumeJitter),rate:Math.max(.75,Math.min(1.25,rate*(definition.rate||1)*jitter(definition.rateJitter)))});if(!node)return null;active.add(node);this.activeSfx.set(name,active);node.source.onended=()=>{node.stopped=true;active.delete(node);};try{node.source.start(0);return node;}catch{node.stopped=true;active.delete(node);return null;}}
   playCardPlacement({soft=false,delay=0,volume=1,rate=1}={}){if(soft)return this.play('cardPlaySoft',{delay,volume,rate});const choices=CARD_PLAY_VARIATIONS.filter(name=>name!==this.lastCardPlayVariation),name=choices[Math.floor(Math.random()*choices.length)];this.lastCardPlayVariation=name;return this.play(name,{delay,volume,rate});}
   // One draw sound per draw, never the same take twice running; the takes share one cooldown.
   playCardDraw({delay=0,volume=1,rate=1}={}){const stamp=globalThis.performance?.now?.()??Date.now();if(stamp-this.lastCardDrawAt<80)return null;const choices=CARD_DRAW_VARIATIONS.filter(name=>name!==this.lastCardDrawVariation),name=choices[Math.floor(Math.random()*choices.length)],played=this.play(name,{delay,volume,rate});if(played){this.lastCardDrawAt=stamp;this.lastCardDrawVariation=name;}return played;}
   async startLoop(track,channel,request){const buffer=await this.loadTrack(track);if(!buffer||request!==(channel==='music'?this.musicRequest:this.ambienceRequest)||!this.channelEnabled[channel])return null;const node=this.makeSource(buffer,channel,{volume:0,loop:true});if(!node)return null;node.track=track;node.url=Array.isArray(track)?track.join('|'):track;try{node.source.start(0);}catch{return null;}this.fadeNode(node,1,channel==='music'?1800:1500);return node;}
-  async startAmbience(){if(!this.enabled||!this.channelEnabled.ambience||this.channels.ambience<=0)return null;if(this.ambienceNode&&!this.ambienceNode.stopped){this.fadeNode(this.ambienceNode,1,700);return this.ambienceNode;}const request=++this.ambienceRequest,node=await this.startLoop(AMBIENCE_TRACKS[this.ambienceIndex],'ambience',request);if(request===this.ambienceRequest)this.ambienceNode=node;return node;}
+  // `place`: the common room, or up at the bar, which has loops of its own. Changing place cross-fades.
+  async startAmbience({place='room'}={}){if(!this.enabled||!this.channelEnabled.ambience||this.channels.ambience<=0)return null;if(place!==this.ambiencePlace){this.stopAmbience();this.ambiencePlace=place;if(place==='bar')this.barIndex=((this.barIndex??Math.floor(Math.random()*2))+1)%BAR_AMBIENCE.length;}if(this.ambienceNode&&!this.ambienceNode.stopped){this.fadeNode(this.ambienceNode,1,700);return this.ambienceNode;}const request=++this.ambienceRequest,node=await this.startLoop(place==='bar'?BAR_AMBIENCE[this.barIndex]:AMBIENCE_TRACKS[this.ambienceIndex],'ambience',request);if(request===this.ambienceRequest)this.ambienceNode=node;return node;}
   fadeNode(node,target,duration,onDone){if(!node||node.stopped)return;const context=this.ensureContext(),param=node.gain.gain;if(!context)return;param.cancelScheduledValues?.(context.currentTime);param.setValueAtTime?.(param.value,context.currentTime);param.linearRampToValueAtTime?.(clamp(target),context.currentTime+duration/1000);if(onDone){const timer=setTimeout(()=>{this.timers.delete(timer);if(!node.stopped)onDone();},duration+25);this.timers.add(timer);}}
   fadeAmbience(target,duration,onDone){this.fadeNode(this.ambienceNode,target,duration,onDone);}
   stopNode(node){if(!node||node.stopped)return;node.stopped=true;node.paused=true;try{node.source.onended=null;node.source.stop(0);}catch{}}

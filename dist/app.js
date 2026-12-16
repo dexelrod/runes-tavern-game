@@ -18,7 +18,7 @@ import { debugMarkKeshVoiceMissing, keshDebugMissingVoices, keshDecisionIsMajor,
 import { allTavernVoices, createTavernDirector, recommendTavernCompany } from './duel/tavern-director.js';
 import { eveningStory, storyLine, tableLead } from './game-engine/story.js';
 import { PEOPLE, blankMemory, forgetLiving, loadLiving, rememberMatch, rememberPage, rememberWalkout, saveLiving } from './living/memory.js';
-import { cheapest, itemOf } from './bar/catalog.js';
+import { DRY, cheapest, itemOf } from './bar/catalog.js';
 import { POT, accept, buy, clearTable, drinkUp, loadPurse, noteHeard, payOut, priceOf, savePurse, tonight } from './bar/purse.js';
 import { offer, rememberDrink, rememberReturn, returnsFavour } from './bar/company.js';
 import { houseGift, keeperSays } from './bar/innkeeper.js';
@@ -383,7 +383,8 @@ function setSession(next){
   });scheduleDuelIdle();
 }
 let coinsAnimatedFor=-1;
-function revealRoundResult(){roundResultVisible=true;recordDuelResult();feedback('round',settings);persist();render();}
+// Your winnings go into the purse once the fanfare, or the lack of one, is over.
+function revealRoundResult(){roundResultVisible=true;if(session.phase==='matchFinished'&&session.takings>0){hushBar();barCue('barPurseFill',session.championId==='p0'||session.mode==='quick'?2300:1700);}recordDuelResult();feedback('round',settings);persist();render();}
 function startNextHand(){
   feedback('shuffle',settings);deckSettling=true;if(isAuthoredDuel())characterController?.beginRound();resetKeshTellMemory(true);gorvanSfx.pulsed.clear();
   const upcoming=startNextRound(session);if(upcoming.living)upcoming.living.track=nextHand(upcoming.living.track,upcoming.game);livingDirector?.beginHand();persist();upcoming.living={...upcoming.living,director:livingDirector?.snapshot()||null};setSession(upcoming);blockAiUntil=Date.now()+1300;callLastRound();if(tavernGuests){tavernGuests.director.beginRound();for(const seat of Object.keys(tavernGuests.seats))setGuestFace(seat,null);
@@ -391,6 +392,7 @@ function startNextHand(){
     const epoch=sessionEpoch,timer=setTimeout(()=>{if(epoch===sessionEpoch&&!isPaused()&&!livingScene())tavernEvent('round_start',{});},motionReduced()?400:1500);characterSequenceTimers.push(timer);}
   if(session.mode==='duel')setDuelReaction('drink',duelLine('drink'),true);
   if(settings.music)audioSystem.startMusic({newRound:true});
+  const cup=purse.table.you;if(tonight(cup)&&cup.sips>0&&cup.sips<DRY){hushBar();barCue('barSip',3200);}
   render();beginDeckArrival();scheduleGame();
 }
 // Coins physically slide from every losing seat to the winner's pile, once per result.
@@ -1133,7 +1135,16 @@ function keeperContext(extra={}){
   return {first:!purse.keeper.visits,evenings:on.memory?tavernMemory.evenings:0,titles:on.memory?tavernMemory.tavern.won:0,rounds:on.memory?purse.rounds:0,last,name:last?personName(last.ids[0]):'',waiting:bar?.from==='table',days:on.memory&&purse.keeper.lastAt?Math.floor((Date.now()-purse.keeper.lastAt)/86400000):0,hour:new Date().getHours(),coins:purse.coins,company:bar?.company||[],...extra};
 }
 function keeperTurn(kind,extra){const line=keeperSays(kind,keeperContext(extra),{heard:purse.heard});if(line){bar.keeper=line;heard(line);}return line;}
+// What the bar sounds like. Coins first, then the pour, then the cup in front of you; leaving cuts it short.
+let barCues=[];
+const hushBar=()=>{audioSystem.cancel(barCues);barCues=[];};
+const barCue=(name,delay=0)=>{const cue=audioSystem.play(name,{delay});if(delay)barCues.push(cue);};
+function serveSound(item,{paid=false,round=false,back=false}={}){
+  hushBar();let at=0;if(paid){barCue('barPay');at=520;}if(back){barCue('barCoinsBack',at);if(!paid)return;at+=900;}
+  barCue(item.sound.pour,at);barCue(round?'barRound':item.sound.cup,at+1420);
+}
 function openBar(){
+  hushBar();
   const inGame=view==='game';
   if(inGame){flushPendingAction();persist();sessionEpoch++;pauseGameTimers({leaving:true});clearTimeout(deckAudioTimer);}
   const saved=inGame?session:readSavedSession(),unfinished=saved&&saved.phase!=='matchFinished';
@@ -1142,7 +1153,7 @@ function openBar(){
   if(gift){if(gift.why==='first')keeperTurn('enter');else keeperTurn('gift',{broke:gift.why==='broke'});bar.offer={id:newOrder(),item:gift.item,by:'house'};}
   else{keeperTurn('enter');if(favour){bar.offer={id:newOrder(),item:favour.item,by:favour.id,line:favour.line};bar.guest={id:favour.id,face:favour.line.face};heard(favour.line);}}
   settle(now=>({ok:true,purse:{...now,keeper:{...now.keeper,visits:now.keeper.visits+1,lastAt:Date.now()}}}));
-  view='bar';sheet=null;selected=null;audioSystem.setSettings(settings);if(settings.ambience)audioSystem.startAmbience();render();
+  view='bar';sheet=null;selected=null;audioSystem.setSettings(settings);audioSystem.loadBar();barCue('barEnter');if(settings.ambience)audioSystem.startAmbience({place:'bar'});render();
 }
 function barScreenHTML(){
   const glass=tonight(purse.table.you)?purse.table.you:null;
@@ -1156,7 +1167,7 @@ function barScreenHTML(){
 function payForOrder(){
   const item=itemOf(bar.item);if(!item||bar.result||bar.offer)return;
   const round=bar.to==='round',asked=bar.to==='you'?[]:round?bar.company:[bar.to],yours=round||bar.to==='you',quoted=priceOf(item.id,asked.length+(yours?1:0));
-  if(quoted>purse.coins){keeperTurn('short',{short:quoted-purse.coins});render();return;}
+  if(quoted>purse.coins){barCue('barPurseEmpty');keeperTurn('short',{short:quoted-purse.coins});render();return;}
   const night=purse.company,last=bar.from!=='table'&&night.mode&&tonight(night)?{mode:night.mode,won:night.won,champion:night.champion,people:night.ids}:null;
   const outcomes=asked.map(id=>offer(recall(),id,item.id,{glass:tonight(purse.table.guests[id])?purse.table.guests[id]:null,last,round,heard:purse.heard})),takers=outcomes.filter(one=>one.took).map(one=>one.id),to=[...(yours?['you']:[]),...takers];
   let paid=0;
@@ -1171,20 +1182,21 @@ function payForOrder(){
     if(round&&takers.length&&(purse.rounds===1||item.id==='crimson-reserve'))rememberPage(tavernMemory,{k:takers.length>1?'round':'round_one',who:takers,at,w:item.id==='crimson-reserve'?3:2});
     saveTavern();
   }
+  serveSound(item,{paid:paid>0,round:round&&takers.length>0,back:takers.length<asked.length});
   heard(...outcomes.map(one=>one.line));keeperTurn(!takers.length&&!yours?'refused':round?'round':yours?'you':'treat',{item:item.id,how:outcomes[0]?.how});
   const speaker=outcomes.filter(one=>AUTHORED_CHARACTERS[one.id]).toSorted((a,b)=>b.took-a.took)[0];bar.guest=speaker?{id:speaker.id,face:speaker.line?.face}:null;
   bar.result={item:item.id,outcomes,paid,took:takers.length,yours};render();focusBar('[data-leave-bar].primary-button');
 }
 function focusBar(selector){requestAnimationFrame(()=>root.querySelector(selector)?.focus({preventScroll:true}));}
 function leaveBar(button){
-  if(button?.classList.contains('loading'))return;
+  if(button?.classList.contains('loading'))return;hushBar();
   if(bar.from!=='home'){button?.classList.add('loading');audioSystem.stopAmbience();const saved=loadMatch();if(saved){startSession(saved.mode,saved);return;}}
   audioSystem.stopAmbience();audioSystem.stopMusic(true);bar=null;view='home';render();focusBar('.bar-door');
 }
 function bindBar(){
   root.querySelectorAll('[data-open-bar]').forEach(b=>b.onclick=openBar);if(view!=='bar')return;
   root.querySelectorAll('[data-leave-bar]').forEach(b=>b.onclick=()=>leaveBar(b));
-  root.querySelectorAll('[data-drink]').forEach(b=>b.onclick=()=>{if(bar.offer)return;tapFeedback('play',settings);const id=b.dataset.drink;Object.assign(bar,{item:id,result:null,note:'',order:newOrder()});if(bar.guest)bar.guest=null;render();focusBar(`[data-drink="${id}"]`);});
+  root.querySelectorAll('[data-drink]').forEach(b=>b.onclick=()=>{if(bar.offer)return;tapFeedback('play',settings);barCue('barSelect');const id=b.dataset.drink;Object.assign(bar,{item:id,result:null,note:'',order:newOrder()});if(bar.guest)bar.guest=null;render();focusBar(`[data-drink="${id}"]`);});
   root.querySelectorAll('[data-for]').forEach(b=>{b.onclick=()=>{const id=b.dataset.for;Object.assign(bar,{to:id,note:'',order:newOrder()});render();focusBar(`[data-for="${id}"]`);};
     b.onkeydown=event=>{const step={ArrowRight:1,ArrowLeft:-1,ArrowDown:1,ArrowUp:-1}[event.key];if(!step)return;event.preventDefault();const all=[...root.querySelectorAll('[data-for]')],turn=!isEnglish()&&event.key.length>9?-step:step;all[(all.indexOf(b)+turn+all.length)%all.length].click();};});
   root.querySelector('[data-pay]')?.addEventListener('click',payForOrder);
@@ -1193,7 +1205,7 @@ function bindBar(){
   root.querySelector('[data-take-offer]')?.addEventListener('click',()=>{
     const gift=bar.offer,done=settle(now=>accept(now,gift));bar.offer=null;
     if(!done.ok)bar.note=isEnglish()?'Hedda couldn’t write it down. Try again in a moment.':'הֶדָה לא הצליחה לרשום את זה. נסו שוב עוד רגע.';
-    else{if(gift.by!=='house'&&prefs().memory){rememberReturn(tavernMemory,gift.by);rememberPage(tavernMemory,{k:'stood_you',who:[gift.by],at:Date.now()});saveTavern();}bar.result={item:gift.item,outcomes:[],paid:0,took:0,yours:true,gift:true};feedback('precise',settings);}
+    else{if(gift.by!=='house'&&prefs().memory){rememberReturn(tavernMemory,gift.by);rememberPage(tavernMemory,{k:'stood_you',who:[gift.by],at:Date.now()});saveTavern();}bar.result={item:gift.item,outcomes:[],paid:0,took:0,yours:true,gift:true};feedback('precise',settings);serveSound(itemOf(gift.item));}
     render();focusBar('[data-order-more]');});
   root.querySelector('[data-decline-offer]')?.addEventListener('click',()=>{const gift=bar.offer;if(gift.by==='house')settle(now=>({ok:true,purse:{...now,keeper:{...now.keeper,giftAt:now.keeper.matches}}}));bar.offer=null;bar.guest=null;render();focusBar('.bar-cup');});
 }
@@ -1531,7 +1543,7 @@ function settingsHTML(){
 function changeSettings(next,focus=''){
   const before=prefs(),old=settings;settings=next;saveSettings(settings);audioSystem.setSettings(settings);const on=prefs();
   if(settings.music!==old.music){if(settings.music)audioSystem.startMusic();else audioSystem.stopMusic();}
-  if(settings.ambience!==old.ambience){if(settings.ambience)audioSystem.startAmbience();else audioSystem.stopAmbience();}
+  if(settings.ambience!==old.ambience){if(settings.ambience)audioSystem.startAmbience({place:view==='bar'?'bar':'room'});else audioSystem.stopAmbience();}
   // Closing the book: write down what is in it first, and start the blank one clean.
   if(before.memory!==on.memory){closedBook=blankMemory();livingMoment=null;saveTavern();}
   if(before.adaptive&&!on.adaptive){forgetReads();if(session&&view==='game')persist();}
@@ -1570,7 +1582,7 @@ function render(){
   const placeholder=root.querySelector('[data-character-stage-placeholder]');if(characterStage&&placeholder){placeholder.replaceWith(characterStage);syncCharacterStage(characterStage);}
   bind();fitNames();
 }
-function pauseGameTimers({leaving=false}={}){clearTimeout(tavernIdleTimer);clearTimeout(tavernStallTimer);if(tavernGuests)tavernGuests.speaking=false;clearTimeout(botTimer);clearTimeout(characterSlowTimer);clearTimeout(duelIdleTimer);clearTimeout(duelReactionTimer);clearTimeout(eventTimer);clearTimeout(quipTimer);clearTimeout(roundEndTimer);clearCharacterTimers();audioSystem.stopVoice({restoreMusic:!leaving});runActiveClock(false);}
+function pauseGameTimers({leaving=false}={}){if(leaving)hushBar();clearTimeout(tavernIdleTimer);clearTimeout(tavernStallTimer);if(tavernGuests)tavernGuests.speaking=false;clearTimeout(botTimer);clearTimeout(characterSlowTimer);clearTimeout(duelIdleTimer);clearTimeout(duelReactionTimer);clearTimeout(eventTimer);clearTimeout(quipTimer);clearTimeout(roundEndTimer);clearCharacterTimers();audioSystem.stopVoice({restoreMusic:!leaving});runActiveClock(false);}
 function resumeGameTimers(){
   if(eventBanner)eventTimer=setTimeout(()=>{eventBanner=null;captionLine='';render();},motionReduced()?200:900);
   if(quip)quipTimer=setTimeout(()=>{quip=null;render();},1800);
@@ -1640,7 +1652,7 @@ function bind(){
   root.querySelector('[data-advanced]')?.addEventListener('click',()=>{advancedOpen=!advancedOpen;render();requestAnimationFrame(()=>root.querySelector('[data-advanced]')?.focus({preventScroll:true}));});
   root.querySelectorAll('[data-reset]').forEach(b=>b.onclick=()=>{const answer=b.dataset.reset;resetAsked=answer==='ask';const focus=resetAsked?'[data-reset="no"]':'[data-reset="ask"]';if(answer==='yes')changeSettings(resetPreferences(settings),focus);else{render();requestAnimationFrame(()=>root.querySelector(focus)?.focus());}});
   root.querySelectorAll('[data-volume]').forEach(input=>{
-    const apply=()=>{settings[input.dataset.volume]=Number(input.value)/100;input.style.setProperty('--value',`${input.value}%`);input.setAttribute('aria-valuetext',`${input.value}%`);input.closest('.audio-row')?.querySelector('output bdi')?.replaceChildren(`${input.value}%`);saveSettings(settings);audioSystem.setSettings(settings);if(input.dataset.channel==='ambience'&&settings.ambience)audioSystem.startAmbience();if(input.dataset.channel==='music'&&settings.music)audioSystem.startMusic();};
+    const apply=()=>{settings[input.dataset.volume]=Number(input.value)/100;input.style.setProperty('--value',`${input.value}%`);input.setAttribute('aria-valuetext',`${input.value}%`);input.closest('.audio-row')?.querySelector('output bdi')?.replaceChildren(`${input.value}%`);saveSettings(settings);audioSystem.setSettings(settings);if(input.dataset.channel==='ambience'&&settings.ambience)audioSystem.startAmbience({place:view==='bar'?'bar':'room'});if(input.dataset.channel==='music'&&settings.music)audioSystem.startMusic();};
     input.oninput=apply;
     input.onchange=()=>{apply();if(input.dataset.channel==='voice')render();if(input.dataset.channel==='sound'&&settings.sound)audioSystem.play('cardPlaySoft');};
   });
@@ -1864,6 +1876,7 @@ root.addEventListener('pointerdown',()=>audioSystem.prime(),{once:true,capture:t
 const suspendAudio=()=>audioSystem.stopAll();
 document.addEventListener('visibilitychange',()=>{
   if(document.hidden){suspendAudio();return;}
+  if(view==='bar'&&settings.ambience)audioSystem.startAmbience({place:'bar'});
   if(view==='game'){if(settings.ambience)audioSystem.startAmbience();if(settings.music)audioSystem.startMusic();}
 });
 window.addEventListener('pagehide',()=>{flushPendingAction();persist();suspendAudio();});
