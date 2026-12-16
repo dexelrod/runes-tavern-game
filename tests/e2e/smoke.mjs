@@ -50,8 +50,10 @@ console.log('Quick Play: pause, resize, reload');
   for(let i=0;i<200&&(await snapshot(page)).current==='p0';i++){await humanStep(page);await page.waitForTimeout(150);}
   await page.click('[data-open="pause"]');const before=(await saved(page)).game.turn;await page.waitForTimeout(4000);
   check((await saved(page)).game.turn===before,'nothing moves while paused');
-  await page.click('.pause-sheet .primary-button');await page.waitForTimeout(3500);
-  const snap=await snapshot(page);check(snap.sheet===null&&((await saved(page)).game.turn!==before||snap.current==='p0'),'play resumes after closing pause');
+  await page.click('.pause-sheet .primary-button');
+  // A turn can be a whole Crossbow run, and the turn count only moves at its end: give it up to 12 seconds.
+  let snap=await snapshot(page);for(let i=0;i<48&&(await saved(page)).game.turn===before&&snap.current!=='p0';i++){await page.waitForTimeout(250);snap=await snapshot(page);}
+  check(snap.sheet===null&&((await saved(page)).game.turn!==before||snap.current==='p0'),'play resumes after closing pause');
   for(const size of [{width:1366,height:768},{width:820,height:1180},{width:844,height:390},{width:320,height:568},{width:1920,height:1080}]){await page.setViewportSize(size);await page.waitForTimeout(300);const fit=await fitsViewport(page);check(fit.ok,`table fits ${size.width}×${size.height} after resize ${fit.out.join(',')}`);}
   await page.click('[data-open="pause"]');await page.waitForTimeout(300);const turn=(await saved(page)).game.turn;await page.reload();await page.waitForTimeout(500);check((await saved(page)).game.turn===turn,'the save survives a reload');await page.click('[data-resume]');
   check((await snapshot(page)).turn===turn,'reload resumes the exact turn');
