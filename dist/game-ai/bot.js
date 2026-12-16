@@ -1,6 +1,6 @@
 import { ACTIONS, applyAction, currentPlayer, getLegalCards } from '../game-engine/engine.js';
 import { COLORS, TYPES } from '../game-engine/cards.js';
-import { CONTROL_PROFILE, OMEN_PROFILE, PATIENT_PROFILE, PRESSURE_PROFILE, SHOWMAN_PROFILE, TAVERN_CONTROL_PROFILE, TAVERN_PATIENT_PROFILE, TAVERN_PRESSURE_PROFILE, TAVERN_THREAT_PROFILE, TAVERN_VETERAN_PROFILE, THREAT_PROFILE, chooseVeteranAction, setRolloutPolicy } from './veteran.js';
+import { CONTROL_PROFILE, OMEN_PROFILE, PATIENT_PROFILE, PRESSURE_PROFILE, SHOWMAN_PROFILE, TAVERN_CONTROL_PROFILE, TAVERN_PATIENT_PROFILE, TAVERN_PRESSURE_PROFILE, TAVERN_THREAT_PROFILE, TAVERN_VETERAN_PROFILE, THREAT_PROFILE, chooseVeteranAction, emptyFinish, setRolloutPolicy } from './veteran.js';
 
 // What the last planned decision was, for presentation only (never read by the engine).
 export const lastBotDecision={playerId:null,turn:null,slip:false};
@@ -37,7 +37,8 @@ export function chooseBotAction(state){
   if(player.archetype==='warrior'){const note={slip:false},action=chooseVeteranAction(state,{profile:PRESSURE_PROFILE,note});Object.assign(lastBotDecision,{playerId:player.id,turn:state.turn,slip:note.slip,type:action.type});return action;}
   if(state.awaitingColor?.playerId===player.id) return {type:ACTIONS.CHOOSE_COLOR,playerId:player.id,color:chooseColor(player.hand,state.activeColor)};
   if(state.taki?.open){
-    const legal=getLegalCards(state,player.id);
+    const legal=getLegalCards(state,player.id),early=state.taki.ownerId===player.id&&legal.length>1&&legal.find(card=>card.color===state.taki.color&&emptyFinish(card,state,player));
+    if(early) return {type:ACTIONS.PLAY,playerId:player.id,cardId:early.id};
     if(legal.length) return {type:ACTIONS.PLAY,playerId:player.id,cardId:legal.toSorted((a,b)=>scoreCard(b,state,player.hand)-scoreCard(a,state,player.hand))[0].id};
     if(state.taki.ownerId===player.id) return {type:ACTIONS.END_TURN,playerId:player.id};
     return {type:ACTIONS.DRAW,playerId:player.id};

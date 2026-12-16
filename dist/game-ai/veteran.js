@@ -188,6 +188,17 @@ function pickWithJudgement(cards,score,random,P,note){
   return ranked[0].card;
 }
 
+// Only the last card of a Crossbow run takes effect. A Quickstep there hands the turn straight back, and so
+// does a Shield when only two are playing. With nothing left to follow it, that means drawing a card for
+// nothing, so such a card goes down early in the run, where it costs nothing. (With three or more at the
+// table a closing Shield really does skip somebody, and stays worth saving.)
+export function emptyFinish(card,state,me){
+  const again=card.type===TYPES.PLUS||card.type===TYPES.STOP&&state.players.length===2;if(!again)return false;
+  const rest=me.hand.filter(other=>other.id!==card.id&&other.color!==state.taki.color);
+  if(!rest.length)return card.type===TYPES.PLUS; // an empty hand wins on a Shield, but never on a Quickstep
+  return !rest.some(other=>isWild(other)||other.type===card.type);
+}
+
 // Inside one's own loaded Crossbow: empty the colour, keep the most punishing
 // card for the end (its effect is the one that resolves), then fire.
 function crossbowStep(state,me,legal,view,random){
@@ -201,7 +212,7 @@ function crossbowStep(state,me,legal,view,random){
   const rank=card=>{const effect=ACTION_RANK[card.type]??0;
     // Save Curse/Shield for last; when the opponent is close, the Curse finishes the volley.
     const finisher=card.type===TYPES.PLUS2?(view.danger?6:5):effect;
-    return -finisher*10+random();};
+    return (emptyFinish(card,state,me)?1000:0)-finisher*10+random();};
   return inColour.toSorted((a,b)=>rank(b)-rank(a))[0];
 }
 
