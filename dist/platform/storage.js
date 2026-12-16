@@ -1,7 +1,8 @@
+import { cleanName } from '../living/names.js';
 import { PREFERENCE_DEFAULTS, PREFERENCES_REVISION, carryOver } from './preferences.js';
 const SETTINGS='taki-pocket-settings'; const MATCH='taki-pocket-match';
-export const defaults={...PREFERENCE_DEFAULTS,language:'en',playerCount:3,difficulty:'normal',lessonsTaught:[],duelOpponent:'ron',duelRecords:{},tavernPicks:[],settingsRevision:PREFERENCES_REVISION};
-export function loadSettings(){try{const loaded={...defaults,...JSON.parse(localStorage.getItem(SETTINGS)||'{}')};if(![2,3,4,6].includes(loaded.playerCount))loaded.playerCount=defaults.playerCount;if(!['he','en'].includes(loaded.language))loaded.language=defaults.language;
+export const defaults={...PREFERENCE_DEFAULTS,language:'en',playerName:'',playerCount:3,difficulty:'normal',lessonsTaught:[],duelOpponent:'ron',duelRecords:{},tavernPicks:[],settingsRevision:PREFERENCES_REVISION};
+export function loadSettings(){try{const loaded={...defaults,...JSON.parse(localStorage.getItem(SETTINGS)||'{}')};if(![2,3,4,6].includes(loaded.playerCount))loaded.playerCount=defaults.playerCount;if(!['he','en'].includes(loaded.language))loaded.language=defaults.language;loaded.playerName=cleanName(loaded.playerName);
   // v103: the on/off switch became off · sometimes · often. An older "off" stays off.
   // v116: back to on/off — every Tavern table is voiced unless they are off ("sometimes" → on).
   if(loaded.tavernGuestMode==='sometimes')loaded.tavernGuestMode='often';

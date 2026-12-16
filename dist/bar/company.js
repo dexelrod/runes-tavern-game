@@ -6,6 +6,7 @@
 // Hebrew never guesses the player's gender.
 import { PEOPLE, blankPerson, person } from '../living/memory.js';
 import { DRY } from './catalog.js';
+import { fillLine } from '../living/names.js';
 
 // love: pleased. mind: might pass, might take it and say so. never: always passes, politely or not.
 export const TASTES=Object.freeze({
@@ -23,6 +24,7 @@ const both=(...tests)=>c=>tests.every(test=>test(c));
 export const DRINK_LINES=Object.freeze({
   bramm:{
     yes:[
+      ['b_you','25_victory_to_tavern','To {you}! And who’s paying? {you}!','לחיי {you}! ומי משלם? {you}!',c=>c.you,1],
       ['b_free','12_mock_generous','Free? I’ll drink anything that’s free.','בחינם? בחינם אני שותה הכול.',any,1],
       ['b_look','25_victory_to_tavern','For me? Everyone, look! THEY’RE paying!','בשבילי? כולם, תראו! הם משלמים!',love,2],
       ['b_changes','34_drinking_relaxed','This changes nothing between us. …Is there more?','זה לא משנה כלום בינינו. …יש עוד?',love,2],
@@ -41,6 +43,7 @@ export const DRINK_LINES=Object.freeze({
     back:['b_back','12_mock_generous','Here. On me. Fine, on the house. I told Hedda it was for a bet.','קחו. עליי. טוב, על חשבון הבית. אמרתי להֶדָה שזה בשביל הימור.']},
   edrin:{
     yes:[
+      ['e_you','drinking','Thank you, {you}. I’ll remember the drink, at least.','תודה, {you}. לפחות את המשקה אזכור.',c=>c.you,1],
       ['e_ordered','casual_acceptance','Did I order this? I must have. Good choice.','הזמנתי את זה? כנראה. בחירה טובה.',any,1],
       ['e_mine','looking_for_drink','Ah, there’s my drink. No? Well. It is now.','אה, הנה המשקה שלי. לא? טוב. עכשיו כן.',any,1],
       ['e_cider','drinking','Cider. I was just thinking about… yes. Cider.','סיידר. בדיוק חשבתי על… כן. סיידר.',love,3],
@@ -57,6 +60,7 @@ export const DRINK_LINES=Object.freeze({
     back:['e_back','apologetic','I bought you a drink. Then I drank it. This is the second one.','קניתי לכם משקה. ואז שתיתי אותו. זה השני.']},
   ragna:{
     yes:[
+      ['r_you','match_loss_respect','{you}! You pour like a northerner!','{you}! אתם מוזגים כמו אצלנו בצפון!',c=>c.you,1],
       ['r_wet','calm_after_outburst','It’s wet. It’ll do.','רטוב. מספיק לי.',any,1],
       ['r_mead','match_loss_energized','MEAD! Now we can talk!','יין דבש! עכשיו אפשר לדבר!',love,3],
       ['r_mother','enjoying_challenge','My mother’s was stronger. Don’t tell Hedda.','של אמא שלי היה חזק יותר. לא לספר להֶדָה.',love,3],
@@ -76,6 +80,7 @@ export const DRINK_LINES=Object.freeze({
     back:['r_back','round_win_more_gold','Drink. I owed you one. Now we’re even.','לשתות. הייתי חייבת לכם. עכשיו אנחנו תיקו.']},
   kesh:{
     yes:[
+      ['k_you','dry_amusement','{you}. You give without asking. The road likes that.','{you}. אתם נותנים בלי לבקש. הדרך אוהבת את זה.',c=>c.you,1],
       ['k_hold','drinking','Thank you. It is good to be handed something that is not a Curse.','תודה. נעים לקבל משהו שהוא לא קללה.',any,1],
       ['k_noticed','match_loss_knowing_smile','You noticed the cup. Few do.','שמתם לב לכוס. מעטים שמים לב.',love,3],
       ['k_warm','intro_quiet_signs','The stone said something warm was coming. I had hoped for the fire.','האבן אמרה שמשהו חם בדרך. קיוויתי לאש.',is('herbal-infusion','hearthbrew'),2],
@@ -92,6 +97,7 @@ export const DRINK_LINES=Object.freeze({
     back:['k_back','match_loss_knowing_smile','The signs said you were thirsty. So did your face.','הסימנים אמרו שאתם צמאים. גם הפנים שלכם.']},
   veyra:{
     yes:[
+      ['v_you','amused','Thank you, {you}. I’ll file it under “kindness, unexplained”.','תודה, {you}. אתייק את זה תחת ״טוב לב, לא מוסבר״.',c=>c.you,1],
       ['v_smell','silent_doubt','Thank you. I’ll smell it first. It isn’t personal.','תודה. קודם אריח את זה. זה לא אישי.',any,1],
       ['v_moon','intro_intrigued','Moonwater? Nobody drink any yet. I have questions.','מי ירח? שאף אחד לא ישתה עדיין. יש לי שאלות.',is('moonwater'),3],
       ['v_pages','friendly_smile','Finally. I’ve eleven pages to finish tonight.','סוף סוף. יש לי אחד־עשר עמודים לסיים הלילה.',is('hearthbrew'),3],
@@ -108,6 +114,7 @@ export const DRINK_LINES=Object.freeze({
     back:['v_back','friendly_smile','This is for you. It’s safe. I checked twice.','זה בשבילכם. זה בטוח. בדקתי פעמיים.']},
   gorvan:{
     yes:[
+      ['g_you','pleasant','Your health, {you}. I have no use for mine.','לבריאותכם, {you}. לי אין מה לעשות עם שלי.',c=>c.you,1],
       ['g_hold','pleasant','How thoughtful. I shall hold it while you drink yours.','כמה מתחשב. אחזיק את הכוס בזמן שתשתו את שלכם.',any,1],
       ['g_laid','reminiscing','The Reserve. I was here when they laid it down.','יין הארגמן. הייתי כאן כשטמנו את החבית.',is('crimson-reserve'),3],
       ['g_same','sincere_nod','You remembered. People so rarely do.','זכרתם. זה קורה לעתים כל כך נדירות.',both(is('crimson-reserve'),c=>c.same),6],
@@ -125,6 +132,7 @@ export const DRINK_LINES=Object.freeze({
     back:['g_back','sincere_nod','Allow me. You were thoughtful, on another evening.','הפעם עליי. הייתם מתחשבים, בערב אחר.']},
   bounty_hunter:{
     yes:[
+      ['h_you','approval','{you}. …Thanks.','{you}. …תודה.',c=>c.you,1],
       ['h_there','hand_glance','Put it there. Where I can see it.','לשים את זה שם. איפה שאני רואה.',any,1],
       ['h_black','approval','Black. Good.','שחור. טוב.',love,3],
       ['h_tell','rare_amusement','…Tell nobody.','…לא לספר לאף אחד.',is('blackberry-cordial'),3],
@@ -160,15 +168,15 @@ function pick(entries,context,heard,random){
   const fits=entries.filter(entry=>entry[4](context));if(!fits.length)return null;
   // What you have not heard lately first; then the most particular thing that is true.
   const fresh=fits.filter(entry=>!heard.includes(entry[0])),from=fresh.length?fresh:fits,top=Math.max(...from.map(entry=>entry[5])),pool=from.filter(entry=>entry[5]===top),[id,face,en,he]=pool[Math.floor(random()*pool.length)];
-  return {id,face,captions:{en,he}};
+  return {id,face,captions:{en:fillLine(en,context,'en'),he:fillLine(he,context,'he')}};
 }
 // One person, one offered drink → {id, took, how, line}. `last` is the match you just played together, if any.
-export function offer(memory,id,item,{glass=null,last=null,round=false,heard=[],random=Math.random}={}){
+export function offer(memory,id,item,{glass=null,last=null,round=false,heard=[],you='',random=Math.random}={}){
   const taste=TASTES[id]||{},p=memory.people[id]||blankPerson(),drinks=p.drinks||{n:0},full=!!glass&&glass.sips<DRY-1,enough=!!glass&&glass.count>=3&&!full;
   const stranger=!p.met&&!p.played&&!last,here=!!last?.people?.includes(id);
   const how=(taste.love||[]).includes(item)?'love':(taste.never||[]).includes(item)?'never':(taste.mind||[]).includes(item)?'mind':'fine';
   const took=!full&&!enough&&how!=='never'&&!(how==='mind'&&random()<(round?.2:.45))&&!(id==='bounty_hunter'&&stranger&&!round);
-  const context={item,how,round,full,enough,stranger,before:drinks.n||0,same:drinks.last?.item===item,duel:last?.mode==='duel',youWon:here&&!!last.won,theyWon:here&&last.champion===id};
+  const context={you,item,how,round,full,enough,stranger,before:drinks.n||0,same:drinks.last?.item===item,duel:last?.mode==='duel',youWon:here&&!!last.won,theyWon:here&&last.champion===id};
   return {id,took,how,line:pick(linesOf(id)[took?'yes':'no'],context,heard,random)};
 }
 // Somebody you once bought a drink for, on another evening, has got one in for you. Once per kindness.

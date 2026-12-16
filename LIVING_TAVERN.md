@@ -58,6 +58,27 @@ draws the sheet. Every change goes through `changeSettings()`.
 - Presets leave comfort settings, volumes, language and learning aids alone. Minimal leaves the book open.
 - "Reset to defaults" restores preferences only. "Start a new book" is the only thing that erases history.
 
+## Your name (v128)
+
+`names.js` holds `cleanName` (the only gate a name passes through), `traitsOf` (namesake, title, throwaway, long…) and
+every line about a name. `settings.playerName` is the name; `person.calls` is what that person knows you by, with `before` and `renames`.
+
+- News about a name comes before any other greeting: at most two people answer, and only then do they use it. Others learn it on later evenings.
+- `{you}` is the name, `{old}` the previous one, `{other}` the regular who shares it. Outside naming, guard a line with `c.you`.
+- Hebrew: address the player in the plural, never put a verb after `{you}`, and write `ל־{you}` with a maqaf.
+- Recorded lines never contain it. With Character memory off nobody is introduced; the name is simply known.
+- The name survives a settings reset and "Start a new book". After a new book everyone hears it again.
+
+## Progress code (v128)
+
+`platform/progress.js`, with the sheets in `ui/progress.js`: `RUNES1.` + packed record + checksum.
+
+- It carries the book, purse, Duel records, name, lessons and running jokes. It leaves out settings and a match in progress.
+- Reading: checksum, then the same cleaners that read storage. Never use a field that skipped `cleanProgress`.
+- `moveIn` writes everything or nothing. The replaced progress is kept as a code in `taki-pocket-before-code`, for one undo.
+- A new field to carry: add it to both `gatherProgress` and `cleanProgress`. Raise `PROGRESS_VERSION` only if old readers would misread it.
+- `memory.arrivedAt` and `copiedAt` stay on the device. They let the regulars notice a move or a copy.
+
 ## QA in the console
 
 `RunesQA.memory()` shows what is remembered, and `RunesQA.living()` shows tonight's notes.

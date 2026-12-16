@@ -94,7 +94,7 @@ test('The Bounty Hunter → Bounty Hunter → Hunter where the full name does no
   assert.match(app,/en:Object\.freeze\(\['The\\u00a0Bounty Hunter','Bounty Hunter','Hunter'\]\)/);
   assert.match(app,/he:Object\.freeze\(\['צייד הראשים','הצייד'\]\)/);
   assert.match(app,/<span class="seat-name"><b\$\{nameFitAttr\(playerKey\(player\)\)\}>/);
-  assert.match(app,/<small\$\{nameFitAttr\(playerKey\(p\)\)\}>\$\{displayName\(p\)\}<\/small>/);
+  assert.match(app,/<small\$\{sheetFit\(p\)\}>\$\{sheetName\(p\)\}<\/small>/);assert.match(app,/const sheetFit=[^\n]*:nameFitAttr\(playerKey\(player\)\);/);
   assert.match(app,/bind\(\);fitNames\(\);/);
   assert.ok(!css.includes('long-name'),'the cramped two-line plate is gone');
 });

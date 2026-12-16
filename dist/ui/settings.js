@@ -1,6 +1,7 @@
 // The settings sheet: one page of the house ledger. Pick a whole evening at the top, or turn to a
 // page and change one thing. Markup only; app.js owns the state and the handlers.
 import { PRESETS, presetOf } from '../platform/preferences.js';
+import { nameRow } from './progress.js';
 
 // [key, label, note] in English and Hebrew. A row under `more` sits behind "Advanced settings".
 const PAGES=Object.freeze([
@@ -37,7 +38,8 @@ const PAGES=Object.freeze([
   ],more:[
     ['brisk',['Brisk opponents','יריבים זריזים'],['The same decisions, less waiting.','אותן החלטות, פחות המתנה.']],
     ['hideTableMessages',['Hide table messages','הסתרת הודעות שולחן']]
-  ]}
+  ]},
+  {id:'progress',tab:['Progress','התקדמות'],title:['Your progress','ההתקדמות שלכם'],rows:[],more:[]}
 ]);
 export const SETTINGS_PAGES=PAGES.map(page=>page.id);
 const PRESET_COPY=Object.freeze({
@@ -60,7 +62,7 @@ function blockedBy(key,settings,on,os){
   return null;
 }
 
-export function settingsBody({settings,on,os={},haptics=true,page='audio',advanced=false,resetAsked=false,fromGame=false,version=''}){
+export function settingsBody({settings,on,os={},haptics=true,page='audio',advanced=false,resetAsked=false,fromGame=false,version='',progress=''}){
   const en=settings.language!=='he',say=pair=>pair?pair[en?0:1]:'',state=value=>value?(en?'On':'פועל'):(en?'Off':'כבוי');
   const lever=(key,value,attribute,disabled=false)=>`<button class="switch ${value?'on':''}" role="switch" ${attribute} aria-labelledby="setting-${key}" aria-checked="${!!value}" ${disabled?'disabled':''}><i aria-hidden="true"></i><span class="switch-state">${state(value)}</span></button>`;
   const row=([key,label,note,volume])=>{
@@ -83,7 +85,7 @@ export function settingsBody({settings,on,os={},haptics=true,page='audio',advanc
   return `<div class="setting-row language-row"><span class="setting-label" id="setting-language">${en?'Language':'שפה'}</span><div class="ink-choice" role="radiogroup" aria-labelledby="setting-language">${language('he','עברית')}<i aria-hidden="true">·</i>${language('en','English')}</div></div>
     <section class="preset-choice" aria-labelledby="setting-preset"><h3 id="setting-preset">${en?'The experience':'החוויה'}</h3><div class="presets" role="group" aria-labelledby="setting-preset" aria-describedby="preset-summary">${Object.keys(PRESETS).map(id=>`<button data-preset="${id}" aria-pressed="${chosen.id===id}" class="${chosen.id===id?'on':''}">${say(PRESET_COPY[id][0])}</button>`).join('')}</div><p id="preset-summary" class="preset-summary" role="status">${summary}</p></section>
     <div class="ink-tabs" role="tablist" aria-label="${en?'Settings pages':'עמודי ההגדרות'}">${PAGES.map(item=>`<button role="tab" id="tab-${item.id}" data-settings-page="${item.id}" aria-selected="${item===open}" aria-controls="settings-page" tabindex="${item===open?0:-1}" class="${item===open?'on':''}">${say(item.tab)}</button>`).join('')}</div>
-    <section class="settings-page" id="settings-page" role="tabpanel" aria-label="${say(open.title)}">${open.rows.map(row).join('')}${open.more.length?`<button class="text-button advanced-link" data-advanced aria-expanded="${advanced}">${en?'Advanced settings':'הגדרות מתקדמות'}</button>${advanced?`<div class="advanced-rows">${open.more.map(item=>typeof item==='string'?special[item]:row(item)).join('')}</div>`:''}`:''}</section>
+    <section class="settings-page" id="settings-page" role="tabpanel" aria-label="${say(open.title)}">${open.id==='tavern'?nameRow(settings.playerName||'',en):''}${open.id==='progress'?progress:''}${open.rows.map(row).join('')}${open.more.length?`<button class="text-button advanced-link" data-advanced aria-expanded="${advanced}">${en?'Advanced settings':'הגדרות מתקדמות'}</button>${advanced?`<div class="advanced-rows">${open.more.map(item=>typeof item==='string'?special[item]:row(item)).join('')}</div>`:''}`:''}</section>
     <div class="sheet-actions"><button class="primary-button" data-close-sheet>${fromGame?(en?'Back to the pause menu':'חזרה לתפריט'):(en?'Done':'סיום')}</button>${resetAsked
       ?`<p class="forget-ask">${en?'Put every setting back to how it came? Your records, the book and your language stay.':'להחזיר את כל ההגדרות למצב ההתחלתי? התוצאות, הספר והשפה נשארים.'} <button class="text-button" data-reset="yes">${en?'Reset settings':'לאפס'}</button> <button class="text-button" data-reset="no">${en?'Keep mine':'להשאיר'}</button></p>`
       :`<button class="text-button forget-link" data-reset="ask">${en?'Reset to defaults':'איפוס להגדרות ברירת המחדל'}</button>`}</div><p class="build-mark">RUNES v${version}</p>`;

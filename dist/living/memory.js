@@ -1,9 +1,10 @@
 // What the tavern remembers. One small, versioned record in this browser, read by
 // everything else in dist/living (greetings, reactions, the book, the opponents'
 // read of you). It holds facts about finished matches and public play only: never
-// a hidden hand, never anything about the person behind the screen.
+// a hidden hand, and nothing about the person behind the screen but the name they chose to give.
 import { VOICED_OPPONENTS } from '../duel/characters.js';
 import { DUEL_OPPONENTS } from '../duel/opponents.js';
+import { cleanName } from './names.js';
 
 export const LIVING_KEY='taki-pocket-living',LIVING_BACKUP='taki-pocket-living-prev',LIVING_VERSION=1;
 export const PEOPLE=Object.freeze(DUEL_OPPONENTS.map(item=>item.id));
@@ -22,7 +23,7 @@ const object=value=>value&&typeof value==='object'&&!Array.isArray(value)?value:
 function cleanDrinks(value){const raw=object(value),last=object(raw.last);return raw.n||raw.no?{n:int(raw.n),no:int(raw.no),last:last.at?{item:text(last.item,40),at:when(last.at)}:null,owes:!!raw.owes&&!!last.at}:null;}
 export const blankPerson=()=>({met:0,played:0,won:0,streak:0,bestRun:0,worstRun:0,sat:0,titles:0,walkouts:0,lastAt:0,last:null,marks:[]});
 const blankHabits=()=>({turns:0,pace:0,colours:{red:0,blue:0,green:0,yellow:0},faced:0,answered:0,runs:0,longRuns:0,kings:0,lateKings:0,blows:0,lateBlows:0});
-export const blankMemory=()=>({v:LIVING_VERSION,evenings:0,hands:0,handsWon:0,tavern:{played:0,won:0},duels:{played:0,won:0},quick:{played:0,won:0},since:0,lastAt:0,nights:[],people:{},pairs:{},habits:blankHabits(),pages:[],keepsakes:[],lines:{},bests:{haul:0,sweep:0,escape:0,run:0},lastId:''});
+export const blankMemory=()=>({v:LIVING_VERSION,evenings:0,hands:0,handsWon:0,tavern:{played:0,won:0},duels:{played:0,won:0},quick:{played:0,won:0},since:0,lastAt:0,nights:[],people:{},pairs:{},habits:blankHabits(),pages:[],keepsakes:[],lines:{},bests:{haul:0,sweep:0,escape:0,run:0},lastId:'',arrivedAt:0,copiedAt:0});
 
 function cleanLast(value){const last=object(value);return last.at?{at:when(last.at),mode:last.mode==='tavern'?'tavern':'duel',won:!!last.won,theirs:!!last.theirs,margin:int(last.margin,0,999),kind:text(last.kind,20)}:null;}
 function cleanPerson(value){
@@ -30,6 +31,8 @@ function cleanPerson(value){
   for(const key of ['met','played','won','bestRun','worstRun','sat','titles','walkouts'])person[key]=int(raw[key]);person.lastAt=when(raw.lastAt);
   person.streak=int(raw.streak,-9999,9999);person.won=Math.min(person.won,person.played);
   person.last=cleanLast(raw.last);const drinks=cleanDrinks(raw.drinks);if(drinks)person.drinks=drinks;
+  // The name they know you by, and the one before it (living/names.js). Absent until they are told.
+  for(const key of ['calls','before']){const name=cleanName(raw[key]);if(name)person[key]=name;}if(int(raw.renames,0,99))person.renames=int(raw.renames,0,99);
   person.marks=list(raw.marks).map(object).filter(mark=>text(mark.k)).map(mark=>({k:text(mark.k,24),n:int(mark.n,0,99),m:int(mark.m)})).slice(-LIMITS.marks);
   return person;
 }
@@ -38,7 +41,7 @@ function cleanPerson(value){
 export function cleanMemory(value){
   const raw=object(value);if(!Number.isInteger(raw.v)||raw.v<1||raw.v>LIVING_VERSION)return null;
   const memory=blankMemory();
-  for(const key of ['evenings','hands','handsWon'])memory[key]=int(raw[key]);for(const key of ['since','lastAt'])memory[key]=when(raw[key]);
+  for(const key of ['evenings','hands','handsWon'])memory[key]=int(raw[key]);for(const key of ['since','lastAt','arrivedAt','copiedAt'])memory[key]=when(raw[key]);
   for(const mode of ['tavern','duels','quick']){const played=int(object(raw[mode]).played);memory[mode]={played,won:Math.min(played,int(object(raw[mode]).won))};}
   memory.nights=list(raw.nights).map(day=>text(day,10)).filter(Boolean).slice(-LIMITS.recent);
   for(const id of PEOPLE)if(object(raw.people)[id])memory.people[id]=cleanPerson(raw.people[id]);

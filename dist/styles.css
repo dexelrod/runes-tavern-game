@@ -1231,10 +1231,20 @@ input[type=range]::-moz-range-thumb{width:14px;height:26px;border:0;border-radiu
 .presets button.on{background:linear-gradient(170deg,#4a2c16,#2c190b);box-shadow:inset 0 0 0 1px #1d0e05,inset 0 0 0 3px #c79a4566,0 2px 3px #0006;color:#f3dba4}
 .preset-summary{min-height:2.7em;margin:8px 0 0;color:var(--ink-soft);font:italic 500 15px/1.35 var(--display)}
 .ink-tabs{display:flex;margin:8px 0 4px;border-bottom:1.5px solid #6a4b2c66}
-.ink-tabs button{flex:1 1 auto;min-height:44px;margin-bottom:-1.5px;padding:0 4px;border:0;border-bottom:3px solid transparent;background:none;color:var(--ink-soft);font:600 17px/1 var(--display)}
+.ink-tabs button{flex:1 1 auto;min-height:44px;margin-bottom:-1.5px;padding:0 4px;border:0;border-bottom:3px solid transparent;background:none;color:var(--ink-soft);font:600 clamp(13.5px,4.1vw,17px)/1 var(--display)}
 .ink-tabs button.on{border-color:var(--wax);color:var(--ink);font-weight:700}
 .advanced-link{display:block;margin:6px auto 0}.advanced-link:after{content:" ▾";font-size:.8em}.advanced-link[aria-expanded=true]:after{content:" ▴"}
 .toggle-row:has(.stacked){min-height:58px}.book-closed{margin:-6px 0 12px;color:var(--ink-soft);font:italic 500 15px/1.4 var(--display)}
 .steady-light .life-art i,.steady-light .fire-glow,.steady-light .table-light,.steady-light .pick-portrait{animation:none!important}.steady-light .l-ember,.steady-light .l-mote{display:none}.steady-light .scene-game:after{opacity:0}
 .still-cards :is(.discard.fresh>.card,.deck-settling,.shield-block-seal,.shield-block-label,.shield-blocked .hand-frame,.lucky-word){animation:none!important}.still-cards .card{transition:none}
 .still-faces .seat.rattled .seat-props,.still-faces .character-art{animation:none!important;transition:none}
+/* Signing the book and carrying a code (v128). These two sheets open at the top, clear of a phone's keyboard. */
+.name-wrap,.import-wrap{place-items:start center}
+.ink-input{display:block;width:100%;padding:10px 12px;border:0;border-bottom:2px solid #6a4b2c99;border-radius:2px;background:#c3a77444;color:var(--ink);-webkit-user-select:text;user-select:text;-webkit-touch-callout:default}
+.sign-input,.signature{font:italic 600 30px/1.2 var(--display);text-align:center}
+.signature{margin:26px 0 4px;font-size:38px;overflow-wrap:anywhere}.sign-word{font-style:italic;text-align:center}
+.code-box{resize:none;font:500 16px/1.4 ui-monospace,Menlo,Consolas,monospace;word-break:break-all}
+.progress-about{margin:12px 0 4px;font:500 17px/1.4 var(--display)}.progress-note{margin:6px 0 10px;color:var(--ink-soft);font:500 15px/1.4 var(--display)}
+.progress-wrong{margin:8px 0 0;color:var(--wax);font:600 16px/1.35 var(--display)}
+.progress-actions{display:grid;gap:4px;justify-items:center;margin-top:12px}.progress-actions .primary-button{width:min(100%,320px)}
+.progress-swap{margin:14px 0}.progress-swap dt{color:var(--ink-soft);font:italic 600 15px/1.3 var(--display)}.progress-swap dd{margin:0 0 12px;font:500 18px/1.4 var(--display)}

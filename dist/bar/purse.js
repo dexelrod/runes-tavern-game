@@ -7,6 +7,7 @@
 // reload or a second tab cannot pay twice. If it cannot be written, nothing was spent.
 import { DRY, itemOf } from './catalog.js';
 import { PEOPLE } from '../living/memory.js';
+import { cleanName } from '../living/names.js';
 
 export const PURSE_KEY='taki-pocket-purse',PURSE_BACKUP='taki-pocket-purse-prev',PURSE_VERSION=1;
 export const OPENING_COINS=15,MAX_COINS=999999;
@@ -23,7 +24,7 @@ export function cleanPurse(value){
   const purse=blankPurse();purse.coins=int(raw.coins,0,MAX_COINS);purse.rounds=int(raw.rounds);
   purse.ledger=list(raw.ledger).map(object).filter(entry=>text(entry.id)).map(entry=>({id:text(entry.id,80),at:when(entry.at),k:text(entry.k,12),n:int(entry.n,-MAX_COINS,MAX_COINS),...(text(entry.item)?{item:text(entry.item,40)}:{})})).slice(-LIMITS.ledger);
   purse.table.you=cleanGlass(object(raw.table).you);for(const id of PEOPLE){const glass=cleanGlass(object(object(raw.table).guests)[id]);if(glass)purse.table.guests[id]={...glass,count:int(raw.table.guests[id].count,1,9)};}
-  const keeper=object(raw.keeper);purse.keeper={visits:int(keeper.visits),lastAt:when(keeper.lastAt),giftAt:int(keeper.giftAt,-99),matches:int(keeper.matches)};
+  const keeper=object(raw.keeper);purse.keeper={visits:int(keeper.visits),lastAt:when(keeper.lastAt),giftAt:int(keeper.giftAt,-99),matches:int(keeper.matches),...(cleanName(keeper.calls)?{calls:cleanName(keeper.calls)}:{})};
   purse.company={ids:list(object(raw.company).ids).filter(id=>PEOPLE.includes(id)).slice(0,5),at:when(object(raw.company).at),mode:['duel','tavern'].includes(object(raw.company).mode)?raw.company.mode:'',won:!!object(raw.company).won,champion:text(object(raw.company).champion,24),margin:int(object(raw.company).margin,0,999)};purse.heard=list(raw.heard).map(id=>text(id,48)).filter(Boolean).slice(-LIMITS.heard);
   return purse;
 }
