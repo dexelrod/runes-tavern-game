@@ -35,3 +35,13 @@ Read `LIVING_TAVERN.md` first. The bar gives the points you already take at the 
 - A drink: one entry in `CATALOG`, its art in `assets/bar/`, its id in `sw.js`. The tests check the rest.
 - Another kind of thing (a tablecloth, a goblet to keep, a potion for its own mode): a new `kind`, and one handler in `DELIVER`.
 - The engine does not import anything from `bar/`. A test keeps it that way.
+
+## Sounds (v126)
+
+The bar's recordings live in `dist/assets/audio/bar/` and are listed as `BAR_SOUNDS` / `BAR_AMBIENCE` in `platform/audio.js`.
+They are MP3s made from the owner's originals: silence trimmed from the front, one common loudness, loops joined with a one-second cross-fade. `volume` alone sets the balance.
+
+- Order: coins, then the pour, then the cup (or the round). Leaving the bar cancels whatever has not played yet.
+- Each drink names its `pour` and `cup` in `bar/catalog.js`.
+- Sound effects and Ambience settings apply as everywhere else; the bar loop replaces the tavern loop while you are there.
+- `barPourWine` has no recording yet and borrows the ale pour at a higher pitch. To replace it, add `pour-wine.mp3`, change the file name in `BAR_SOUNDS`, drop its `rate`, and add the name to `BAR_ASSETS` in `sw.js`.
