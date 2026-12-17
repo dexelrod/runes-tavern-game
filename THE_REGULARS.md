@@ -41,3 +41,9 @@ Choose a face by looking at the picture, not by its name: the names come from mo
 
 Add an entry to a script. `npm test` checks faces, both languages, lengths, conditions, references and Hebrew that genders the player,
 and plays hundreds of evenings to make sure every story can be finished and nothing repeats.
+
+## The paper and the keys (v138)
+
+- A sitting is kept whole on the paper (`talk.log`), oldest first, and scrolls; the choices stay along the foot. Buying a drink and coming back continues it. It is not saved: the book keeps what matters.
+- `dist/ui/keys.js`: numbers pick (answers, cards, colours; 0 is the tenth, Shift adds ten), Space goes on, draws or fires, arrows walk the hand, Escape steps back. Every key ends in a click on something visible.
+- The labels are always in the markup and show only under `.has-keys`: at once on a computer, elsewhere after the first real key press.

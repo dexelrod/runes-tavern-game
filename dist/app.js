@@ -10,6 +10,7 @@ import { chooseBotAction, chooseColor, lastBotDecision } from './game-ai/bot.js'
 import { cardHTML, cardLabel, sigilHTML } from './ui/card.js';
 import { runeSVG } from './ui/runes.js';
 import { calculateHandLayout } from './ui/hand-layout.js';
+import { keyHTML, keyLabel, keyNumber, keySpot, looksLikeComputer, spaceHTML, typing } from './ui/keys.js';
 import { DUEL_OPPONENTS, duelSpriteStyle, getDuelOpponent, localizeDuelOpponent } from './duel/opponents.js';
 import { AUTHORED_CHARACTERS, VOICED_OPPONENTS, authoredCharacter, resolveCharacterVoice } from './duel/characters.js';
 import { debugMarkEdrinVoiceMissing, edrinEventFor } from './duel/edrin.js';
@@ -1220,7 +1221,7 @@ function payForOrder(){
 function focusBar(selector){requestAnimationFrame(()=>root.querySelector(selector)?.focus({preventScroll:true}));}
 function leaveBar(button){
   if(button?.classList.contains('loading'))return;hushBar();
-  if(bar.talk){const {who,from}=bar.talk;bar.talk=null;openTalk(who,from,{back:true});return;}
+  if(bar.talk){const {who,from,log}=bar.talk;bar.talk=null;openTalk(who,from,{back:true,log});return;}
   if(bar.from!=='home'){button?.classList.add('loading');audioSystem.stopAmbience();const saved=loadMatch();if(saved){startSession(saved.mode,saved);return;}}
   audioSystem.stopAmbience();audioSystem.stopMusic(true);bar=null;view='home';render();focusBar('.bar-door');
 }
@@ -1232,9 +1233,9 @@ const anyName=id=>id==='hedda'?KEEPER.name[isEnglish()?'en':'he']:personName(id)
 const talkFacts=()=>{const on=prefs(),liked=itemOf(favouriteOf(purse));return {name:settings.playerName,remembers:on.memory,relationships:on.relationships,colourName:colorName,coins:purse.coins,favourite:liked?.name||null,heddaKnows:!on.memory||(purse.keeper.calls||'')===settings.playerName,company:bar?.company||[],heddaDays:bar?.away||0};};
 // A recorded word as you sit down, now and then, heard before anything is read. Never over the writing.
 const TALK_VOICES=Object.freeze({bramm:'bramm_idle_02',edrin:'edrin_idle_01',ragna:'ragna_good_move_03',kesh:'kesh_omen_01',veyra:'veyra_intro_02',gorvan:'gorvan_idle_02',bounty_hunter:'bounty_hunter_intro_01'}),greetedAloud=new Set();
-function openTalk(who,from,{back=false}={}){
+function openTalk(who,from,{back=false,log=[]}={}){
   hushBar();const memory=recall();sitDown(memory,who);void AUTHORED_CHARACTERS[who]?.preload();
-  talk={who,from,queue:[],beat:null,said:'',replies:[],tail:[],topics:[],values:{},ended:false,voice:null};
+  talk={who,from,log,queue:[],beat:null,said:'',replies:[],tail:[],topics:[],values:{},ended:false,voice:null};
   const c=talkContext(memory,who,talkFacts()),first=back?quiet(c):greeting(c);talk.values={rival:c.latest?anyNames(c.latest.id):''};
   view='talk';sheet=null;selected=null;audioSystem.setSettings(settings);if(settings.ambience)audioSystem.startAmbience({place:'bar'});
   begin(first);const name=TALK_VOICES[who],voice=!back&&prefs().voice&&!greetedAloud.has(who)&&resolveCharacterVoice(name,settings.language);
@@ -1248,16 +1249,27 @@ function openTalk(who,from,{back=false}={}){
 }
 // Put an entry on the paper. Told is told from the first line, so leaving halfway does not repeat it.
 function begin(entry,said=''){
-  const memory=recall();hear(memory,entry);Object.assign(talk,{queue:[...entry.beats],said,replies:entry.replies,tail:entry.tail,values:{...talk.values,...(entry.values||{})}});
+  turnPage();  const memory=recall();hear(memory,entry);Object.assign(talk,{queue:[...entry.beats],said,replies:entry.replies,tail:entry.tail,values:{...talk.values,...(entry.values||{})}});
   talk.beat=talk.queue.shift();refreshTopics();saveTavern();
 }
+// What is on the paper now moves up into what has been said. The whole sitting stays there to be read again.
+function turnPage(){
+  if(!talk.beat)return;const beat=wordsOf(talk.beat,talkContext(recall(),talk.who,talkFacts()),talk.values);
+  if(talk.said)talk.log.push({said:talk.said});talk.log.push({name:anyName(talk.beat.who||talk.who),text:beat[isEnglish()?'en':'he']});talk.said='';
+}
+// The newest words are in view, from their first line if they are longer than the paper.
+function scrollTalk({still=false}={}){
+  const log=root.querySelector('.talk-log'),now=log?.querySelector('.talk-now');if(!now)return;
+  const end=log.scrollHeight-log.clientHeight,top=Math.max(0,Math.min(end,now.offsetTop-6)),calm=still||motionReduced(),shade=()=>{log.classList.toggle('is-scrolled',log.scrollTop>4);if(talk)talk.scroll=log.scrollTop;};
+  log.scrollTop=Math.min(talk?.scroll||0,end);log.onscroll=shade;log.scrollTo({top:now.offsetHeight>log.clientHeight?top:end,behavior:calm?'auto':'smooth'});shade();
+}
 function refreshTopics(){talk.topics=topicsFor(talkContext(recall(),talk.who,talkFacts()),{nameOf:anyNames});}
-function nextBeat(){if(talk.voice){talk.voice=null;audioSystem.stopVoice();}if(talk.queue.length){talk.beat=talk.queue.shift();talk.said='';}render();focusTalk();}
+function nextBeat(){if(talk.voice){talk.voice=null;audioSystem.stopVoice();}if(talk.queue.length){turnPage();talk.beat=talk.queue.shift();}render();focusTalk();}
 const focusTalk=()=>focusBar('.talk-more button,.say-list .say');
 function talkScreenHTML(){
   const k=isEnglish()?'en':'he',c=talkContext(recall(),talk.who,talkFacts()),values={...talk.values},beat=wordsOf(talk.beat,c,values),more=talk.queue.length>0,known=VOICED_OPPONENTS.includes(talk.who),speaker=talk.beat.who||talk.who;
   const face=prefs().faces?talk.beat.face:'',art=speaker==='hedda'?KEEPER.art(face||'neutral'):barFace(speaker,face),say=(text,extra={})=>wordsOf(text,c,{...values,...extra})[k];
-  return `<main class="app-shell screen-bar screen-talk ${motionReduced()?'reduced-motion':''}" dir="${direction()}">${talkHTML({language:settings.language,who:talk.who,name:anyName(talk.who),face:art,rest:speaker==='hedda'?KEEPER.art('neutral'):barFace(speaker),speaker:anyName(speaker),text:beat[k],said:talk.said,you:settings.avatarId?faceCardHTML(settings.avatarId,{className:'is-small is-tiny'}):'',more,replies:more?[]:talk.replies.map(one=>say(one.say)),topics:talk.topics.map(entry=>say(entry.ask,entry.values)),ended:talk.ended,canDrink:bar?.from!=='table',canPlay:known})}${sheetHTML()}</main>`;
+  return `<main class="app-shell screen-bar screen-talk ${motionReduced()?'reduced-motion':''}" dir="${direction()}">${talkHTML({language:settings.language,log:talk.log,who:talk.who,name:anyName(talk.who),face:art,rest:speaker==='hedda'?KEEPER.art('neutral'):barFace(speaker),speaker:anyName(speaker),text:beat[k],said:talk.said,you:settings.avatarId?faceCardHTML(settings.avatarId,{className:'is-small is-tiny'}):'',more,replies:more?[]:talk.replies.map(one=>say(one.say)),topics:talk.topics.map(entry=>say(entry.ask,entry.values)),ended:talk.ended,canDrink:bar?.from!=='table',canPlay:known})}${sheetHTML()}</main>`;
 }
 function leaveTalk(){
   const from=talk?.from;talk=null;audioSystem.stopVoice();
@@ -1274,17 +1286,18 @@ function bindTalk(){
     render();});
   root.querySelector('[data-slip-answer]')?.addEventListener('click',()=>{answering=true;render();focusBar('.slip-say .say');});
   if(view!=='talk')return;
+  scrollTalk();const spoken=b=>b.querySelector('span:not(.key)').textContent;
   root.querySelectorAll('[data-leave-talk]').forEach(b=>b.onclick=leaveTalk);
   root.querySelectorAll('[data-talk-on]').forEach(b=>b.onclick=nextBeat);
-  root.querySelectorAll('[data-topic]').forEach(b=>b.onclick=()=>{const entry=talk.topics[+b.dataset.topic];tapFeedback('play',settings);begin(entry,b.textContent);render();focusTalk();});
-  root.querySelectorAll('[data-reply]').forEach(b=>b.onclick=()=>{const reply=talk.replies[+b.dataset.reply];tapFeedback('play',settings);keep(recall(),reply);talk.queue=[...reply.beats,...talk.tail];talk.replies=[];talk.tail=[];talk.said=b.textContent;talk.beat=talk.queue.shift();refreshTopics();saveTavern();render();focusTalk();});
+  root.querySelectorAll('[data-topic]').forEach(b=>b.onclick=()=>{const entry=talk.topics[+b.dataset.topic];tapFeedback('play',settings);begin(entry,spoken(b));render();focusTalk();});
+  root.querySelectorAll('[data-reply]').forEach(b=>b.onclick=()=>{const reply=talk.replies[+b.dataset.reply];tapFeedback('play',settings);turnPage();keep(recall(),reply);talk.queue=[...reply.beats,...talk.tail];talk.replies=[];talk.tail=[];talk.said=spoken(b);talk.beat=talk.queue.shift();refreshTopics();saveTavern();render();focusTalk();});
   root.querySelector('[data-sit-quiet]')?.addEventListener('click',()=>{begin(quiet(talkContext(recall(),talk.who,talkFacts())));render();focusTalk();});
-  root.querySelector('[data-say-bye]')?.addEventListener('click',()=>{begin(farewell(talkContext(recall(),talk.who,talkFacts())));talk.ended=true;render();focusTalk();});
+  root.querySelector('[data-say-bye]')?.addEventListener('click',event=>{begin(farewell(talkContext(recall(),talk.who,talkFacts())),spoken(event.currentTarget));talk.ended=true;render();focusTalk();});
   root.querySelector('[data-talk-play]')?.addEventListener('click',event=>{const who=talk.who;requestStart(button=>startDuelWith(who,button),event.currentTarget);});
   root.querySelector('[data-talk-drink]')?.addEventListener('click',()=>{
-    const {who,from}=talk;talk=null;if(from!=='bar'||!bar)openBar();
+    turnPage();const {who,from,log}=talk;talk=null;if(from!=='bar'||!bar)openBar();
     if(who!=='hedda'&&!bar.company.includes(who))bar.company=[who,...bar.company].slice(0,3);
-    Object.assign(bar,{talk:{who,from},to:who==='hedda'?'you':who,item:null,result:null,guest:null,note:'',order:newOrder()});view='bar';render();focusBar('.bar-cup');});
+    Object.assign(bar,{talk:{who,from,log},to:who==='hedda'?'you':who,item:null,result:null,guest:null,note:'',order:newOrder()});view='bar';render();focusBar('.bar-cup');});
 }
 function bindBar(){
   root.querySelectorAll('[data-open-bar]').forEach(b=>b.onclick=openBar);if(view!=='bar')return;
@@ -1430,7 +1443,7 @@ function crossbowHTML(){
   const sub=pickup?(human?(en?`Play all your ${color} cards — or draw`:`אפשר לשים את כל קלפי ה${color} — או למשוך`):(en?`Left open for ${displayName(owner)}`:`נשארה פתוחה ל${displayName(owner)}`))
     :human?(en?`Keep playing ${color} cards`:`אפשר להמשיך עם קלפי ${color}`):(en?`${displayName(owner)} keeps playing ${color}`:`${displayName(owner)} ${isFeminine(owner)?'ממשיכה':'ממשיך'} עם ${color}`);
   const title=pickup?(en?'Crossbow left open':'הקשת נשארה פתוחה'):(en?'Crossbow loaded':'קשת דרוכה');
-  return `<div class="crossbow-panel ${human?'yours':''} ${state.taki.color}" style="--taki-color:${colorHex[state.taki.color]}" role="status">${colorRuneHTML(state.taki.color,'crossbow-rune')}<span><b>${title}</b><small>${sub}</small></span>${human&&!pickup?`<button class="fire-button" data-close-taki>${en?'Fire':'לירות'}</button>`:''}</div>`;
+  return `<div class="crossbow-panel ${human?'yours':''} ${state.taki.color}" style="--taki-color:${colorHex[state.taki.color]}" role="status">${colorRuneHTML(state.taki.color,'crossbow-rune')}<span><b>${title}</b><small>${sub}</small></span>${human&&!pickup?`<button class="fire-button" data-close-taki>${en?'Fire':'לירות'}${spaceHTML(settings.language)}</button>`:''}</div>`;
 }
 function actionStripText(){
   const en=isEnglish(),active=currentPlayer(state),humanTurn=active.id==='p0'&&state.phase==='playing';
@@ -1447,7 +1460,7 @@ function actionStripText(){
   return'';
 }
 let choiceShown=false;
-function choiceHTML(){if(state.awaitingColor?.playerId!=='p0'){choiceShown=false;return'';}const en=isEnglish(),enter=choiceShown?'':'enter';choiceShown=true;return `<div class="color-choice ${enter}" role="dialog" aria-modal="true" aria-label="${en?'Choose a colour':'בחירת צבע'}"><div class="gem-ring"><span class="gem-title">${en?'Name the colour':toYou('בחרו צבע','בחר צבע','בחרי צבע')}</span><div class="gems">${DISPLAY_COLORS.map((c,n)=>`<button class="gem ${c}" data-color="${c}" style="--n:${n}"><i>${colorRuneHTML(c,'gem-rune')}</i><span>${colorName(c)}</span></button>`).join('')}</div></div></div>`;}
+function choiceHTML(){if(state.awaitingColor?.playerId!=='p0'){choiceShown=false;return'';}const en=isEnglish(),enter=choiceShown?'':'enter';choiceShown=true;return `<div class="color-choice ${enter}" role="dialog" aria-modal="true" aria-label="${en?'Choose a colour':'בחירת צבע'}"><div class="gem-ring"><span class="gem-title">${en?'Name the colour':toYou('בחרו צבע','בחר צבע','בחרי צבע')}</span><div class="gems">${DISPLAY_COLORS.map((c,n)=>`<button class="gem ${c}" data-color="${c}" data-key="${n+1}" style="--n:${n}"><i>${colorRuneHTML(c,'gem-rune')}</i><span>${colorName(c)}${keyHTML(keyLabel(n+1))}</span></button>`).join('')}</div></div></div>`;}
 function captionHTML(){return !settings.hideTableMessages&&captionLine?`<div class="table-caption" role="status">${captionLine}</div>`:'';}
 function roundMarkerHTML(){
   if(session.mode==='quick')return'';
@@ -1498,7 +1511,7 @@ function gameHTML(){
     <div class="board" data-speed-bots>
       <div class="seats">${seatsHTML(opponents)}</div>
       <div class="center"><div class="piles">${arrows}
-        <button class="pile draw-pile ${drawSuggested?'draw-suggested':''} ${deckSettling?'deck-settling':''}" data-draw data-draw-anchor aria-label="${en?`Draw a card. ${state.drawPile.length} left in the deck`:`למשוך קלף. ${state.drawPile.length} קלפים בחפיסה`}" style="--deck-depth:${Math.min(6,Math.ceil(state.drawPile.length/16))}"><span class="deck-body">${cardHTML(null,cardOptions({hidden:true}))}</span><span class="deck-count"><i class="mini-back" aria-hidden="true"></i><bdi>${state.drawPile.length}</bdi></span></button>
+        <button class="pile draw-pile ${drawSuggested?'draw-suggested':''} ${deckSettling?'deck-settling':''}" data-draw data-draw-anchor aria-label="${en?`Draw a card. ${state.drawPile.length} left in the deck`:`למשוך קלף. ${state.drawPile.length} קלפים בחפיסה`}" style="--deck-depth:${Math.min(6,Math.ceil(state.drawPile.length/16))}"><span class="deck-body">${cardHTML(null,cardOptions({hidden:true}))}</span><span class="deck-count"><i class="mini-back" aria-hidden="true"></i><bdi>${state.drawPile.length}</bdi></span>${isHumanTurn&&!(state.taki?.open&&!crossbowAwaitsPickup(state))?spaceHTML(settings.language):''}</button>
         <div class="pile discard ${fresh?'fresh':''}" data-discard-anchor style="--pile-turn:${((state.discardPile.length%7)-3)*.7}deg" role="img" aria-label="${en?`Top card: ${cardLabel(top,'en')||top.value}. Colour: ${colorName(state.activeColor)||'any'}`:`הקלף העליון: ${cardLabel(top,'he')||top.value}. צבע: ${colorName(state.activeColor)||'חופשי'}`}"><div class="discard-under">${under.map((card,i)=>`<span class="under under-${i}">${cardHTML(card,cardOptions())}</span>`).join('')}</div>${cardHTML(top,cardOptions({activeColor:resolvedTopColor}))}${showActiveColor&&state.activeColor?`<span class="active-stone ${state.activeColor}" title="${colorName(state.activeColor)}">${colorRuneHTML(state.activeColor,'active-color-rune')}</span>`:''}${statusHTML()}</div>
       </div></div>
       <div class="table-notes">${crossbowHTML()}${strip?`<div class="action-strip" role="status" aria-live="polite">${strip}</div>`:''}${captionHTML()}</div>
@@ -1510,7 +1523,7 @@ function gameHTML(){
       ${lessonHTML()}
       ${hint?`<div class="turn-whisper" role="status">${hint}</div>`:''}
       ${quip?.player==='p0'?`<div class="human-quip">${quip.text}</div>`:''}
-      <div class="hand-frame"><span class="hand-overflow hand-overflow-start" aria-hidden="true"></span><div class="hand ${state.taki?.open?'taki-active':''} ${settings.playableHints?'hints':''}" data-hand-anchor role="group" aria-label="${en?`Your hand, ${cardCountLabel(shown.length)}`:toYou(`היד שלכם, ${cardCountLabel(shown.length)}`,`היד שלך, ${cardCountLabel(shown.length)}`)}">${handCards}</div><span class="hand-overflow hand-overflow-end" aria-hidden="true"></span></div>
+      <div class="hand-frame"><span class="hand-overflow hand-overflow-start" aria-hidden="true"></span><div class="hand ${state.taki?.open?'taki-active':''} ${settings.playableHints?'hints':''}" data-hand-anchor role="group" aria-label="${en?`Your hand, ${cardCountLabel(shown.length)}`:toYou(`היד שלכם, ${cardCountLabel(shown.length)}`,`היד שלך, ${cardCountLabel(shown.length)}`)}">${handCards}<div class="hand-keys" aria-hidden="true"></div></div><span class="hand-overflow hand-overflow-end" aria-hidden="true"></span></div>
     </footer>
     ${roundCallHTML()}${resultStageHTML()}
   </section>${choiceHTML()}${sheetHTML()}</main>`;
@@ -1856,6 +1869,8 @@ function layoutHand(){
   const {browse,overlap,tilt,rise}=calculateHandLayout({count,cardWidth,available,compact});
   hand.dataset.layout=browse?'browse':'fan';frame.classList.toggle('browsing',browse);
   cards.forEach((card,index)=>{const offset=index-(count-1)/2;card.style.setProperty('--overlap',`${overlap.toFixed(1)}px`);card.style.setProperty('--tilt',`${(offset*tilt).toFixed(2)}deg`);card.style.setProperty('--rise',`${(Math.abs(offset)**1.6*rise).toFixed(1)}px`);});
+  const row=hand.querySelector('.hand-keys');
+  if(row)row.innerHTML=cards.map((card,index)=>{const offset=index-(count-1)/2,{x,y}=keySpot({index,width:cardWidth,step:cardWidth+overlap,tilt:offset*tilt,rise:Math.abs(offset)**1.6*rise,last:index===count-1});return `<span style="left:${x.toFixed(1)}px;top:${y.toFixed(1)}px">${keyHTML(keyLabel(index+1),card.classList.contains('legal')?'':'is-quiet')}</span>`;}).join('');
   if(browse){
     frame.scrollLeft=Math.min(handScrollLeft,Math.max(0,frame.scrollWidth-frame.clientWidth));
     // Keep a newly drawn card in view instead of letting it land off-screen.
@@ -1980,7 +1995,26 @@ function closeOver(){
 }
 function closeSheet(){if(['sign','import'].includes(sheet)){closeOver();return;}const opener=sheet;forgetAsked=false;resetAsked=false;wantedStart=null;sheet=view==='game'&&['rules','settings'].includes(opener)?'pause':null;if(view==='home'){audioSystem.stopAmbience();audioSystem.stopMusic();}render();if(opener==='pause')resumeGameTimers();requestAnimationFrame(()=>root.querySelector(opener==='place'?'.place-door':`[data-open="${opener}"]`)?.focus({preventScroll:true}));}
 document.addEventListener('visibilitychange',()=>{if(document.hidden)pauseGameTimers();else if(view==='game'&&!sheet)resumeGameTimers();});
-document.addEventListener('keydown',event=>{if(!sheet)return;if(event.key==='Escape'){event.preventDefault();closeSheet();return;}if(event.key!=='Tab')return;const dialog=root.querySelector('[role="dialog"]');if(!dialog)return;const focusable=[...dialog.querySelectorAll('button:not([disabled]),input:not([disabled]),textarea,[tabindex]:not([tabindex="-1"])')];if(!focusable.length)return;const first=focusable[0],last=focusable.at(-1);if(event.shiftKey&&document.activeElement===first){event.preventDefault();last.focus();}else if(!event.shiftKey&&document.activeElement===last){event.preventDefault();first.focus();}});
+// ── Keys (ui/keys.js says which). Everything here ends in a click on something you can see, so a key can never do
+// what a finger could not.
+const page=document.documentElement;if(looksLikeComputer(query=>matchMedia(query)))page.classList.add('has-keys');
+let handCursor=-1;
+function pressKey(event){
+  if(event.defaultPrevented||event.repeat||!event.code||typing(event.target))return;
+  if(!page.classList.contains('has-keys')){page.classList.add('has-keys');layoutHand();}
+  if(sheet||event.ctrlKey||event.metaKey||event.altKey)return;
+  const colours=root.querySelector('.color-choice'),slip=root.querySelector('.result-slip'),scope=colours||slip||root.querySelector('.talk-layer')||root.querySelector('.hand-area'),press=node=>{if(!node)return;event.preventDefault();node.click();};
+  if(event.key==='Escape'){if(!colours)press(root.querySelector(view==='game'?'[data-open="pause"]':'.back-button'));return;}
+  const hand=view==='game'&&!colours&&!slip?[...root.querySelectorAll('.hand > .card')]:[],step={ArrowRight:1,ArrowLeft:-1}[event.key];
+  if(step&&hand.length){event.preventDefault();const held=hand.indexOf(document.activeElement),from=held>=0?held:handCursor;handCursor=from<0?(step>0?0:hand.length-1):Math.max(0,Math.min(hand.length-1,from+step));hand[handCursor].focus();return;}
+  const number=keyNumber(event);
+  if(number){if(hand.length)handCursor=Math.min(number,hand.length)-1;press(hand.length?hand[number-1]:scope?.querySelector(`[data-key="${number}"]`));return;}
+  // A button that holds the focus already answers to Space.
+  if(event.code!=='Space'||document.activeElement?.closest?.('button,a,summary,input'))return;
+  press(slip?slip.querySelector('.primary-button'):view==='talk'?scope?.querySelector('[data-key="space"]'):hand.length?root.querySelector('[data-close-taki]')||root.querySelector('[data-draw]'):null);
+}
+document.addEventListener('keydown',pressKey);
+document.addEventListener('keydown',event=>{if(!sheet||event.defaultPrevented)return;if(event.key==='Escape'){event.preventDefault();closeSheet();return;}if(event.key!=='Tab')return;const dialog=root.querySelector('[role="dialog"]');if(!dialog)return;const focusable=[...dialog.querySelectorAll('button:not([disabled]),input:not([disabled]),textarea,[tabindex]:not([tabindex="-1"])')];if(!focusable.length)return;const first=focusable[0],last=focusable.at(-1);if(event.shiftKey&&document.activeElement===first){event.preventDefault();last.focus();}else if(!event.shiftKey&&document.activeElement===last){event.preventDefault();first.focus();}});
 
 if('serviceWorker'in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
 function registerWebMCP(){const context=document.modelContext;if(!context?.registerTool)return;try{void Promise.resolve(context.registerTool({name:'read_game_state',title:'Read RUNES game',description:'Read the current RUNES match status.',inputSchema:{type:'object',properties:{},additionalProperties:false},annotations:{readOnlyHint:true,untrustedContentHint:false},execute(){return session?{mode:session.mode,phase:session.phase,round:session.round,totalRounds:session.totalRounds,suddenDeath:session.suddenDeath,scores:session.scores,currentPlayer:currentPlayer(state).name,activeColor:state.activeColor,humanCardCount:state.players[0].hand.length,opponents:state.players.slice(1).map(p=>({name:p.name,cardCount:p.hand.length}))}:{phase:'home'};}})).catch(()=>{});}catch{}}
@@ -2146,7 +2180,7 @@ document.addEventListener('visibilitychange',()=>{
 });
 window.addEventListener('pagehide',()=>{flushPendingAction();persist();suspendAudio();});
 let handLayoutFrame=0;
-window.addEventListener('resize',()=>{cancelAnimationFrame(handLayoutFrame);handLayoutFrame=requestAnimationFrame(()=>{layoutHand();fitNames();});},{passive:true});
+window.addEventListener('resize',()=>{cancelAnimationFrame(handLayoutFrame);handLayoutFrame=requestAnimationFrame(()=>{layoutHand();fitNames();if(view==='talk')scrollTalk({still:true});});},{passive:true});
 // Names are fitted with the real typeface: measure again once the web fonts have arrived.
 document.fonts?.ready?.then(()=>fitNames());
 // Warm the card-face artwork so masked SVGs never paint blank on first use.
