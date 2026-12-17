@@ -114,7 +114,7 @@ match_loss_knowing_smile: I saw. I had been angry for some winters, alone. It wa
 ? won
 interesting_choice: You turned where I would have gone straight on. Why? ¦ פניתם במקום שבו הייתי ממשיך ישר. למה?
 - Instinct. ¦ אינסטינקט.
-  close_observation: That is what we call a sign before we have washed it. ¦ ככה קוראים לסימן לפני ששטפו אותו.
+  close_observation: Instinct is a sign you have not read yet. ¦ אינסטינקט הוא סימן שעוד לא קראתם.
 - I counted the cards. ¦ ספרתי את הקלפים.
   dry_amusement: Counting. How direct. I will tell the stone to look away. ¦ לספור. כמה ישיר. אגיד לאבן להסתכל הצידה.
 @match kesh_m_lost
