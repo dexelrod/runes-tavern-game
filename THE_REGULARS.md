@@ -33,5 +33,9 @@ New fields in the living record: `aways`, `talks`, `told`, `said`, `lastTalk`, `
 Versions are unchanged: older saves and codes open with these empty, and older versions of the game ignore them.
 
 ## Adding to it
+Choose a face by looking at the picture, not by its name: the names come from moments in a match. Ragna's `dont_distract_me`, `noise_fury`,
+`yelling_at_tavern` and `sit_down` are all full shouts, and `judging_wager`, `round_win_too_easy` and `match_win_rematch` are scowls. Her warm ones are
+`enjoying_challenge`, `more_like_it`, `round_win` and `match_loss_energized`.
+
 Add an entry to a script. `npm test` checks faces, both languages, lengths, conditions, references and Hebrew that genders the player,
 and plays hundreds of evenings to make sure every story can be finished and nothing repeats.

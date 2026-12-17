@@ -5,7 +5,7 @@ export default `
 @event six => bramm ragna
 hedda/amused: Bramm and Ragna played six games yesterday. She won all of them, and he hasn’t stopped complaining. ¦ בראם וראגנה שיחקו אתמול שישה משחקים. היא ניצחה בכולם, והוא לא מפסיק להתלונן.
 bramm/15_defensive_excuse: She was lucky. Six times. It happens. ¦ היה לה מזל. שש פעמים. קורה.
-ragna/round_win_too_easy: When he loses, it’s luck. When he wins, it’s talent. I don’t mind. He’s fun to play. ¦ כשהוא מפסיד זה מזל. כשהוא מנצח זה כישרון. לא אכפת לי. כיף לשחק מולו.
+ragna/enjoying_challenge: When he loses, it’s luck. When he wins, it’s talent. I don’t mind. He’s fun to play. ¦ כשהוא מפסיד זה מזל. כשהוא מנצח זה כישרון. לא אכפת לי. כיף לשחק מולו.
 truth/laughing: It was five. She let him win one, and he knows. Neither of them will ever say so. ¦ זה היה חמש. היא נתנה לו לנצח באחד, והוא יודע. אף אחד מהם לא יגיד את זה.
 
 @event soup => edrin kesh

@@ -150,7 +150,7 @@ export default `
 @quiet bramm_q2
 16_rules_lawyer: You know what I hate? Shields. Unless they’re mine. ¦ יש דבר אחד שאני שונא. מגנים. חוץ משלי.
 @quiet bramm_q3
-05_impatient: This is all right, this. Just sitting. ¦ זה דווקא נחמד ככה. סתם לשבת.
+34_drinking_relaxed: This is all right, this. Just sitting. ¦ זה דווקא נחמד ככה. סתם לשבת.
 @bye bramm_b1
 25_victory_to_tavern: Off you go, then. Tell people you met me. ¦ טוב, להתראות. אפשר לספר לאנשים שפגשת אותי.
 @bye bramm_b2

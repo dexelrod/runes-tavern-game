@@ -68,9 +68,9 @@ export const GREETINGS=Object.freeze({
     ['ragna_walkout','commanding_start','You left in the middle last time. Let’s finish this one.','הלכת באמצע בפעם הקודמת. את זה מסיימים.',c=>c.walkout,5],
     ['ragna_away','impatient_focus','There you are! I’ve missed having a proper opponent.','הנה, חזרת! היה חסר לי פה יריב רציני.',away,3],
     ['ragna_long','match_loss_respect','You’re alive! We were starting to wonder.','חזרת! כבר התחלנו לדאוג.',longAway,5],
-    ['ragna_gorvan','match_win_rematch','Gorvan beat you? He does that to me too. Then he says something nice. It’s awful.','גורבן ניצח אותך? גם אותי הוא מנצח. ואז הוא אומר משהו נחמד. זה נורא.',c=>c.beatenBy('gorvan'),4],
-    ['ragna_bramm','round_win_too_easy','You beat Bramm! He told me he let you. Nobody believed him.','ניצחת את בראם! הוא אמר לי שהוא נתן לך. אף אחד לא האמין לו.',c=>c.beat('bramm'),4],
-    ['ragna_strikes','keep_up','You save your Curses for when someone’s nearly out. It’s a good habit. Annoying, but good.','הקללות שלך מגיעות בדיוק כשמישהו כמעט מסיים. הרגל טוב. מעצבן, אבל טוב.',c=>c.habit.strikesLate,3],
+    ['ragna_gorvan','match_loss_respect','Gorvan beat you? He does that to me too. Then he says something nice. It’s awful.','גורבן ניצח אותך? גם אותי הוא מנצח. ואז הוא אומר משהו נחמד. זה נורא.',c=>c.beatenBy('gorvan'),4],
+    ['ragna_bramm','match_loss_energized','You beat Bramm! He told me he let you. Nobody believed him.','ניצחת את בראם! הוא אמר לי שהוא נתן לך. אף אחד לא האמין לו.',c=>c.beat('bramm'),4],
+    ['ragna_strikes','match_loss_respect','You save your Curses for when someone’s nearly out. It’s a good habit. Annoying, but good.','הקללות שלך מגיעות בדיוק כשמישהו כמעט מסיים. הרגל טוב. מעצבן, אבל טוב.',c=>c.habit.strikesLate,3],
     ['ragna_quick','more_like_it','You play fast. Good. I hate waiting.','התורות שלך מהירים. טוב. אני שונאת לחכות.',c=>c.habit.quick,3]
   ],
   kesh:[
@@ -185,12 +185,12 @@ export const MOMENTS=Object.freeze({
     ['ragna_i_haul','strong_move_satisfied','{n} cards! Come on, you can handle it.','{n} קלפים! קדימה, זה לא נורא.',c=>c.k==='i_haul',2],
     ['ragna_you_haul','match_loss_energized','{n}! Finally, someone who hits back!','{n}! הא! סוף סוף מישהו שמחזיר!',c=>c.k==='you_haul',2],
     ['ragna_you_returned','enjoying_challenge','My own Curse! That’s so annoying!','הקללה שלי! איזה עצבים!',c=>c.k==='you_returned',3],
-    ['ragna_i_returned','round_win_too_easy','No, thank you! You have it!','לא, תודה! זה שלך!',c=>c.k==='i_returned',3],
+    ['ragna_i_returned','enjoying_challenge','No, thank you! You have it!','לא, תודה! זה שלך!',c=>c.k==='i_returned',3],
     ['ragna_saw_sweep','impressed_good_move','That’s how you use a Crossbow!','ככה משתמשים בקשת!',c=>c.k==='saw_sweep',2],
     ['ragna_i_denied','finish_strong','Not yet! I’m not finished with you.','עוד לא! עוד לא גמרתי איתך.',c=>c.k==='i_denied',2],
     ['ragna_you_denied','angry_at_self','One card! I had one card!','קלף אחד! נשאר לי קלף אחד!',c=>c.k==='you_denied',2],
     ['ragna_escape','match_loss_respect','How are you not losing? A minute ago you had no chance!','איך זה לא הפסד? לפני דקה לא היה לך סיכוי!',c=>c.k==='saw_escape',2],
-    ['ragna_i_grudge','double_it','Three Curses. It’s a compliment. I only do that to good players.','שלוש קללות. זאת מחמאה. אני עושה את זה רק לשחקנים טובים.',c=>c.k==='i_grudge',2],
+    ['ragna_i_grudge','enjoying_challenge','Three Curses. It’s a compliment. I only do that to good players.','שלוש קללות. זאת מחמאה. אני עושה את זה רק לשחקנים טובים.',c=>c.k==='i_grudge',2],
     ['ragna_you_grudge','game_gets_interesting','Three times! All right, now it’s on.','שלוש פעמים! טוב, עכשיו זה מתחיל.',c=>c.k==='you_grudge',2],
     ['ragna_saw_crowned','forced_draw_angry','A King! I really thought I had you.','מלך! הייתי בטוחה שתפסתי אותך.',c=>c.k==='you_crowned',2]
   ],
@@ -266,11 +266,11 @@ export const PARTINGS=Object.freeze({
   ragna:[
     ['ragna_p_first','match_loss_respect','Your first win against me. You earned it. Enjoy it.','הניצחון הראשון שלך מולי. הגיע לך. כדאי ליהנות מזה.',c=>c.page('first_win'),6],
     ['ragna_p_broken','match_loss_energized','There you are! I was waiting for you to win one.','הנה זה! חיכיתי שזה יקרה.',c=>c.page('streak_broken'),6],
-    ['ragna_p_revenge','match_win_rematch','Finally! Do you know how long I’ve been trying to do that?','סוף סוף! יש לך מושג כמה זמן אני מנסה?',c=>c.page('streak_ended'),6],
+    ['ragna_p_revenge','match_loss_energized','Finally! Do you know how long I’ve been trying to do that?','סוף סוף! יש לך מושג כמה זמן אני מנסה?',c=>c.page('streak_ended'),6],
     ['ragna_p_close','match_win_good_fight','That was so close! Again. Higher stakes.','זה היה כל כך צמוד! עוד פעם. בהימור גבוה יותר.',c=>c.margin<=3,5],
     ['ragna_p_comeback','enjoying_challenge','You were finished, and you kept going. That’s the kind of opponent I like.','זה כבר היה אבוד, ולא ויתרת. כאלה יריבים אני אוהבת.',c=>c.won&&c.kind==='comeback',5],
     ['ragna_p_lost','match_loss_fair_enough','Take the gold. I’ll win it back.','הזהב שלך. אני עוד אזכה בו בחזרה.',c=>c.won,1],
-    ['ragna_p_won','round_win_more_gold','Good fight! Come back and try again.','קרב טוב! לחזור ולנסות שוב.',c=>c.theirs,1]
+    ['ragna_p_won','match_win_good_fight','Good fight! Come back and try again.','קרב טוב! לחזור ולנסות שוב.',c=>c.theirs,1]
   ],
   kesh:[
     ['kesh_p_first','match_loss_knowing_smile','The first one you have taken from me. I will remember it.','הניצחון הראשון שלך מולי. אני אזכור אותו.',c=>c.page('first_win'),5],
@@ -366,7 +366,7 @@ export const SCENES=Object.freeze([
   {id:'s_kesh_hunter_quiet',cast:['kesh','bounty_hunter'],when:c=>c.nights('kesh','bounty_hunter')>=2,lines:[['kesh','watching_fire','You never say much. I find it restful.','אתה אף פעם לא מדבר הרבה. זה מרגיע אותי.'],['bounty_hunter','neutral','Most people find it worrying.','רוב האנשים נלחצים מזה.',1100],['kesh','close_observation','Most people are not used to quiet.','רוב האנשים לא רגילים לשקט.',900],['bounty_hunter','approval','…I’ll take that as a compliment.','…אקח את זה כמחמאה.',900]]},
   {id:'s_ragna_veyra_old',cast:['ragna','veyra'],when:c=>c.nights('ragna','veyra')>=2,lines:[['ragna','commanding_start','You’re still writing about us?','את עדיין כותבת עלינו?'],['veyra','amused','Sometimes. You’re good to write about.','לפעמים. טוב לכתוב עלייך.',800],['ragna','judging_wager','Is it nice?','זה לטובה?',600]]},
   // About you, when the table already knows you.
-  {id:'s_champion',cast:['edrin','ragna'],when:c=>c.tavernWon&&c.lastTavernWon,lines:[['ragna','commanding_start','Here’s our champion! Make some room.','האליפות הגיעה לשולחן! לפנות מקום.'],['edrin','looking_for_drink','Congratulations. I was cheering for you, I think.','ברכות. נדמה לי שהייתי בעד הניצחון הזה.',900]]},
+  {id:'s_champion',cast:['edrin','ragna'],when:c=>c.tavernWon&&c.lastTavernWon,lines:[['ragna','match_loss_energized','Here’s our champion! Make some room.','האליפות הגיעה לשולחן! לפנות מקום.'],['edrin','looking_for_drink','Congratulations. I was cheering for you, I think.','ברכות. נדמה לי שהייתי בעד הניצחון הזה.',900]]},
   {id:'s_champion_bramm',cast:['bramm','bounty_hunter'],when:c=>c.tavernWon&&c.lastTavernWon,lines:[['bramm','09_irritated_lucky','One Tavern Match. It’s only one Tavern Match.','משחק פונדק אחד. זה רק משחק פונדק אחד.'],['bounty_hunter','neutral','You’d have told everyone.','אתה היית מספר לכולם.',1000]],also:c=>c.tavernWins===1&&!c.of('bramm').titles},
   {id:'s_away',cast:['gorvan','bramm'],when:c=>c.days>=7,lines:[['bramm','02_intro_boast','Look who’s back!','איזו הפתעה!'],['gorvan','pleasant','We are glad to see you. He has been asking after you.','טוב לראות אותך. הוא שאל איפה היית.',900],['bramm','13_dont_say_anything','I asked once.','שאלתי פעם אחת.',400]]},
   {id:'s_away_kesh',cast:['kesh','ragna'],when:c=>c.days>=7,lines:[['kesh','expected_result','You have been missed here.','התגעגענו כאן.'],['ragna','impatient_focus','It was very quiet. I didn’t like it.','היה שקט מאוד. לא אהבתי את זה.',600],['kesh','dry_amusement','I did, a little. But welcome back.','אני דווקא קצת אהבתי. אבל טוב שחזרת.',900]]},

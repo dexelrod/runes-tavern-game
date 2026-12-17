@@ -2,7 +2,7 @@
 export default `
 @hello ragna_h_first
 ? !met
-judging_wager: A new face! Good. I’m Ragna. Sit down, I was getting bored. ¦ פנים חדשות! יופי. אני ראגנה. יש מקום, כבר התחיל להיות לי משעמם.
+game_gets_interesting: A new face! Good. I’m Ragna. Sit down, I was getting bored. ¦ פנים חדשות! יופי. אני ראגנה. יש מקום, כבר התחיל להיות לי משעמם.
 @hello ragna_h_any
 default_focused: No cards? All right. Then tell me something interesting. ¦ בלי קלפים? בסדר. אז אני רוצה לשמוע משהו מעניין.
 @hello ragna_h_any2
@@ -25,9 +25,9 @@ enjoying_challenge: Somebody’s drinking out of my horn again. I don’t mind a
 default_focused: Stennhall, in the Frostland. Go north until you regret it, then go a bit further. ¦ סְטֶנְהול, בארץ הכפור. נוסעים צפונה עד שמתחרטים, ואז עוד קצת.
 calm_after_outburst: One long hall, one fire, sixty people all talking at once. If you wanted the salt, you had to shout. ¦ אולם אחד ארוך, אש אחת, שישים איש שמדברים ביחד. מי שרצה מלח היה צריך לצעוק.
 - That explains a lot. ¦ זה מסביר הרבה.
-  round_win_too_easy: Yes! People think I’m angry. I’m usually just from a big family. ¦ כן! אנשים חושבים שאני כועסת. אני פשוט ממשפחה גדולה.
+  match_loss_energized: Yes! People think I’m angry. I’m usually just from a big family. ¦ כן! אנשים חושבים שאני כועסת. אני פשוט ממשפחה גדולה.
 - Why did you leave? ¦ למה עזבת? =left:asked
-  judging_wager: I was looking for something. I found it, and now it’s complicated. ¦ חיפשתי משהו. מצאתי, ועכשיו זה מסובך.
+  recovering_focus: I was looking for something. I found it, and now it’s complicated. ¦ חיפשתי משהו. מצאתי, ועכשיו זה מסובך.
 - Do you miss it? ¦ יש לך געגועים הביתה?
   recovering_focus: At night, yes. It’s too quiet to sleep here. ¦ בלילה, כן. שקט פה מדי בשביל לישון.
 * From Stennhall in the Frostland: one fire, sixty people, everybody shouting for the salt. ¦ מסטנהול שבארץ הכפור: אש אחת, שישים איש, וכולם צועקים שיעבירו את המלח.
@@ -35,10 +35,10 @@ calm_after_outburst: One long hall, one fire, sixty people all talking at once. 
 @topic ragna_stakes
 ? heard:ragna_about cards:1
 > Why do you always raise the stakes? ¦ למה את תמיד מעלה את ההימור?
-double_it: Because it’s more fun. ¦ כי זה יותר כיף.
+enjoying_challenge: Because it’s more fun. ¦ כי זה יותר כיף.
 focus_self: And because I was careful once, and I’ve regretted it since. ¦ וכי פעם אחת נזהרתי, ומאז אני מתחרטת על זה.
 - What happened? ¦ מה קרה? =stakes:asked
-  dont_distract_me: Not tonight. Buy me a drink one day and I’ll tell you. ¦ לא הערב. אולי יום אחד, על כוס משקה, אספר.
+  recovering_focus: Not tonight. Buy me a drink one day and I’ll tell you. ¦ לא הערב. אולי יום אחד, על כוס משקה, אספר.
 - Fair enough. ¦ הבנתי.
   round_loss_respect: Thank you. I’ll tell you one day. ¦ תודה. יום אחד אספר.
 
@@ -51,7 +51,7 @@ angry_at_self: There was a fight waiting on the other side. He needed all of us,
 - Did he die? ¦ הוא מת?
   recovering_focus: Torvi? No. He came back with nine people, walked past me, and didn’t say a word. I’d rather he’d shouted. ¦ טוֹרְבִי? לא. הוא חזר עם תשעה אנשים, עבר לידי ולא אמר מילה. העדפתי שיצעק.
 - You couldn’t have known. ¦ לא יכולת לדעת. =river:kind
-  judging_wager: That’s what everyone says. It’s even true. It doesn’t help much. ¦ ככה כולם אומרים. זה אפילו נכון. זה לא ממש עוזר.
+  recovering_focus: That’s what everyone says. It’s even true. It doesn’t help much. ¦ ככה כולם אומרים. זה אפילו נכון. זה לא ממש עוזר.
 - So now you bet everything. ¦ אז עכשיו את שמה הכול. =river:all
   commanding_start: Yes. If I’m going to lose, I want to know I didn’t keep anything back. ¦ כן. אם אני כבר מפסידה, לפחות שאדע שלא שמרתי כלום בצד.
 * At a winter crossing she held half her people back to be safe. Her brother Torvi needed all of them. ¦ בחציית נהר בחורף היא השאירה חצי מהאנשים מאחור, ליתר ביטחון. אחיה טורבי היה צריך את כולם.
@@ -59,11 +59,11 @@ angry_at_self: There was a fight waiting on the other side. He needed all of us,
 @topic ragna_s4 story
 ? after:ragna_s3
 > What did you come here to find? ¦ מה חיפשת כשבאת לכאן?
-judging_wager: Behind the bar, third shelf. There’s a drinking horn. ¦ מאחורי הבר, במדף השלישי. יש שם קרן שתייה.
+calm_after_outburst: Behind the bar, third shelf. There’s a drinking horn. ¦ מאחורי הבר, במדף השלישי. יש שם קרן שתייה.
 focus_self: It belongs to Stennhall. Torvi took it when he left, and sold it here for a pair of boots. ¦ היא שייכת לסטנהול. טורבי לקח אותה כשעזב, ומכר אותה כאן תמורת זוג מגפיים.
 focus_self: My grandmother drank from that horn. Now Bramm does. ¦ סבתא שלי שתתה מהקרן הזאת. עכשיו בראם שותה ממנה.
 - You could ask Hedda for it. ¦ אפשר לבקש אותה מהֶדָה.
-  noise_fury: She offered. For nothing, just like that. I couldn’t take it. ¦ היא הציעה. ככה, בחינם. לא יכולתי לקחת.
+  angry_at_self: She offered. For nothing, just like that. I couldn’t take it. ¦ היא הציעה. ככה, בחינם. לא יכולתי לקחת.
   judging_wager: I lost it by being careful. I want to win it back properly. ¦ איבדתי אותה כי נזהרתי. אני רוצה לזכות בה בחזרה כמו שצריך.
 - Hedda doesn’t play. ¦ הֶדָה לא משחקת.
   recovering_focus: I know. I’ve known for three winters. I didn’t say it was a good plan. ¦ אני יודעת. כבר שלושה חורפים. לא אמרתי שזאת תוכנית טובה.
@@ -73,12 +73,12 @@ focus_self: My grandmother drank from that horn. Now Bramm does. ¦ סבתא ש�
 ? after:ragna_s4 heard:hedda_horn
 > I spoke to Hedda about the horn. ¦ דיברתי עם הֶדָה על הקרן.
 commanding_start: You did what? ¦ מה עשית?
-judging_wager: All right. What did she say? ¦ טוב. מה היא אמרה?
+match_loss_respect: All right. What did she say? ¦ טוב. מה היא אמרה?
 - She says Torvi asked after you. ¦ היא אומרת שטורבי שאל עלייך. =torvi:told
   recovering_focus: Did he? What did he ask? ¦ באמת? מה הוא שאל?
   calm_after_outburst: “Is she eating?” …That’s him. He was never going to say more than that. It’s enough. ¦ ״היא אוכלת?״ …זה הוא. יותר מזה הוא לא היה אומר בחיים. זה מספיק.
 - She says it was worth a hundred pairs of boots. ¦ היא אומרת שהקרן שווה מאה זוגות מגפיים. =torvi:boots
-  round_win_too_easy: A hundred? And he took one? He knows how to bargain better than anyone. ¦ מאה? והוא לקח אחד? הוא יודע להתמקח יותר טוב מכולם.
+  more_like_it: A hundred? And he took one? He knows how to bargain better than anyone. ¦ מאה? והוא לקח אחד? הוא יודע להתמקח יותר טוב מכולם.
   recovering_focus: So he wasn’t selling it. He left it where I’d come and find it. ¦ אז הוא לא באמת מכר אותה. הוא השאיר אותה במקום שבו אמצא אותה.
 * Torvi left the horn where she would find it, and asked Hedda if his sister was eating. ¦ טורבי השאיר את הקרן במקום שבו היא תמצא אותה, ושאל את הֶדָה אם אחותו אוכלת.
 
@@ -91,21 +91,21 @@ match_win_good_fight: That’s what it’s for. It isn’t lost. It’s working.
 - Then you’ve won it. ¦ אז זכית בה. =horn:won
   match_loss_respect: Maybe I have. I hadn’t thought of it that way. ¦ אולי באמת. לא חשבתי על זה ככה.
 - And Torvi? ¦ ומה עם טורבי? =horn:torvi
-  judging_wager: I wrote to him. One line: “I’m eating. Come and play cards.” ¦ כתבתי לו. שורה אחת: ״אני אוכלת. בוא לשחק קלפים.״
+  round_win: I wrote to him. One line: “I’m eating. Come and play cards.” ¦ כתבתי לו. שורה אחת: ״אני אוכלת. בוא לשחק קלפים.״
 * The horn stays behind Hedda’s bar. “It isn’t lost. It’s working.” ¦ הקרן נשארת מאחורי הבר של הֶדָה. ״היא לא אבודה. היא עובדת.״
 
 @topic ragna_after story
 ? after:ragna_s6
 > Any word from Torvi? ¦ יש משהו מטורבי?
-round_win_too_easy: He sent a parcel. No letter, just a bag of salt. It’s what we used to shout for at dinner. …I kept the bag. ¦ הוא שלח חבילה. בלי מכתב, רק שק מלח. זה מה שהיינו צועקים עליו בארוחות. …שמרתי את השק.
+match_win_good_fight: He sent a parcel. No letter, just a bag of salt. It’s what we used to shout for at dinner. …I kept the bag. ¦ הוא שלח חבילה. בלי מכתב, רק שק מלח. זה מה שהיינו צועקים עליו בארוחות. …שמרתי את השק.
 
 @topic ragna_bramm
 > Do you like Bramm? ¦ את מחבבת את בראם?
-round_win_too_easy: He makes a lot of noise, and then he walks the cook home when it’s icy. I like him very much. Don’t tell him. ¦ הוא עושה המון רעש, ואז מלווה את הטבח הביתה כשיש קרח בחוץ. אני מחבבת אותו מאוד. רק שלא ידע.
+more_like_it: He makes a lot of noise, and then he walks the cook home when it’s icy. I like him very much. Don’t tell him. ¦ הוא עושה המון רעש, ואז מלווה את הטבח הביתה כשיש קרח בחוץ. אני מחבבת אותו מאוד. רק שלא ידע.
 @topic ragna_hunter
 > What about the Bounty Hunter? ¦ ומה עם צייד הראשים?
-judging_wager: He checks the door, then the window, and then he sits. Every night. ¦ הוא בודק את הדלת, אחר כך את החלון, ורק אז מתיישב. כל ערב.
-keep_up: I used to think he was looking for someone. Now I think he’s worried someone is looking for him. ¦ פעם חשבתי שהוא מחפש מישהו. היום נדמה לי שהוא חושש שמישהו מחפש אותו.
+calm_after_outburst: He checks the door, then the window, and then he sits. Every night. ¦ הוא בודק את הדלת, אחר כך את החלון, ורק אז מתיישב. כל ערב.
+recovering_focus: I used to think he was looking for someone. Now I think he’s worried someone is looking for him. ¦ פעם חשבתי שהוא מחפש מישהו. היום נדמה לי שהוא חושש שמישהו מחפש אותו.
 @topic ragna_kesh
 > Kesh seems to like sitting near you. ¦ נראה שקֶשׁ אוהב לשבת לידך.
 calm_after_outburst: He says I’m warm. I thought it was a compliment. Then he moved his chair closer and I realised he was just cold. ¦ הוא אומר שאני חמה. חשבתי שזאת מחמאה. אז הוא קירב את הכיסא, והבנתי שפשוט קר לו.
@@ -113,7 +113,7 @@ calm_after_outburst: He says I’m warm. I thought it was a compliment. Then he 
 @topic ragna_river_back
 ? after:ragna_s3 said:river=all
 > Do you ever hold anything back now? ¦ את שומרת משהו בצד היום?
-judging_wager: One coin, in my boot, for the road home. You’re the only one who knows. ¦ מטבע אחד, במגף, בשביל הדרך הביתה. זה סוד בינינו.
+more_like_it: One coin, in my boot, for the road home. You’re the only one who knows. ¦ מטבע אחד, במגף, בשביל הדרך הביתה. זה סוד בינינו.
 
 @match ragna_m_won
 ? won
@@ -123,10 +123,10 @@ enjoying_challenge: You beat me, and you did it well. Where did you learn to pla
 - I got lucky. ¦ היה לי מזל.
   match_loss_fair_enough: Some of it, maybe. You still had to play the cards. Take the win. ¦ אולי קצת. עדיין היה צריך לשחק את הקלפים. הניצחון הזה שלך.
 - Was something on your mind? ¦ משהו הטריד אותך?
-  judging_wager: A little. It’s no excuse. But thank you for asking. ¦ קצת. זה לא תירוץ. אבל תודה ששאלת.
+  match_loss_fair_enough: A little. It’s no excuse. But thank you for asking. ¦ קצת. זה לא תירוץ. אבל תודה ששאלת.
 @match ragna_m_lost
 ? lost
-match_win_rematch: I won, but you didn’t bore me. That’s worth something. ¦ ניצחתי, אבל לא היה לי משעמם מולך לרגע. זה שווה משהו.
+more_like_it: I won, but you didn’t bore me. That’s worth something. ¦ ניצחתי, אבל לא היה לי משעמם מולך לרגע. זה שווה משהו.
 - I was too careful. ¦ נזהרתי יותר מדי.
   more_like_it: I know how that feels. Next time, take the risk and see. ¦ אני מכירה את זה. בפעם הבאה שווה לקחת סיכון ולראות.
 - I’ll get you next time. ¦ בפעם הבאה אנצח אותך.
@@ -139,21 +139,21 @@ calm_after_outburst: At home it was never this quiet. I’m starting to like it.
 @quiet ragna_q3
 eyes_on_table: My feet hurt. I’m not moving for at least an hour. ¦ כואבות לי הרגליים. אני לא זזה מפה לפחות שעה.
 @bye ragna_b1
-keep_up: Go on, then. Eat something before you sleep. ¦ טוב, להתראות. לא ללכת לישון בלי לאכול משהו.
+match_loss_respect: Go on, then. Eat something before you sleep. ¦ טוב, להתראות. לא ללכת לישון בלי לאכול משהו.
 @bye ragna_b2
-commanding_start: See you soon. Bring a good story next time. ¦ נתראה בקרוב. בפעם הבאה אני רוצה סיפור טוב.
+enjoying_challenge: See you soon. Bring a good story next time. ¦ נתראה בקרוב. בפעם הבאה אני רוצה סיפור טוב.
 
 @rep cursebringer
 match_loss_respect: The Cursebringer. Not a bad name to have. ¦ ״קללה מהלכת״. כינוי לא רע בכלל.
 enjoying_challenge: Just remember I throw them back. ¦ רק כדאי לזכור שאני מחזירה.
 @rep unbroken
-judging_wager: “The Unbroken.” I’d like to be the one who ends that. No offence. ¦ ״בלי סדק״. אני רוצה להיות זאת ששוברת את הרצף הזה. בלי להיעלב.
+game_gets_interesting: “The Unbroken.” I’d like to be the one who ends that. No offence. ¦ ״בלי סדק״. אני רוצה להיות זאת ששוברת את הרצף הזה. בלי להיעלב.
 @rep generous
 calm_after_outburst: At Stennhall, the one who buys the drinks gets the seat by the fire. You’ve earned it. ¦ בסטנהול, מי שמזמין לכולם מקבל את המקום ליד האש. הוא מגיע לך.
 @rep wanderer
 round_loss_respect: My brother’s a wanderer too. I worry, and then I’m pleased to see him. So. I’m pleased to see you. ¦ גם אח שלי ״רוח דרכים״. אני דואגת, ואז שמחה כשהוא חוזר. אז טוב שחזרת.
 @rep problem
-round_win_too_easy: “Bramm’s Problem”! I started that one. I’m very proud of it. ¦ ״הבעיה של בראם״! אני המצאתי את זה. אני גאה בזה מאוד.
+round_win: “Bramm’s Problem”! I started that one. I’m very proud of it. ¦ ״הבעיה של בראם״! אני המצאתי את זה. אני גאה בזה מאוד.
 @rep patient
 impatient_focus: The Patient One. I wish I had that. I’m always halfway through my turn before it starts. ¦ ״סבלנות של אבן״. הלוואי עליי. אני תמיד כבר באמצע התור לפני שהוא מתחיל.
 @rep cork
@@ -177,9 +177,9 @@ focus_self: The Good Ear. It’s true. I’ve told you more than I meant to. ¦ 
   match_loss_respect: So was I, a little. It’s no fun otherwise. ¦ גם אני, קצת. אחרת זה לא כיף.
 @slip ragna_sl1 lost
 - Again. ¦ שוב.
-  match_win_rematch: That’s what I like to hear! ¦ את זה אני אוהבת לשמוע!
+  match_loss_energized: That’s what I like to hear! ¦ את זה אני אוהבת לשמוע!
 - I played it too safe. ¦ שיחקתי זהיר מדי.
   focus_self: Then don’t, next time. Believe me, it’s the careful ones you regret. ¦ אז בפעם הבאה לא. אני יודעת מניסיון, על הזהירות מתחרטים.
 - You’re scary when you play. ¦ את מפחידה כשאת משחקת.
-  round_win_too_easy: Really? Thank you! ¦ באמת? תודה!
+  player_one_card_pleased: Really? Thank you! ¦ באמת? תודה!
 `;

@@ -1,6 +1,6 @@
 // RUNES service worker. Bump CACHE (and the ?v= query in index.html) on every publish.
-const CACHE = 'runes-v134';
-const ASSET_VERSION = '134';
+const CACHE = 'runes-v135';
+const ASSET_VERSION = '135';
 // The players' portraits never change under the same name, so they keep a cache of their own: a new version
 // of the game does not throw them away. They are fetched when somebody opens the box of portraits, not at
 // install. Raise the number only if a picture is replaced.

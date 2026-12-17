@@ -127,3 +127,7 @@ test('the whole tavern works offline, and the cards know nothing of it',()=>{
   for(const file of ['game-engine/engine.js','game-engine/match.js','game-ai/bot.js','game-ai/veteran.js'])assert.doesNotMatch(read(file),/talk\//,file);
   for(const file of ['talk/script.js','talk/engine.js','talk/reputation.js'])assert.doesNotMatch(read(file),/fetch\(|XMLHttp|WebSocket/);
 });
+
+test('nobody shouts in a quiet conversation: Ragna’s four shouting portraits stay at the table',()=>{
+  const shouts=['dont_distract_me','noise_fury','yelling_at_tavern','sit_down'];for(const entry of SCRIPTS.ragna)for(const beat of beatsOf(entry))assert.ok(!shouts.includes(beat.face),`${entry.id}: ${beat.en}`);
+});

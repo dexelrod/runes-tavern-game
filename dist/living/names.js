@@ -93,8 +93,8 @@ export const NAMING=Object.freeze({
     ['edrin_n_gone','edrin_one_card_confused','I had a name for you, I’m sure of it. Never mind. Hello.','אני בטוח שהיה לי שם בשבילך. לא משנה. שלום.',gone,7]
   ],
   ragna:[
-    ['ragna_n_self','commanding_start','“{you}”? So am I! Finally, someone with a good name.','״{you}״? גם אני! סוף סוף עוד שם טוב בשולחן.',self('ragna'),12],
-    ['ragna_n_regular','judging_wager','{you}? Like {other}? When I shout, you’ll both turn round.','{you}? כמו {other}? כשאצעק, שניכם תסתובבו.',regular('ragna'),11],
+    ['ragna_n_self','match_loss_energized','“{you}”? So am I! Finally, someone with a good name.','״{you}״? גם אני! סוף סוף עוד שם טוב בשולחן.',self('ragna'),12],
+    ['ragna_n_regular','enjoying_challenge','{you}? Like {other}? When I shout, you’ll both turn round.','{you}? כמו {other}? כשאצעק, שניכם תסתובבו.',regular('ragna'),11],
     ['ragna_n_grand','enjoying_challenge','“{you}”! That’s a lot to live up to. Let’s see.','״{you}״! שם כזה מחייב. נראה.',is('grand'),10],
     ['ragna_n_throwaway','enjoying_challenge','“{you}”? Fine, keep it a secret. I’ll get it out of you.','״{you}״? טוב, שיישאר סוד. אני עוד אגלה.',is('throwaway'),10],
     ['ragna_n_drink','match_loss_energized','“{you}”! I like you already.','״{you}״! זה כבר מוצא חן בעיניי.',is('drink'),10],
@@ -102,12 +102,12 @@ export const NAMING=Object.freeze({
     ['ragna_n_short','impressed_good_move','{you}. Short and strong. Easy to shout.','{you}. קצר וחזק. קל לצעוק.',is('short'),9],
     ['ragna_n_long','impatient_focus','“{you}”. At home somebody would have shortened that by now.','״{you}״. אצלנו בבית כבר היו מקצרים את זה.',is('long'),9],
     ['ragna_n_known','round_loss_respect','{you}. All these games, and I never asked your name. I should have.','{you}. כל כך הרבה משחקים, ואף פעם לא שאלתי לשמך. הייתי צריכה.',known,8],
-    ['ragna_n_new','commanding_start','{you}! Good name. I’m Ragna.','{you}! שם טוב. אני ראגנה.',first,7],
+    ['ragna_n_new','match_loss_energized','{you}! Good name. I’m Ragna.','{you}! שם טוב. אני ראגנה.',first,7],
     ['ragna_n_new2','wager_improved','{you}. Good. I like to know who I’m playing.','{you}. טוב. אני אוהבת לדעת מי משחק מולי.',first,7],
     ['ragna_n_back','more_like_it','{you}! There it is. I never got used to {old}.','{you}! הנה זה. אל {old} אף פעם לא התרגלתי.',back,14],
     ['ragna_n_many','noise_fury','Pick one! I can’t keep up!','רק אחד! אני לא עומדת בקצב!',many,13],
     ['ragna_n_re','judging_wager','{you}? What was wrong with {old}?','{you}? מה היה רע ב־{old}?',renamed,7],
-    ['ragna_n_re2','keep_up','{you} now? All right. I liked {old}, but I’ll manage.','עכשיו {you}? בסדר. אהבתי את {old}, אבל אסתדר.',renamed,7],
+    ['ragna_n_re2','match_loss_respect','{you} now? All right. I liked {old}, but I’ll manage.','עכשיו {you}? בסדר. אהבתי את {old}, אבל אסתדר.',renamed,7],
     ['ragna_n_gone','dont_make_it_easy','No name? Then what am I supposed to shout?','בלי שם? אז מה אני אמורה לצעוק?',gone,7]
   ],
   kesh:[
@@ -216,13 +216,13 @@ export const NAMED_GREETINGS=Object.freeze({
     ['edrin_copied','casual_acceptance','I hear you wrote it all down. That’s sensible. I should do that.','שמעתי שרשמת הכול. זה נבון. גם אני צריך.',copied,5]
   ],
   ragna:[
-    ['ragna_y_sit','commanding_start','{you}! Sit, I’ve been waiting for you!','{you}! יש מקום, חיכיתי לך!',you,2],
+    ['ragna_y_sit','enjoying_challenge','{you}! Sit, I’ve been waiting for you!','{you}! יש מקום, חיכיתי לך!',you,2],
     ['ragna_y_wager','wager_improved','{you}! Good. Now it’s worth raising the stakes.','{you}! יופי. עכשיו שווה להעלות את ההימור.',you,2],
     ['ragna_y_won','enjoying_challenge','{you}. You beat me last time. I’d like that back.','{you}. ניצחת אותי בפעם הקודמת. הגיע הזמן שאחזיר.',duelWon,2],
-    ['ragna_y_lost','match_win_rematch','{you}! You came back. I hoped you would.','{you}! חזרת. קיוויתי שזה יקרה.',duelLost,2],
+    ['ragna_y_lost','match_loss_energized','{you}! You came back. I hoped you would.','{you}! חזרת. קיוויתי שזה יקרה.',duelLost,2],
     ['ragna_y_away','impatient_focus','{you}! Where have you been? Sit, tell me everything.','{you}! איפה היית? יש מקום, אני רוצה לשמוע הכול.',away,3],
-    ['ragna_moved','commanding_start','You brought everything with you! Good. Now we can carry on.','הבאת איתך הכול! יופי. אפשר להמשיך.',moved,6],
-    ['ragna_copied','judging_wager','You wrote all our games down? Good. Don’t lose that.','רשמת את כל המשחקים שלנו? טוב. רק לא לאבד.',copied,5]
+    ['ragna_moved','enjoying_challenge','You brought everything with you! Good. Now we can carry on.','הבאת איתך הכול! יופי. אפשר להמשיך.',moved,6],
+    ['ragna_copied','match_loss_respect','You wrote all our games down? Good. Don’t lose that.','רשמת את כל המשחקים שלנו? טוב. רק לא לאבד.',copied,5]
   ],
   kesh:[
     ['kesh_y_door','intro_quiet_signs','{you}. I hoped it was you. Sit.','{you}. קיוויתי שזה מי שחשבתי. יש כאן מקום.',you,2],
