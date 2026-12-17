@@ -121,3 +121,6 @@ test('older saves open and pick up from what they hold; a code carries what got 
   const {ok,progress}=await readCode(await writeCode(gatherProgress({memory,purse:blankPurse(),settings:{playerName:'Dana'},at:NOW})));assert.ok(ok);assert.deepEqual(progress.memory.told,memory.told);assert.deepEqual(progress.memory.said,memory.said);
 });
 test('it all ships with the game, and the new portraits replace the ones already fetched',()=>{const sw=read('sw.js');for(const file of ['living/about-you.js','living/looks.js'])assert.ok(sw.includes(`./${file}`));assert.match(sw,/runes-portraits-2/);});
+test('Hedda keeps her worried face for her story: nothing that happens at the counter is a tragedy, least of all a lost game',()=>{
+  for(const [id,face] of Object.values(KEEPER_LINES).flat())assert.notEqual(face,'concerned',id);
+});

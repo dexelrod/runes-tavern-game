@@ -16,17 +16,17 @@ export const KEEPER_LINES=Object.freeze({
     ['hedda_n_grand','amused','“{you}”? Very nice. The ale costs the same.','״{you}״? יפה מאוד. הבירה עולה אותו דבר.',is('grand'),13],
     ['hedda_n_throwaway','skeptical','“{you}”. If you say so. I’ll put it on the bill.','״{you}״. אם זה השם, זה השם. ככה ארשום בחשבון.',is('throwaway'),13],
     ['hedda_n_drink','laughing','“{you}”? That’s going to make ordering difficult.','״{you}״? זה הולך לסבך את ההזמנות.',is('drink'),13],
-    ['hedda_n_re','concerned','{you}, is it? I’ll move {old}’s bill across.','{you}, אה? אעביר לשם את החשבון של {old}.',c=>c.fresh==='renamed',12],
+    ['hedda_n_re','neutral','{you}, is it? I’ll move {old}’s bill across.','{you}, אה? אעביר לשם את החשבון של {old}.',c=>c.fresh==='renamed',12],
     ['hedda_n_re2','skeptical','It was {old} last time. {you} now? All right, I’ll change it.','בפעם הקודמת זה היה {old}. עכשיו {you}? בסדר, אני מעדכנת.',c=>c.fresh==='renamed',12],
     ['hedda_n_new','welcoming','{you}. Good. Now I know who I’m pouring for.','{you}. יופי. עכשיו אני יודעת למי אני מוזגת.',c=>c.fresh==='new',12],
     ['hedda_n_new2','amused','{you}. Welcome. The others will want to know, so expect questions.','{you}. נעים מאוד. כולם ירצו לדעת, אז צפויות שאלות.',c=>c.fresh==='new',12],
     ['hedda_n_gone','neutral','No name now? That’s fine. I know what you drink.','עכשיו בלי שם? אין בעיה. אני מזהה לפי הפנים.',c=>c.fresh==='gone',12],
     // Carried in by a progress code since she last saw you.
-    ['hedda_moved_purse','concerned','All your coins arrived. I counted them twice, to be sure.','כל המטבעות שלך הגיעו. ספרתי פעמיים, ליתר ביטחון.',c=>c.moved&&c.coins>=10,10],
+    ['hedda_moved_purse','neutral','All your coins arrived. I counted them twice, to be sure.','כל המטבעות שלך הגיעו. ספרתי פעמיים, ליתר ביטחון.',c=>c.moved&&c.coins>=10,10],
     ['hedda_moved','welcoming','You’ve moved, and everything came with you. Good. Sit down.','עברת, והכול הגיע איתך. יופי. יש מקום.',c=>c.moved,10],
     ['hedda_ask_name','amused','I don’t think I know your name. You can tell me, if you like.','נדמה לי שאני לא יודעת איך קוראים לך. אפשר לספר לי, אם רוצים.',c=>c.nameless&&!c.first&&!c.last,4],
     ['hedda_y_shout','laughing','{you}! I hear you won. Somebody’s already told me twice.','{you}! שמעתי שניצחת. כבר סיפרו לי פעמיים.',c=>known(c)&&c.last?.won,6],
-    ['hedda_y_rough','concerned','I heard, {you}. I won’t ask. Sit down, I’ll find you something.','שמעתי, {you}. אני לא אשאל. יש מקום, נמצא לך משהו טוב.',c=>known(c)&&c.last&&!c.last.won,6],
+    ['hedda_y_rough','amused','You lost a game, {you}. The ale tastes the same.','הפסדת משחק, {you}. לבירה יש בדיוק אותו טעם.',c=>known(c)&&c.last&&!c.last.won,6],
     ['hedda_y_cup','welcoming','I kept your cup, {you}. On the good shelf.','שמרתי לך את הכוס, {you}. על המדף הטוב.',c=>known(c)&&c.days>=7,6],
     ['hedda_y_rematch','amused','Bramm wants his rematch, {you}. He asked me not to say so.','בראם רוצה משחק חוזר, {you}. הוא ביקש שלא אגיד.',c=>known(c)&&c.rematch,2],
     ['hedda_y_elbows','welcoming','Evening, {you}. I kept your place at the bar.','ערב טוב, {you}. שמרתי לך את המקום בבר.',known,1],
@@ -34,7 +34,7 @@ export const KEEPER_LINES=Object.freeze({
     ['hedda_first','welcoming','Welcome. I’m Hedda, this is my place. The first drink’s on me.','טוב שבאת. אני הֶדָה, וזה הפונדק שלי. המשקה הראשון עליי.',c=>c.first,8],
     ['hedda_champion','laughing','Champion! I could hear the shouting from the cellar.','אליפות! שמעתי את הצעקות עד המרתף.',c=>c.last?.won&&c.last.mode==='tavern',6],
     ['hedda_beat','amused','You beat {name}? I’ll be hearing about that all week.','ניצחת את {name}? אני עוד אשמע על זה כל השבוע.',c=>c.last?.won&&c.last.mode==='duel',6],
-    ['hedda_rough','concerned','That didn’t go your way. Sit down, have something warm.','הפעם זה לא הלך. יש מקום, משהו חם יעזור.',c=>c.last&&!c.last.won,6],
+    ['hedda_rough','welcoming','Lost one? It happens here most evenings. What can I get you?','הפסד? זה קורה פה כמעט כל ערב. מה למזוג?',c=>c.last&&!c.last.won,6],
     ['hedda_close','amused','That was close! I nearly overfilled a cup watching.','זה היה צמוד! כמעט גלשה לי כוס מרוב שהסתכלתי.',c=>c.last&&c.last.margin<=3,7],
     ['hedda_waiting','skeptical','They’re waiting for you at the table. Take your time, they’ll manage.','מחכים לך בשולחן. אין מה למהר, הם יסתדרו.',c=>c.waiting,5],
     ['hedda_away','welcoming','It’s been a while. I’m glad you’re back.','עבר הרבה זמן. אני שמחה שחזרת.',c=>c.days>=7,5],
@@ -53,7 +53,7 @@ export const KEEPER_LINES=Object.freeze({
     ['hedda_t_bramm','amused','Bramm says he isn’t thirsty. Bring him an ale anyway.','בראם אומר שהוא לא צמא. כדאי להביא לו בירה בכל זאת.',c=>c.company.includes('bramm'),2],
     ['hedda_t_edrin','welcoming','Edrin likes the cider. He’ll never ask for it.','אדרין אוהב סיידר. הוא אף פעם לא יבקש.',c=>c.company.includes('edrin'),2],
     ['hedda_t_ragna','amused','Mead, for Ragna. It reminds her of home.','לראגנה, יין דבש. זה מזכיר לה את הבית.',c=>c.company.includes('ragna'),2],
-    ['hedda_t_kesh','concerned','Herbal for Kesh. Anything stronger and he falls asleep in my kitchen.','לקֶשׁ, חליטת צמחים. מכל דבר חזק יותר הוא נרדם לי במטבח.',c=>c.company.includes('kesh'),2],
+    ['hedda_t_kesh','amused','Herbal for Kesh. Anything stronger and he falls asleep in my kitchen.','לקֶשׁ, חליטת צמחים. מכל דבר חזק יותר הוא נרדם לי במטבח.',c=>c.company.includes('kesh'),2],
     ['hedda_t_veyra','skeptical','Veyra likes the Moonwater. Or Hearthbrew, if she’s working late.','ויירה אוהבת מי ירח. או משהו שחור, אם היא עובדת עד מאוחר.',c=>c.company.includes('veyra'),2],
     ['hedda_t_gorvan','neutral','The Reserve is Gorvan’s favourite. It isn’t cheap, I’ll warn you.','יין הארגמן הוא האהוב על גורבן. הוא לא זול, שיהיה ברור.',c=>c.company.includes('gorvan'),2],
     ['hedda_t_hunter','skeptical','The Bounty Hunter drinks Hearthbrew. He won’t say much, but he’ll be pleased.','צייד הראשים שותה שחור. הוא לא יגיד הרבה, אבל הוא ישמח.',c=>c.company.includes('bounty_hunter'),2],
@@ -62,7 +62,7 @@ export const KEEPER_LINES=Object.freeze({
     ['hedda_crown','neutral','The crown on the King card was my aunt’s. She couldn’t stand it.','הכתר שעל קלף המלך היה של דודה שלי. היא לא סבלה אותו.',any,1]],
   you:[
     ['hedda_y_you','welcoming','The usual for {you}. I could have guessed.','הרגיל בשביל {you}. הייתי מנחשת לבד.',c=>known(c)&&!!c.item&&c.usual===c.item,3],
-    ['hedda_y_tea','concerned','Careful, it’s hot.','זהירות, זה חם.',c=>c.item==='herbal-infusion',2],
+    ['hedda_y_tea','welcoming','Careful, it’s hot.','זהירות, זה חם.',c=>c.item==='herbal-infusion',2],
     ['hedda_y_ale','neutral','There you go. Full to the top.','הנה. מלא עד הסוף.',c=>c.item==='house-ale',2],
     ['hedda_y_brew','skeptical','That’s a strong one. I hope you weren’t planning to sleep.','זה חזק. אני מקווה שלא היו תוכניות לישון.',c=>c.item==='hearthbrew',2],
     ['hedda_y_cider','amused','Everyone asks what’s in it. I’m not telling.','כולם שואלים מה יש בפנים. אני לא מגלה.',c=>c.item==='spiced-cider',2],
@@ -75,7 +75,7 @@ export const KEEPER_LINES=Object.freeze({
   treat:[['hedda_g_ill','welcoming','I’ll take it over to them.','אני כבר לוקחת את זה לשולחן.',any,1],['hedda_g_taste','amused','Good choice. That’s a favourite.','בחירה טובה. זה משקה אהוב שם.',c=>c.how==='love',3]],
   refused:[['hedda_x_back','amused','No harm in asking. Here are your coins.','לא נורא לשאול. הנה המטבעות שלך.',any,1],['hedda_x_keep','neutral','Not tonight, then. Here, take your coins back.','אז לא הערב. הנה המטבעות בחזרה.',any,1]],
   short:[['hedda_s_count','skeptical','You’re {shortEn} short. Something else, maybe?','{shortHe}. אולי משהו אחר?',any,1]],
-  gift:[['hedda_f_broke','concerned','Put your purse away. This one’s on the house.','לא צריך לשלם. הפעם על חשבון הבית.',c=>c.broke,3],['hedda_f_show','laughing','I enjoyed watching that win. This one’s on the house.','נהניתי לראות את הניצחון הזה. הפעם על חשבון הבית.',c=>c.last?.won,2],['hedda_f_just','welcoming','This one’s on me. No reason.','זה עליי. סתם ככה.',any,1]]
+  gift:[['hedda_f_broke','welcoming','Put your purse away. This one’s on the house.','לא צריך לשלם. הפעם על חשבון הבית.',c=>c.broke,3],['hedda_f_show','laughing','I enjoyed watching that win. This one’s on the house.','נהניתי לראות את הניצחון הזה. הפעם על חשבון הבית.',c=>c.last?.won,2],['hedda_f_just','welcoming','This one’s on me. No reason.','זה עליי. סתם ככה.',any,1]]
 });
 export function keeperSays(kind,context,{heard=[],random=Math.random}={}){
   const fits=(KEEPER_LINES[kind]||[]).filter(entry=>entry[4](context));if(!fits.length)return null;

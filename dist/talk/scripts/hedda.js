@@ -30,7 +30,7 @@ amused: Whatever you said to Bramm, it worked. ¦ לא יודעת מה אמרת 
 @hello hedda_h_chair w=4 word
 ? after:hedda_tobb said:chair=offer
 welcoming: You offered to mend Bramm’s chair. He told me, very annoyed, and then he came back and told me again. ¦ הצעת לבראם לתקן לו את הכיסא. הוא סיפר לי את זה, עצבני מאוד, ואז חזר וסיפר לי שוב.
-concerned: Everyone offers him a new one. Nobody ever offered to mend that one. ¦ כולם מציעים לו כיסא חדש. אף אחד עוד לא הציע לתקן את הישן.
+neutral: Everyone offers him a new one. Nobody ever offered to mend that one. ¦ כולם מציעים לו כיסא חדש. אף אחד עוד לא הציע לתקן את הישן.
 @hello hedda_h_helmet w=4 word
 ? after:hunter_push_back
 neutral: He mentioned you. ¦ הוא הזכיר אותך.

@@ -45,3 +45,5 @@ They are MP3s made from the owner's originals: silence trimmed from the front, o
 - Each drink names its `pour` and `cup` in `bar/catalog.js`.
 - Sound effects and Ambience settings apply as everywhere else; the bar loop replaces the tavern loop while you are there.
 - `barPourWine` has no recording yet and borrows the ale pour at a higher pitch. To replace it, add `pour-wine.mp3`, change the file name in `BAR_SOUNDS`, drop its `rate`, and add the name to `BAR_ASSETS` in `sw.js`.
+
+Hedda's `concerned` face looks like bad news. It is for her story only (`talk/scripts/hedda.js`), never for anything at the counter, a lost match included.
