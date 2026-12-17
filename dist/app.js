@@ -1521,7 +1521,9 @@ function summaryHTML(){
   if(session.mode==='quick'){
     return `<div class="result-slip ${slipEnter} quick-slip" role="dialog" aria-labelledby="result-title"><small>${en?'Hand over':'סוף היד'}</small><h2 id="result-title">${winnerLine(winner,'hand')}</h2>${takingsHTML()}<div class="result-actions"><button class="primary-button" data-quick>${en?'Deal again':'יד נוספת'}</button><button class="text-button" data-home>${en?'Leave the table':'לצאת מהשולחן'}</button></div></div>`;
   }
-  const scoreRows=standings(session).map((p,i)=>`<li class="${p.id===result.winnerId?'won':''}"><span>${sheetName(p)}</span><b><bdi>${p.score}</bdi></b></li>`).join('');
+  // Between rounds the mark is for whoever took the hand. On the last slip it is for the champion, and your own line carries your portrait.
+  const last=session.phase==='matchFinished',marked=last?session.championId:result.winnerId,faced=p=>last&&p.id==='p0'&&!!settings.avatarId;
+  const scoreRows=standings(session).map(p=>`<li class="${p.id===marked?'won':''} ${faced(p)?'has-face':''}"><span>${faced(p)?faceCardHTML(settings.avatarId,{className:'is-small on-line'}):''}${sheetName(p)}</span><b><bdi>${p.score}</bdi></b></li>`).join('');
   if(session.phase==='matchFinished'){
     const champion=session.roster.find(p=>p.id===session.championId);
     const title=session.mode==='duel'
@@ -1532,7 +1534,7 @@ function summaryHTML(){
       :`<button class="primary-button" data-tavern>${en?'Another evening':'ערב נוסף'}</button><button class="text-button" data-home>${en?'Leave the table':'לצאת מהשולחן'}</button>`;
     const story=eveningStory(session),share=`<button class="secondary-button" data-share-evening aria-label="${session.mode==='duel'?(en?'Share the Duel':'לשתף את הדו־קרב'):(en?'Share the evening':'לשתף את הערב')}">${en?'Share':'לשתף'}</button>`;
     const hands=story?`<ol class="evening-rounds" aria-label="${en?'Who won each round':'מי ניצח בכל סיבוב'}">${story.rounds.map(hand=>{const who=session.roster.find(p=>p.id===hand.winnerId);return `<li class="${hand.winnerId===session.championId?'won':''}"><b${sheetFit(who)}>${sheetName(who)}</b><bdi>+${hand.points}</bdi></li>`;}).join('')}</ol>`:'';
-    return `<div class="result-slip ${slipEnter} final-slip ${session.championId==='p0'?'you-won':''}" role="dialog" aria-labelledby="result-title">${settings.avatarId?faceCardHTML(settings.avatarId,{className:'is-small on-slip'}):''}<small>${session.mode==='duel'?(en?'Final score':'תוצאה סופית'):(en?'End of the evening':'סוף הערב')}</small><h2 id="result-title">${title}</h2>${story?`<p class="evening-story">${storyLine(story,settings.language)}</p>`:''}${partingHTML()}<ol class="standings">${scoreRows}</ol>${hands}${takingsHTML()}<div class="result-actions">${actions.replace('<button class="text-button"',`${share}<button class="text-button"`)}</div></div>`;
+    return `<div class="result-slip ${slipEnter} final-slip ${session.championId==='p0'?'you-won':''}" role="dialog" aria-labelledby="result-title"><small>${session.mode==='duel'?(en?'Final score':'תוצאה סופית'):(en?'End of the evening':'סוף הערב')}</small><h2 id="result-title">${title}</h2>${story?`<p class="evening-story">${storyLine(story,settings.language)}</p>`:''}${partingHTML()}<ol class="standings">${scoreRows}</ol>${hands}${takingsHTML()}<div class="result-actions">${actions.replace('<button class="text-button"',`${share}<button class="text-button"`)}</div></div>`;
   }
   const losers=session.roster.filter(p=>p.id!==result.winnerId);
   const breakdown=losers.map(p=>`<span><small${sheetFit(p)}>${sheetName(p)}</small><bdi>${result.remaining[p.id]}</bdi></span>`).join('<i aria-hidden="true">+</i>');
@@ -1552,7 +1554,7 @@ async function shareTonight(button){
   let outcome='failed';
   try{
     const blob=await drawEvening({rtl:!en,kicker:`${session.mode==='duel'?(en?'A Duel at the tavern':'דו־קרב בפונדק'):(en?'An evening at the tavern':'ערב בפונדק')} · ${new Date().toLocaleDateString(en?'en-GB':'he-IL',{day:'numeric',month:'long',year:'numeric'})}`,title,line,address,figures,you:settings.avatarId?avatarURL(settings.avatarId):'',
-      rows:standings(session).map(p=>({name:sheetName(p),score:p.score,won:p.id===session.championId})),
+      rows:standings(session).map(p=>({name:sheetName(p),score:p.score,won:p.id===session.championId,you:p.id==='p0'})),
       rounds:story.rounds.map(hand=>({name:shortName(session.roster.find(p=>p.id===hand.winnerId)),points:hand.points,won:hand.winnerId===session.championId}))});
     if(blob)outcome=await shareEvening(blob,{title:'RUNES',text:`${title} ${line}`,url:`${location.origin}${location.pathname}`});
   }catch(error){console.warn('Sharing the evening failed',error);}

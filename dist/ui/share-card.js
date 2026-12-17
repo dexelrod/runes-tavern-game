@@ -6,7 +6,7 @@ const load=src=>new Promise(resolve=>{if(!src){resolve(null);return;}const image
 const cover=(ctx,image,x,y,w,h,fy=.5)=>{const s=Math.max(w/image.width,h/image.height),sw=w/s,sh=h/s;ctx.drawImage(image,(image.width-sw)/2,(image.height-sh)*fy,sw,sh,x,y,w,h);};
 function fitText(ctx,text,width,size,weight='700',style=''){do{ctx.font=`${style} ${weight} ${size}px Alegreya,"Frank Ruhl Libre",serif`;size-=2;}while(size>18&&ctx.measureText(text).width>width);}
 
-// {title, kicker, line, you (your portrait, if you have one), rows:[{name,score,won}], rounds:[{name,points,won}], figures:[{src,seat,art}], address, rtl}
+// {title, kicker, line, you (your portrait, if you have one), rows:[{name,score,won,you}], rounds:[{name,points,won}], figures:[{src,seat,art}], address, rtl}
 export async function drawEvening(card){
   const art=path=>new URL(`../assets/${path}`,import.meta.url).href;
   const [you,room,wood,paper,sign,mark,...figures]=await Promise.all([card.you||null,art('tavern-environment-v37.jpg'),art('table-wood-v37.jpg'),art('ui-parchment.webp'),art('brand/tavern-sign.webp'),art('brand/runes-wordmark.svg'),...card.figures.map(f=>f.src)].map(load));
@@ -37,16 +37,15 @@ export async function drawEvening(card){
   if(paper){ctx.save();ctx.beginPath();ctx.rect(px,py,pw,ph);ctx.clip();cover(ctx,paper,px,py,pw,ph);ctx.restore();}
   const start=card.rtl?px+pw-54:px+54,end=card.rtl?px+54:px+pw-54,near=card.rtl?'right':'left',far=card.rtl?'left':'right';
   ctx.direction=card.rtl?'rtl':'ltr';ctx.textBaseline='alphabetic';ctx.textAlign='center';
-  // Your own card, pinned over the corner of the paper. The words keep clear of it.
-  const cardW=128,cardH=160,clear=you?2*(cardW-14):0;
-  if(you){ctx.save();ctx.translate(card.rtl?px+pw-cardW/2+16:px+cardW/2-16,py+44);ctx.rotate(card.rtl?.06:-.06);ctx.shadowColor='#000a';ctx.shadowBlur=16;ctx.shadowOffsetY=8;ctx.fillStyle='#ead9af';ctx.fillRect(-cardW/2-7,-cardH/2-7,cardW+14,cardH+14);ctx.shadowColor='transparent';const g=ctx.createRadialGradient(0,-cardH*.2,8,0,0,cardH*.75);g.addColorStop(0,'#6a4526');g.addColorStop(1,'#2a1709');ctx.fillStyle=g;ctx.fillRect(-cardW/2,-cardH/2,cardW,cardH);ctx.drawImage(you,-cardW/2,-cardH/2,cardW,cardH);ctx.restore();}
-  ctx.fillStyle='#6a4b2c';fitText(ctx,card.kicker,pw-120-clear,28,'600');ctx.fillText(card.kicker,W/2,py+56);
-  ctx.fillStyle='#2a1a0e';fitText(ctx,card.title,pw-110-clear,62,'800');ctx.fillText(card.title,W/2,py+120);
-  ctx.fillStyle='#6a4b2c';fitText(ctx,card.line,pw-120-clear*.6,32,'500',card.rtl?'':'italic');ctx.fillText(card.line,W/2,py+166);
-  const top=py+226,row=Math.min(62,(ph-352)/Math.max(1,card.rows.length));
-  card.rows.forEach((item,i)=>{const y=top+i*row;ctx.fillStyle='#2a1a0e';fitText(ctx,item.name,pw*.6,40,item.won?'800':'500');ctx.textAlign=near;ctx.fillText(item.name,start,y);const nameW=ctx.measureText(item.name).width;ctx.textAlign=far;ctx.fillText(String(item.score),end,y);const scoreW=ctx.measureText(String(item.score)).width;
-    ctx.save();ctx.strokeStyle='#6a4b2c88';ctx.lineWidth=2.5;ctx.lineCap='round';ctx.setLineDash([.1,9]);ctx.beginPath();const dir=card.rtl?-1:1;ctx.moveTo(start+dir*(nameW+16),y-5);ctx.lineTo(end-dir*(scoreW+16),y-5);ctx.stroke();ctx.restore();
-    if(item.won){ctx.fillStyle='#7a1d2a';ctx.beginPath();ctx.arc(start-dir*24,y-11,8,0,7);ctx.fill();}});
+  ctx.fillStyle='#6a4b2c';fitText(ctx,card.kicker,pw-120,28,'600');ctx.fillText(card.kicker,W/2,py+56);
+  ctx.fillStyle='#2a1a0e';fitText(ctx,card.title,pw-110,62,'800');ctx.fillText(card.title,W/2,py+120);
+  ctx.fillStyle='#6a4b2c';fitText(ctx,card.line,pw-120,32,'500',card.rtl?'':'italic');ctx.fillText(card.line,W/2,py+166);
+  // Your portrait stands on your own line, close up as on the slip; in wax red if the evening was yours.
+  const drawFace=(x,y,w,h,won)=>{ctx.save();ctx.translate(x,y);ctx.rotate(card.rtl?.03:-.03);ctx.shadowColor='#0007';ctx.shadowBlur=8;ctx.shadowOffsetY=4;ctx.fillStyle=won?'#7a1d2a':'#f6ead0';ctx.fillRect(-w/2-4,-h/2-4,w+8,h+8);ctx.shadowColor='transparent';ctx.fillStyle='#3d2412';ctx.fillRect(-w/2,-h/2,w,h);ctx.drawImage(you,you.width/6,you.height*.08,you.width/1.5,you.height/1.5,-w/2,-h/2,w,h);ctx.restore();};
+  const two=card.rows.length<3,top=py+(two?244:228),row=Math.min(two?82:62,(ph-352)/Math.max(1,card.rows.length));
+  card.rows.forEach((item,i)=>{const y=top+i*row;ctx.fillStyle='#2a1a0e';fitText(ctx,item.name,pw*.6,40,item.won?'800':'500');const dir=card.rtl?-1:1,faced=item.you&&you,faceH=Math.min(72,row*.92),faceW=faceH*.8,shift=faced?faceW+18:0;if(faced)drawFace(start+dir*faceW/2,y-12,faceW,faceH,item.won);ctx.fillStyle='#2a1a0e';ctx.textAlign=near;ctx.fillText(item.name,start+dir*shift,y);const nameW=shift+ctx.measureText(item.name).width;ctx.textAlign=far;ctx.fillText(String(item.score),end,y);const scoreW=ctx.measureText(String(item.score)).width;
+    ctx.save();ctx.strokeStyle='#6a4b2c88';ctx.lineWidth=2.5;ctx.lineCap='round';ctx.setLineDash([.1,9]);ctx.beginPath();ctx.moveTo(start+dir*(nameW+16),y-5);ctx.lineTo(end-dir*(scoreW+16),y-5);ctx.stroke();ctx.restore();
+    if(item.won&&!faced){ctx.fillStyle='#7a1d2a';ctx.beginPath();ctx.arc(start-dir*24,y-11,8,0,7);ctx.fill();}});
   // Who took each hand.
   const cols=card.rounds.length,cw=(pw-80)/cols,cy=py+ph-74;ctx.strokeStyle='#6a4b2c55';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(px+54,cy-40);ctx.lineTo(px+pw-54,cy-40);ctx.stroke();ctx.textAlign='center';
   card.rounds.forEach((r,i)=>{const x=card.rtl?px+pw-40-cw*(i+.5):px+40+cw*(i+.5);ctx.fillStyle=r.won?'#7a1d2a':'#2a1a0e';fitText(ctx,r.name,cw-12,25,r.won?'800':'600');ctx.fillText(r.name,x,cy);ctx.fillStyle='#6a4b2c';ctx.font='600 23px Alegreya,"Frank Ruhl Libre",serif';ctx.direction='ltr';ctx.fillText(`+${r.points}`,x,cy+32);ctx.direction=card.rtl?'rtl':'ltr';});

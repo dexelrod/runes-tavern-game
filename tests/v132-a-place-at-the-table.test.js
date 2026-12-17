@@ -112,6 +112,7 @@ test('one door to each thing: Settings no longer edits who you are or carries pr
   assert.ok(!SETTINGS_PAGES.includes('progress'));const base=loadSettingsHe(),page=fromGame=>settingsBody({settings:{...base,playerName:'דנה'},on:effective(base,{}),page:'tavern',fromGame});
   assert.doesNotMatch(page(false),/דנה|data-copy-code/);assert.match(page(false),/data-open-place="you"/);assert.doesNotMatch(page(true),/data-open-place/,'not in the middle of a match');
   const app=read('app.js');assert.doesNotMatch(app,/data-open="book"|data-open-name/);assert.doesNotMatch(app,/at-table/,'no portrait on the table during play');
+  assert.match(app,/marked=last\?session\.championId:result\.winnerId/,'the last slip marks the champion, not whoever took the last hand');
 });
 test('nobody in the tavern reads your face, and the engine knows nothing of it',()=>{
   for(const file of ['living/director.js','living/lines.js','living/memory.js','talk/engine.js','talk/script.js','bar/company.js','bar/innkeeper.js','game-engine/engine.js','game-engine/match.js','game-ai/bot.js','game-ai/veteran.js','duel/tavern-director.js'])assert.doesNotMatch(read(file),/avatar|identity\/|addressForm/i,file);
