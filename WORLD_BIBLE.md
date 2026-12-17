@@ -51,7 +51,7 @@ alone. His stone is a piece of their shared hearth. He reads signs because his p
 left for him. *Voice:* calm, plain, thoughtful. He says what he means. Few images, and only ones that explain themselves.
 
 **Veyra**, curse scholar from **Underhay**. When she was nine, about twenty-one years ago, the village woke to find one bed too many, one cup too many, and nobody able to
-say whose. One of the four houses, tidying up after the Quarrel, had paid to have a witness forgotten. She writes everything down because of it. The missing person was her sister, **Linnet**. Curses bind the living, so Gorvan,
+say whose. One of the four houses, tidying up after the Quarrel, had paid to have a witness forgotten. She writes everything down because of it. The missing person was her sister, **Linnet** (who once threw a shoe at Gorvan's horse, and missed). Curses bind the living, so Gorvan,
 who had passed through not long before, remembers her. Veyra is about thirty. *Voice:* precise, curious, dry. The notebook belongs to her story, not to every line. Distrusts crowns.
 
 **Gorvan**, a vampire for about four hundred years. Commanded the siege of Corrin for a king he stopped believing in. "Lord" is what nine thousand men called him

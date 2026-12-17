@@ -19,6 +19,20 @@ impressed: You beat me last time. I have quite forgiven you. ¦ ניצחת או�
 @hello gorvan_h_away w=3
 ? away
 attentive: You have been away. I hope it was for something pleasant. ¦ לא היית כאן זמן מה. אני מקווה שמסיבה נעימה.
+@hello gorvan_h_manners w=4 word
+? after:bramm_gorvan said:manners=means
+impressed: Bramm thanked me last night. For saying that he played well. I understand you had told him I meant it. ¦ בראם הודה לי אתמול. על זה שאמרתי לו ששיחק יפה. הבנתי ששמע ממך שאני מתכוון לזה.
+- Do you? ¦ ואתה מתכוון?
+  certainty: Every time. It had not occurred to me that he might wonder. ¦ בכל פעם. לא עלה בדעתי שהוא תוהה.
+- What did you do? ¦ ומה עשית?
+  dry_amusement: I said “not at all”, and very nearly dropped a perfectly good glass. ¦ אמרתי ״אין על מה״, וכמעט הפלתי כוס מצוינת.
+@hello gorvan_h_linnet w=5 once
+? after:veyra_s6 heard:gorvan_linnet
+sincere_nod: There is something I would like you to hear from me[, {you}]. Veyra laughed yesterday. Aloud. I had told her that her sister once threw a shoe at my horse. ¦ יש משהו שהייתי רוצה לספר לך בעצמי[, {you}]. ויירה צחקה אתמול. בקול. סיפרתי לה שאחותה זרקה פעם נעל על הסוס שלי.
+- Did she hit it? ¦ והיא פגעה?
+  reminiscing: She missed by a good deal. The horse was offended regardless. ¦ היא החטיאה בגדול. הסוס נעלב בכל זאת.
+- I’m glad you told her. ¦ טוב שסיפרת לה.
+  attentive: So am I. I had carried it for twenty years without knowing it was worth anything. ¦ גם אני שמח. עשרים שנה זכרתי את זה, ולא ידעתי שזה שווה משהו.
 @hello gorvan_h_end w=3 rest=12
 ? heard:gorvan_s6
 sincere_nod: Good evening. Nobody has called me “Lord” all week. I suspect I have you to thank. ¦ ערב טוב. כל השבוע אף אחד לא קרא לי ״לורד״. אני חושד שזה בזכותך.
@@ -52,7 +66,7 @@ reminiscing: Very little of it is left. Four hundred years is a long time to car
 curious: I remember a kitchen with a blue door, and a woman telling me I had let the cold in. ¦ אני זוכר מטבח עם דלת כחולה, ואישה שאומרת לי שהכנסתי את הקור.
 - Your mother? ¦ אמא שלך?
   sympathetic: I have always hoped so. I cannot be certain. ¦ תמיד קיוויתי שכן. אני לא יכול להיות בטוח.
-- You still shut the door behind you. ¦ אתה עדיין סוגר אחריך את הדלת.
+- You still shut the door behind you. ¦ אתה עדיין סוגר אחריך את הדלת. =door:noticed
   impressed: …So I do. Every night. I had not noticed. Thank you. ¦ …נכון. כל ערב. לא שמתי לב. תודה.
 * He remembers a kitchen, a blue door, and being told he had let the cold in. He still shuts doors. ¦ הוא זוכר מטבח, דלת כחולה, ושאמרו לו שהכניס את הקור. הוא עדיין סוגר דלתות.
 
@@ -86,7 +100,7 @@ attentive: In part. Look at the backs of the cards when the light is low. You ca
 sincere_nod: This is her deck. I had not seen it for years when I walked in here. I asked the keeper if I might play. She said, “Wipe your feet.” ¦ זאת החפיסה שלה. כשנכנסתי לכאן לא ראיתי אותה כבר שנים. שאלתי את בעלת הפונדק אם מותר לי לשחק. היא אמרה: ״תנגב את הרגליים.״
 - Does Hedda know who you are? ¦ הֶדָה יודעת מי אתה? =hedda:asked
   dry_amusement: She charges me double for the Reserve. I have always assumed so. ¦ היא גובה ממני כפול על יין הארגמן. תמיד הנחתי שכן.
-- You loved her. ¦ אהבת אותה. =maren:loved
+- You loved her. ¦ אהבת אותה. =letters:loved
   silent_down: I never saw her face. I only knew her handwriting. …But yes. I think that is the right word. ¦ אף פעם לא ראיתי את הפנים שלה. הכרתי רק את כתב היד. …אבל כן. נדמה לי שזאת המילה הנכונה.
 * The tavern’s deck is Queen Maren’s, painted on the backs of war maps. ¦ החפיסה של הפונדק היא של המלכה מארן. היא ציירה אותה על הגב של מפות מלחמה.
 
@@ -96,7 +110,7 @@ sincere_nod: This is her deck. I had not seen it for years when I walked in here
 silent_down: Nine thousand men called me “Lord”. Many of them did not come home. I hear them whenever somebody says it. ¦ תשעת אלפים איש קראו לי ״לורד״. רבים מהם לא חזרו הביתה. אני שומע אותם בכל פעם שמישהו אומר את זה.
 sincere_nod: Her letters simply began “Gorvan,”. As though I were a person she knew. ¦ המכתבים שלה התחילו פשוט ב״גורבן,״. כאילו אני אדם שהיא מכירה.
 - Good evening, Gorvan. ¦ ערב טוב, גורבן. =salt:asked
-  impressed: …Good evening. Thank you. That was kind. ¦ …ערב טוב. תודה. זה היה יפה.
+  impressed: …Good evening[, {you}]. Thank you. That was kind. ¦ …ערב טוב[, {you}]. תודה. זה היה יפה.
 - I’ll tell the others. ¦ אגיד לאחרים. =salt:tell
   title_patient: Please do not. I would rather they came to it themselves. ¦ עדיף שלא. אני מעדיף שיגיעו לזה לבד.
 * Nine thousand men called him “Lord”. Her letters simply began “Gorvan,”. ¦ תשעת אלפים איש קראו לו ״לורד״. המכתבים שלה התחילו פשוט ב״גורבן,״.

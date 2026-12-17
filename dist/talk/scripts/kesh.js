@@ -16,6 +16,20 @@ watching_fire: It is late. People are more honest at this hour. I like it. ¦ כ
 @hello kesh_h_away w=3
 ? away
 expected_result: It has been a while. I am glad the road brought you back. ¦ עבר זמן. טוב שהדרך החזירה אותך לכאן.
+@hello kesh_h_back w=4 rest=12
+? after:kesh_s5 away name
+match_loss_knowing_smile: I am glad you came back, {you}. ¦ אני שמח שחזרת, {you}.
+@hello kesh_h_stone w=4 word
+? after:kesh_stone said:stone=plain
+dry_amusement: Veyra has been very pleasant to me since yesterday. I told her what you said about the stone. She thinks she has an ally. ¦ ויירה נחמדה אליי מאוד מאז אתמול. סיפרתי לה מה אמרת על האבן. היא חושבת שמצאה תמיכה.
+- She does. ¦ היא צודקת.
+  player_good_move_approval: Good. She should have one. I enjoy it more when I am outnumbered. ¦ טוב. מגיע לה. אני נהנה יותר כשאני במיעוט.
+- I’m on nobody’s side. ¦ אני לא בצד של אף אחד.
+  turning_rune: The stone says the same. ¦ גם האבן אומרת את זה.
+@hello kesh_h_mark w=3 once
+? after:kesh_after heard:edrin_about
+close_observation: Edrin asked me which of our marks means “welcome”. He has been practising it on the table, with his finger, in spilled cider. ¦ אדרין שאל אותי איזה מהסימנים שלנו אומר ״ברוכים הבאים״. הוא מתאמן עליו על השולחן, עם האצבע, בסיידר שנשפך.
+dry_amusement: So far he has written “dog”. ¦ בינתיים הוא כתב ״כלב״.
 @hello kesh_h_end w=3 rest=12
 ? heard:kesh_s6
 match_loss_knowing_smile: Yes, I am still here. I said spring. I did not say which one. ¦ כן, אני עדיין כאן. אמרתי באביב. לא אמרתי באיזה.
@@ -39,7 +53,7 @@ intro_rune_touch: A piece of our hearth. When we break camp, we share out its st
 turning_rune: They say it warms when another piece is near. ¦ אומרים שהיא מתחממת כשיש חתיכה אחרת בסביבה.
 - Has it ever warmed? ¦ היא התחממה אי פעם?
   watching_fire: I always hold it by the fire, so I cannot be sure. Perhaps I do that on purpose. ¦ אני תמיד מחזיק אותה ליד האש, אז קשה לדעת. אולי אני עושה את זה בכוונה.
-- So it can’t tell the future. ¦ אז היא לא יודעת את העתיד.
+- So it can’t tell the future. ¦ אז היא לא יודעת את העתיד. =stone:plain
   dry_amusement: No. But people assume it can, and I do not always correct them. ¦ לא. אבל אנשים מניחים שכן, ואני לא תמיד מתקן אותם.
 * His stone is a piece of his people’s hearth. It is meant to warm when another piece is near. ¦ האבן שלו היא חתיכה מהאח של בני עמו. היא אמורה להתחמם כשחתיכה אחרת קרובה.
 
@@ -69,7 +83,7 @@ dry_amusement: If you search for one kind of sign long enough, you start seeing 
 ? after:kesh_s4 heard:edrin_about
 > Have you looked under Edrin’s table? ¦ בדקת מתחת לשולחן של אדרין?
 genuine_surprise: …He has not moved in thirty years. ¦ …הוא לא זז כבר שלושים שנה.
-omen_touch: Hold my cup, please. ¦ רק רגע. הכוס שלי, אפשר להחזיק אותה?
+omen_touch: Hold my cup, please[, {you}]. ¦ רק רגע[, {you}]. הכוס שלי, אפשר להחזיק אותה?
 omen_realization: It is here. There is a mark here. It is for me. ¦ זה כאן. יש כאן סימן. הוא בשבילי.
 - What does it say? ¦ מה כתוב שם?
   omen_reading: “Slow one. Stairs are steep. Wait for the warm. We are walking slowly.” ¦ ״הַאִטִּי. המדרגות תלולות. לחכות לחום. אנחנו הולכים לאט.״

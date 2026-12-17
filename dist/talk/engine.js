@@ -21,10 +21,11 @@ const DAY=86400000,SAME_SITTING=20*60000,ROOM=4;
 const dayOf=at=>Math.floor((at-new Date(at).getTimezoneOffset()*60000)/DAY);
 
 export function talkContext(memory,who,facts={}){
-  const c=contextFor(memory,who,facts),now=facts.now||Date.now();
+  // Hedda keeps no score of matches: she knows your name once she has heard it at the bar, and counts your absence from her bar.
+  const now=facts.now||Date.now(),c={...contextFor(memory,who,facts),...(who==='hedda'?{you:facts.heddaKnows===false?'':facts.name||'',meetings:memory.evenings,days:facts.heddaDays||0}:{})};
   // Hedda is nobody's opponent: for her, "our match" is the last one anybody had with you.
   const latest=Object.entries(memory.people).filter(([,p])=>p.last).sort(([,a],[,b])=>b.last.at-a.last.at)[0];
-  return {...c,who,memory,now,coins:facts.coins||0,favourite:facts.favourite||null,latest:latest?{id:latest[0],...latest[1].last}:null};
+  return {...c,who,memory,now,company:facts.company||[],coins:facts.coins||0,favourite:facts.favourite||null,latest:latest?{id:latest[0],...latest[1].last}:null};
 }
 const duel=(last,key)=>!!last&&last.mode==='duel'&&!!last[key];
 const TESTS=Object.freeze({
@@ -32,6 +33,9 @@ const TESTS=Object.freeze({
   won:(c,any)=>duel(any?c.latest:c.last,'won'), lost:(c,any)=>duel(any?c.latest:c.last,'theirs'), close:c=>c.last?.mode==='duel'&&c.last.margin<=3,
   beaten:c=>c.p.won>0, drink:c=>(c.p.drinks?.n||0)>0, favourite:c=>!!c.favourite,
   cards:(c,n)=>c.meetings>=+n, heard:(c,id)=>id in c.memory.told, after:(c,id)=>id in c.memory.told&&c.memory.told[id]<c.memory.talks,
+  // About the others, and about how long you have been coming here.
+  here:(c,id)=>id==='hedda'||c.company.includes(id), beat:(c,id)=>duel(c.of(id).last,'won'), regular:c=>c.memory.evenings>=12, named:c=>earnedNames(c.memory).length>0,
+  moved:c=>!!c.moved||c.who==='hedda'&&c.memory.arrivedAt>c.memory.lastAt, walkout:c=>c.walkout,
   said:(c,pair)=>{const [key,value]=pair.split('=');return c.memory.said[key]===value;}
 });
 export function holds(test,c){
@@ -53,6 +57,7 @@ export function keep(memory,reply){if(reply?.keep){const [key,value]=reply.keep;
 // One of several: the weightiest that fits, and one you have not had lately.
 function pick(entries,c,random){
   // The one they used last is never used twice running, however well it fits.
+  entries=entries.filter(entry=>!((entry.tags.once||entry.tags.word)&&isTold(c,entry.id))&&!(entry.tags.word&&c.bond==='none'));
   const last=entries.filter(entry=>isTold(c,entry.id)).sort((a,b)=>c.memory.told[b.id]-c.memory.told[a.id])[0],open_=entries.filter(entry=>open(entry,c)),fits=open_.length>1?open_.filter(entry=>entry!==last):open_,rested=fits.filter(entry=>!isTold(c,entry.id)||c.memory.talks-c.memory.told[entry.id]>=+(entry.tags.rest||5));
   const pool=rested.length?rested:fits;if(!pool.length)return null;
   // Nothing fresh: the one heard longest ago.
@@ -96,7 +101,7 @@ export function topicsFor(c,{nameOf=id=>C(id,id)}={}){
 export function hear(memory,entry){
   tell(memory,entry.id,entry.tags?.slot);if(entry.played){const key=`talked_${entry.who}`;delete memory.said[key];memory.said[key]=String(entry.played);}
 }
-export const wordsOf=(beat,c,values={})=>{const all={you:c?.you,other:c?.name?.other,drink:c?.favourite,rival:values.rival,...values};return {face:beat.face,en:fillLine(beat.en,all,'en'),he:fillLine(beat.he,all,'he')};};
+export const wordsOf=(beat,c,values={})=>{const all={you:c?.you,other:c?.name?.other,drink:c?.favourite,rival:values.rival,...values};return {...(beat.who?{who:beat.who}:{}),face:beat.face,en:fillLine(beat.en,all,'en'),he:fillLine(beat.he,all,'he')};};
 
 /* ───────────── After a match ───────────── */
 // Three things you might say to whoever had the last word. Not after every match, and not the same three.

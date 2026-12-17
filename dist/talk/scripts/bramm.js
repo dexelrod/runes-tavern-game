@@ -16,6 +16,30 @@ export default `
 @hello bramm_h_away w=3
 ? away
 07_belly_laugh: There you are! I thought you’d found a tavern with worse players. ¦ הנה, סוף סוף! חשבתי שמצאת פונדק עם שחקנים גרועים יותר.
+@hello bramm_h_rematch w=4 once
+? won name cards:2
+16_rules_lawyer: I told Hedda to tell you I want a rematch. ¦ אמרתי להֶדָה להגיד לך שאני רוצה משחק חוזר.
+hedda/amused: You could just tell them, Bramm. They’re sitting down. ¦ אפשר גם להגיד לבד, בראם. זה ממש מולך.
+33_muttering: I was getting to it. ¦ בדיוק התכוונתי.
+- Is that a challenge? ¦ זה אתגר?
+  04_smug_challenge: {you}, it’s been a challenge since the day you sat down. ¦ {you}, זה אתגר מהיום הראשון שלך פה.
+- Ask me nicely. ¦ תבקש יפה.
+  13_dont_say_anything: …Please. There. Nobody heard that. ¦ …בבקשה. זהו. אף אחד לא שמע.
+@hello bramm_h_manners w=4 word
+? after:bramm_gorvan said:manners=means
+28_good_game_almost_sincere: I asked Gorvan. He means it. Every time I lose, and he says “well played”, he actually means it. ¦ שאלתי את גורבן. הוא מתכוון לזה. כל פעם שאני מפסיד והוא אומר ״שיחקת יפה״, הוא באמת מתכוון.
+- I told you. ¦ אמרתי לך.
+  33_muttering: You did. I’ve been going back over all my losses. There are some good ones. ¦ נכון. מאז אני עובר על כל ההפסדים שלי. יש שם כמה יפים.
+- How does it feel? ¦ ואיך זה מרגיש?
+  34_drinking_relaxed: Strange. I said “thank you” to him. He nearly dropped his glass. ¦ מוזר. אמרתי לו ״תודה״. כמעט נפלה לו הכוס.
+@hello bramm_h_later w=4 word
+? after:ragna_s3 said:river=kind
+35_drinking_nervous: Ragna says you told her something kind, and it was no use. Then she said it might be some use later. ¦ ראגנה אומרת ששמעה ממך משהו יפה, ושזה לא עזר. אחר כך היא אמרה שאולי זה יעזור אחר כך.
+29_defeated_disbelief: Ragna! Later! She’s never waited for anything in her life. ¦ ראגנה! אחר כך! היא לא חיכתה לשום דבר בחיים.
+- What did you say to her? ¦ ומה אמרת לה?
+  28_good_game_almost_sincere: I gave her my chair for the evening. The good one, not the wobbly one. ¦ נתתי לה את הכיסא שלי לערב שלם. את הטוב, לא את המתנדנד.
+- You should ask her about it. ¦ כדאי שתשאל אותה.
+  33_muttering: I will. When she’s finished waiting. ¦ אשאל. כשהיא תגמור לחכות.
 @hello bramm_h_end w=3 rest=12
 ? heard:bramm_s6
 28_good_game_almost_sincere: Your chair’s free. I kept Ragna off it. ¦ הכיסא שלך פנוי. לא נתתי לראגנה לשבת עליו.
@@ -93,7 +117,7 @@ export default `
 - It’s his chair, Bramm. ¦ זה הכיסא שלו, בראם. =seat:his
   33_muttering: It was. He’d say a chair’s for sitting in, not for being sad at. ¦ היה. הוא היה אומר שכיסא נועד לשבת עליו, לא להיות עצובים מולו.
 ~
-04_smug_challenge: I’m still going to beat you. But the table’s a bit dull when you’re not at it. ¦ אני עדיין אנצח אותך. אבל קצת משעמם פה כשהכיסא הזה ריק.
+04_smug_challenge: I’m still going to beat you. But the table’s a bit dull when you’re not at it[, {you}]. ¦ אני עדיין אנצח אותך. אבל קצת משעמם פה כשהכיסא הזה ריק[, {you}].
 * He gave you Tobb’s chair. Lean left. ¦ הוא נתן לך את הכיסא של טוֹבּ. להישען שמאלה.
 
 @topic bramm_after story
@@ -109,7 +133,7 @@ export default `
 @topic bramm_gorvan
 > And Gorvan? ¦ וגורבן?
 16_rules_lawyer: He says “well played” when I lose. Every time. I can’t work out if he’s laughing at me. ¦ כשאני מפסיד הוא אומר ״שיחקת יפה״. כל פעם. אני לא מצליח להבין אם הוא צוחק עליי.
-- I think he means it. ¦ נדמה לי שהוא מתכוון לזה.
+- I think he means it. ¦ נדמה לי שהוא מתכוון לזה. =manners:means
   33_muttering: That’s worse. Now I have to be polite back. ¦ זה עוד יותר גרוע. עכשיו אני צריך להיות מנומס בחזרה.
 - He’s a vampire. ¦ הוא ערפד.
   05_impatient: I know he’s a vampire. It’s the manners that make me nervous. ¦ אני יודע שהוא ערפד. הנימוסים הם מה שמלחיץ אותי.

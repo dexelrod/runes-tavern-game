@@ -16,6 +16,21 @@ neutral: It’s late. I sleep badly, so I come here. ¦ מאוחר. אני יש�
 @hello hunter_h_away w=3
 ? away
 hand_glance: You were gone a while. Good to see you in one piece. ¦ לא היית כאן הרבה זמן. טוב שהכול בסדר.
+@hello hunter_h_left w=4 rest=8
+? walkout
+neutral: You left. ¦ הלכת.
+- I came back. ¦ חזרתי.
+  approval: Good. ¦ טוב.
+- Something came up. ¦ קרה משהו.
+  attention: I thought so. You don’t have to say what. ¦ חשבתי ככה. לא חייבים לספר מה.
+@hello hunter_h_edrin w=4 once
+? after:hunter_s5 said:it=edrin
+hand_glance: I thanked Edrin. You were right, he was never going to say anything. ¦ הודיתי לאדרין. צדקת, הוא לא היה מספר אף פעם.
+approval: He said he couldn’t think what for. Then he moved his mug, so I’d have room to sit. ¦ הוא אמר שהוא לא יודע על מה. ואז הוא הזיז את הכוס שלו, כדי שיהיה לי מקום לשבת.
+- What did you talk about? ¦ ועל מה דיברתם?
+  rare_amusement: Ducks. ¦ ברווזים.
+- I’m glad. ¦ זה משמח אותי.
+  neutral: Yes. Me too. ¦ כן. גם אותי.
 @hello hunter_h_end w=3 rest=12
 ? heard:hunter_s6
 rare_amusement: Evening. Still looking for him. Still no luck. ¦ ערב טוב. עוד מחפש אותו. עדיין אין מזל.
@@ -82,6 +97,7 @@ resigned: I wondered if he remembered me. ¦ תהיתי אם הוא זוכר א�
 @topic hunter_s6 story
 ? after:hunter_s5
 > What happens to the contract now? ¦ ומה יהיה עם החוזה?
+fixed_stare: [{you}. ]Listen first. ¦ [{you}. ]קודם כדאי לשמוע.
 card_inspect: It’s still good. You could hand me in and leave here rich. ¦ הוא עדיין בתוקף. אפשר להסגיר אותי ולצאת מכאן עם הרבה כסף.
 - What contract? ¦ איזה חוזה? =contract:what
   rare_amusement: …Thank you. ¦ …תודה.

@@ -16,6 +16,36 @@ mildly_impressed: You beat me last time, didn’t you? It was a good game. I enj
 @hello edrin_h_away w=3
 ? away
 match_win_content: There you are. I’m glad you came back. Not everyone does. ¦ הנה, חזרת. אני שמח. לא כולם חוזרים.
+@hello edrin_h_name w=2 rest=8
+? after:edrin_s3 name
+approving: Evening, {you}. Sit down. ¦ ערב טוב, {you}. יש מקום.
+@hello edrin_h_kindness w=4 word
+? after:bramm_s2 said:beat=kind
+idle_distracted: Bramm asked me if people are kind to him because they feel sorry for him. He meant you. ¦ בראם שאל אותי אם נחמדים אליו כי מרחמים עליו. זה היה בגלל מה שאמרת לו.
+casual_acceptance: I said I thought you were just being kind. He had to sit down. ¦ אמרתי שנדמה לי שזה סתם מתוך טוב לב. הוא היה צריך לשבת.
+- What did he say? ¦ ומה הוא אמר?
+  match_win_content: Nothing. Then he bought me a cider. I think I gave the right answer. ¦ כלום. ואז הוא קנה לי סיידר. נדמה לי שעניתי נכון.
+- I was being kind. ¦ זה באמת היה מטוב לב.
+  approving: I know. It shows. ¦ אני יודע. רואים.
+@hello edrin_h_weather w=4 once
+? beat:bramm here:bramm cards:1
+mildly_impressed: Sit down. Bramm was just telling me why he lost to you. ¦ יש מקום. בראם בדיוק הסביר לי למה הוא הפסיד לך.
+bramm/15_defensive_excuse: I hadn’t finished! ¦ עוד לא גמרתי!
+casual_acceptance: No. He’d got as far as the weather. ¦ נכון. הוא הגיע עד מזג האוויר.
+@hello edrin_h_moved w=5 once
+? moved
+surprised: You brought the whole tavern with you, I hear. ¦ שמעתי שהבאת איתך את כל הפונדק.
+- In a way. ¦ אפשר להגיד.
+  match_win_content: Good. I was worried we’d have to introduce ourselves again[, {you}]. ¦ יופי. חששתי שנצטרך להכיר מחדש[, {you}].
+- It was heavy. ¦ הוא היה כבד.
+  approving: That’ll be Bramm. ¦ זה בטח בראם.
+@hello edrin_h_remembers w=5 once
+? after:edrin_s6 name
+match_win_content: {you}. ¦ {you}.
+- You remembered. ¦ זכרת.
+  sympathetic: Of course. I forget where I put things. I don’t forget people. ¦ ברור. אני שוכח איפה שמתי דברים. אנשים אני לא שוכח.
+- Good evening, Edrin. ¦ ערב טוב, אדרין.
+  approving: Good evening. That’s all. I just wanted to say it. ¦ ערב טוב. זהו. רק רציתי להגיד את זה.
 @hello edrin_h_end w=3 rest=12
 ? heard:edrin_s6
 drinking: I finished a drink this morning. The whole thing. It was very nice. ¦ גמרתי היום משקה. את כולו. היה טעים מאוד.
@@ -84,7 +114,7 @@ casual_acceptance: Please don’t tell Hedda I know. She’s been so careful abo
 match_win_content: I’m not, really. I stopped a long time ago. I just like it here. ¦ האמת שלא. הפסקתי מזמן. פשוט טוב לי כאן.
 drinking: And there’s my drink. It was in front of me the whole time. It usually is. ¦ והנה המשקה שלי. הוא היה מולי כל הזמן. בדרך כלל זה ככה.
 - Finish it. ¦ אז לגמור אותו. =last_drink:finish
-  match_loss_content: Yes. I think I will. …There. Thank you for sitting with me. ¦ כן. נראה לי שכן. …זהו. תודה שהיית איתי.
+  match_loss_content: Yes. I think I will. …There. Thank you for sitting with me[, {you}]. ¦ כן. נראה לי שכן. …זהו. תודה שהיית איתי[, {you}].
 - Leave a little. ¦ להשאיר קצת. =last_drink:leave
   approving: One swallow, then. For her. That’s a nice idea. ¦ אז לגימה אחת. בשבילה. רעיון יפה.
 * He isn’t waiting any more. He likes it here. ¦ הוא כבר לא מחכה. טוב לו כאן.

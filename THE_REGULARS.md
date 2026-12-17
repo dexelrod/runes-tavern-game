@@ -16,7 +16,9 @@ What is true about the characters is in `WORLD_BIBLE.md`. It contains every secr
 - `heard:x` means you know it. `after:x` means you heard it in an earlier conversation. Going straight back to the same person
   within 20 minutes, with no match in between, is the same conversation. Talking to somebody else in between is enough: no timers.
 - Stories ask for little: `cards:1` is one match together, `drink` is one drink they accepted, `beaten` is one win in a Duel.
-- `=key:value` on a reply is remembered. Use it only if something later reads it or plausibly will.
+- A hello tagged `word` is something you said that has got round (once, and only with Relationships on); `once` is a personal one. They are raised by the character.
+- `bramm/05_impatient: …` inside somebody else's entry is Bramm putting a word in. The entry needs `here:bramm` (Hedda is always there).
+- `=key:value` on a reply is remembered. A key belongs to one person: two people sharing one overwrite each other, and a test forbids it. Use it only if something later reads it or plausibly will.
 - Every line that claims something about the player needs a condition that proves it. News (`rumours.js`) is authored and never involves the player.
 - There is no score. Names come from real deeds, Hedda tells you first, and a name that stops being true stops being used.
 - After a match, "Answer" beside the parting word unfolds three replies. It never moves the way to the next match.

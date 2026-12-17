@@ -16,7 +16,7 @@ export function talkHTML(view){
     <div class="bar-room" aria-hidden="true"></div>
     <header class="bar-head"><button class="icon-button back-button" data-leave-talk aria-label="${back}"><span aria-hidden="true">${en?'‹':'›'}</span></button><h1>${view.name}</h1></header>
     <div class="bar-scene" ${view.more?'data-talk-on':''}><div class="bar-keeper talk-face"><img src="${view.face}" alt="" draggable="false" onerror="this.onerror=null;this.src='${view.rest}'"></div></div>
-    <div class="order-slip"><div class="order-body"><div class="talk-words" ${view.more?'data-talk-on':''}>${view.said?`<p class="you-said">${view.you||''}<span>${view.said}</span></p>`:''}<p class="they-said" role="status"><b>${view.name}</b> <span>${view.text}</span></p></div>${choices}</div></div>
+    <div class="order-slip"><div class="order-body"><div class="talk-words" ${view.more?'data-talk-on':''}>${view.said?`<p class="you-said">${view.you||''}<span>${view.said}</span></p>`:''}<p class="they-said" role="status"><b>${view.speaker||view.name}</b> <span>${view.text}</span></p></div>${choices}</div></div>
   </section>`;
 }
 // "Or talk to someone", on the bar's empty slip.

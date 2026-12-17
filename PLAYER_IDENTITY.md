@@ -1,7 +1,7 @@
 # Your place at the tavern (v132)
 
 A player can have a name, a portrait and a form of address. All three are optional, independent, and kept on the device
-(and in a progress code). Nobody in the game reads the portrait: no line, bonus or story may depend on it.
+(and in a progress code). Only `dist/living/looks.js` reads the portrait (v136): a handful of remarks, each once. No bonus, opponent, story or relationship may depend on it.
 
 | File | Job |
 |---|---|
@@ -61,7 +61,7 @@ Neutral is always the text in the source, so a missing wording cannot leave a ga
 - Recordings, and the captions that stand for them, are never touched. Two of them happen to speak to a man (`kesh_omen_01`, `bounty_hunter_crossbow_01`).
 
 ## Offline
-The code ships with the game's cache. Portraits have a cache of their own, `runes-portraits-1`, which a new version does not delete.
+The code ships with the game's cache. Portraits have a cache of their own, `runes-portraits-2` (raised in v136, when all 41 pictures were replaced by versions with more expression), which a new version does not delete.
 They are not downloaded at install. Opening the portraits shows the page you are on first and then fetches the rest quietly (about 3 MB in all,
 skipped when the browser asks to save data), and from then on all of them work offline. A picture that cannot load becomes the sealed card.
 

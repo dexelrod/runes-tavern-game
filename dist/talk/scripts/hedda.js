@@ -13,6 +13,47 @@ welcoming: {drink}, isn’t it? Sit down, I’ve got a minute. ¦ {drink}, נכ�
 @hello hedda_h_away w=3
 ? away
 amused: There you are. I was starting to think you’d found a better tavern. ¦ הנה, חזרת. כבר חשבתי שמצאת פונדק טוב יותר.
+@hello hedda_h_cup w=4 rest=10
+? away name
+welcoming: I kept your cup, {you}. ¦ שמרתי לך את הכוס, {you}.
+- You keep everyone’s cup. ¦ את שומרת את הכוסות של כולם.
+  amused: Not on the good shelf. ¦ לא על המדף הטוב.
+- Thank you. ¦ תודה.
+  neutral: It’s a cup. Sit down before I get sentimental. ¦ זאת כוס. כדאי לשבת לפני שאני נהיית רגשנית.
+@hello hedda_h_kind w=4 word
+? after:bramm_s2 said:beat=kind
+amused: Whatever you said to Bramm, it worked. ¦ לא יודעת מה אמרת לבראם, אבל זה עבד.
+- How can you tell? ¦ איך יודעים?
+  laughing: He’s only demanded three rematches today. ¦ היום הוא דרש רק שלושה משחקים חוזרים.
+- It was nothing. ¦ זה היה כלום.
+  skeptical: He’s repeated it to everybody but me. It wasn’t nothing. ¦ הוא חזר על זה באוזני כולם חוץ ממני. זה לא היה כלום.
+@hello hedda_h_chair w=4 word
+? after:hedda_tobb said:chair=offer
+welcoming: You offered to mend Bramm’s chair. He told me, very annoyed, and then he came back and told me again. ¦ הצעת לבראם לתקן לו את הכיסא. הוא סיפר לי את זה, עצבני מאוד, ואז חזר וסיפר לי שוב.
+concerned: Everyone offers him a new one. Nobody ever offered to mend that one. ¦ כולם מציעים לו כיסא חדש. אף אחד עוד לא הציע לתקן את הישן.
+@hello hedda_h_helmet w=4 word
+? after:hunter_push_back
+neutral: He mentioned you. ¦ הוא הזכיר אותך.
+- The Bounty Hunter? ¦ צייד הראשים?
+  welcoming: Not by name. That’s how I knew it mattered. “Somebody said sorry to me,” he said, and then he ordered a second one. ¦ בלי שם. ככה הבנתי שזה חשוב לו. ״מישהו ביקש ממני סליחה,״ הוא אמר, ואז הזמין עוד כוס.
+- What did he say? ¦ ומה הוא אמר?
+  amused: “Somebody said sorry to me.” That’s a long speech, for him. ¦ ״מישהו ביקש ממני סליחה.״ אצלו זה נאום ארוך.
+@hello hedda_h_mouthful w=4 word
+? after:hedda_s6 said:last_drink=leave
+concerned: There was a mouthful left in Edrin’s mug, and I nearly washed it up. He told me what it was, and whose idea. ¦ נשארה לגימה בכוס של אדרין, וכמעט שטפתי אותה. הוא סיפר לי מה זה, ושזה רעיון שלך.
+welcoming: It’s on the good shelf now. She’d have liked you[, {you}]. ¦ עכשיו היא על המדף הטוב. גם היא הייתה מחבבת אותך[, {you}].
+@hello hedda_h_rematch w=4 once
+? beat:bramm here:bramm
+amused: Bramm asked about you. ¦ בראם התעניין בך.
+bramm/16_rules_lawyer: I asked if I was still owed a rematch. It’s a different thing. ¦ שאלתי אם עוד מגיע לי משחק חוזר. זה לא אותו דבר.
+skeptical: He asked twice. ¦ הוא שאל פעמיים.
+@hello hedda_h_noname w=3 once
+? regular name !named
+amused: They haven’t come up with a nickname for you yet. ¦ עוד לא המציאו לך פה כינוי.
+- I’ve already got a name. ¦ כבר יש לי שם.
+  laughing: That’s never stopped this room, {you}. ¦ זה אף פעם לא עצר את החבורה הזאת, {you}.
+- What’s taking so long? ¦ מה לוקח להם כל כך הרבה זמן?
+  skeptical: Bramm made a list. I’ve asked him not to read it out. ¦ בראם הכין רשימה. ביקשתי שלא יקריא אותה.
 @hello hedda_h_end w=3 rest=12
 ? heard:hedda_s6
 amused: Sit down. I’m in a good mood, so make the most of it. ¦ יש מקום. אני במצב רוח טוב, אז כדאי לנצל.
@@ -75,7 +116,7 @@ amused: Her name was Maren. To everyone else she was a queen. To me she was the 
 @topic hedda_letter story
 ? after:hedda_s3 heard:edrin_s3
 > Does Edrin know she isn’t coming back? ¦ אדרין יודע שהיא לא תחזור?
-concerned: Come round this side for a minute. I don’t want him to hear. ¦ אפשר לבוא רגע לצד הזה של הדלפק? אני לא רוצה שהוא ישמע.
+concerned: Come round this side for a minute[, {you}]. I don’t want him to hear. ¦ אפשר לבוא רגע לצד הזה של הדלפק[, {you}]? אני לא רוצה שהוא ישמע.
 neutral: I had a letter, nineteen years ago. She’d kept an inn up north, and bees. She died in her own bed. They said she was happy. ¦ קיבלתי מכתב, לפני תשע־עשרה שנה. הייתה לה אכסניה בצפון, וכוורות. היא מתה במיטה שלה. כתבו לי שהיא הייתה מאושרת.
 concerned: I was going to tell him that evening. Then I saw he’d saved her a biscuit, and I couldn’t. ¦ התכוונתי לספר לו באותו ערב. ואז ראיתי שהוא שמר לה ביסקוויט, ולא הייתי מסוגלת.
 - You’ve carried that for nineteen years. ¦ את סוחבת את זה תשע־עשרה שנה. =letter:kind

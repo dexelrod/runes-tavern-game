@@ -9,7 +9,7 @@ import { cleanName } from './names.js';
 export const LIVING_KEY='taki-pocket-living',LIVING_BACKUP='taki-pocket-living-prev',LIVING_VERSION=1;
 export const PEOPLE=Object.freeze(DUEL_OPPONENTS.map(item=>item.id));
 export const isVoicedPerson=id=>VOICED_OPPONENTS.includes(id);
-const LIMITS={pages:60,marks:8,lines:420,recent:5,told:500,said:60};
+const LIMITS={pages:60,marks:8,lines:420,recent:5,told:500,said:120};
 const COLOURS=['red','blue','green','yellow'];
 
 const KEY=/^[a-z]\w{0,39}$|^\d{1,16}$/;

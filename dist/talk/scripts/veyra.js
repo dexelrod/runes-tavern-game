@@ -16,6 +16,21 @@ silent_thinking: You’re up late too? I think better when everyone’s gone to 
 @hello veyra_h_away w=3
 ? away
 surprised: Oh, you’re back. I’m glad. I don’t like not knowing what happened to people. ¦ אה, חזרת. אני שמחה. אני לא אוהבת לא לדעת מה קרה לאנשים.
+@hello veyra_h_lord w=4 word
+? after:gorvan_title said:lord=kind
+silent_thinking: Gorvan mentioned that you dropped the “Lord” as soon as he said he didn’t like it. I’d been writing it in my notes for two years. ¦ גורבן הזכיר שוויתרת על ה״לורד״ ברגע שהוא אמר שזה לא נעים לו. אני כתבתי את זה ברשימות שלי שנתיים.
+banter_correction: I’ve gone back and crossed it out. All of them. ¦ חזרתי אחורה ומחקתי. את כולם.
+- Did you tell him? ¦ סיפרת לו?
+  observing: No. He’d thank me, and then I’d feel worse. ¦ לא. הוא יודה לי, ואז ארגיש עוד יותר רע.
+- How many were there? ¦ כמה היו?
+  frustrated: Two hundred and six. He comes up a lot. ¦ מאתיים ושישה. הוא מופיע שם הרבה.
+@hello veyra_h_wrong w=5 once
+? after:veyra_s6 name
+friendly_smile: I was wrong about you, {you}. I thought I’d have you worked out in a week. ¦ טעיתי בך, {you}. חשבתי שתוך שבוע כבר אבין אותך.
+- And now? ¦ ועכשיו?
+  approving: Now I’ve stopped trying. I’d rather talk to you. ¦ עכשיו הפסקתי לנסות. אני מעדיפה פשוט לדבר איתך.
+- What did you find out? ¦ ומה גילית?
+  silent_thinking: That you’d go and ask a question for somebody else, and come back with the answer. That was enough. ¦ שהלכת לשאול שאלה בשביל מישהי אחרת, וחזרת עם התשובה. זה הספיק לי.
 @hello veyra_h_end w=3 rest=12
 ? heard:veyra_s6
 friendly_smile: Sit down. I’m in a good mood. I’ve been writing about my sister. ¦ יש מקום. אני במצב רוח טוב. כתבתי על אחותי.
@@ -78,7 +93,7 @@ surprised: I’m supposed to be good at this. ¦ אני אמורה להיות ט
 ? after:veyra_s5 heard:gorvan_linnet
 > Gorvan remembers. ¦ גורבן זוכר.
 silent_thinking: Wait. Let me sit down first. ¦ רגע. קודם אני צריכה לשבת.
-silent_doubt: All right. Tell me. ¦ בסדר. אפשר לספר לי.
+silent_doubt: All right[, {you}]. Tell me. ¦ בסדר[, {you}]. אפשר לספר לי.
 - Her name was Linnet. ¦ קראו לה לִינֶט. =linnet:name
   silent_thinking: Linnet. ¦ לינט.
   friendly_smile: Linnet. …Thank you. I’m going to say it a few more times, if you don’t mind. ¦ לינט. …תודה. אני אגיד את זה עוד כמה פעמים, אם לא אכפת לך.
@@ -115,7 +130,7 @@ silent_thinking: Yes. I was afraid I’d made her up. That there never was anyon
 curious: You beat me. I’d like to know how. Did you have a plan? ¦ ניצחת אותי. מעניין אותי איך. הייתה לך תוכנית?
 - Of course. ¦ ברור.
   silent_doubt: I thought so. I’ll have to try something different next time. ¦ ככה חשבתי. בפעם הבאה אצטרך לנסות משהו אחר.
-- Not really. ¦ לא ממש.
+- Not really. ¦ לא ממש. =plan:none
   approving: That’s very annoying. Thank you for being honest. ¦ זה מעצבן מאוד. תודה על הכנות.
 @match veyra_m_lost
 ? lost

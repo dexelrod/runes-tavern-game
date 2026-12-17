@@ -10,7 +10,8 @@ Read this with `WORLD_BIBLE.md` (facts, spoilers) before adding a written line. 
 4. **Mystery is something not said**, never something said obscurely.
 5. **Only claim what is tracked.** No looks, blinks, hands, moods, or "you nearly had it" without a condition that proves it. Nobody ever
    knows what was in a hand, or why a card was played.
-6. No words in capitals. Ellipses only for a real pause. At most one self-correction per person per set of lines.
+6. The player's name is for talking about them, or for a moment that is personal. Not for greetings, praise or thanks (`LIVING_TAVERN.md`, Among friends).
+7. No words in capitals. Ellipses only for a real pause. At most one self-correction per person per set of lines.
 
 ## Voices
 | | Is | Is not |
@@ -25,6 +26,7 @@ Read this with `WORLD_BIBLE.md` (facts, spoilers) before adding a written line. 
 | Hedda | practical, warm, observant, occasionally sarcastic | a collection of sayings about cups |
 
 ## Hebrew
+- Talking *about* the player needs a gender too. The neutral line goes round it (הניצחון של {you}, לפי {you}, שמעתי מ־{you}); `address-lines.js` has the natural sentence for a man and for a woman.
 - Rewrite, do not translate. Read it aloud.
 - One person is holding the phone. Use singular words that are written the same for a man and a woman: ניצחת, לך, שלך, אותך, איתך, מולך.
 - Not the plural (אתם, לכם, ניצחתם), and not a word whose spelling has to choose (אתה; עליך / עלייך; אליך / אלייך; בעיניך / בעינייך).

@@ -16,6 +16,30 @@ round_loss_respect: You lost to me, and you came over anyway. Most people preten
 @hello ragna_h_away w=3
 ? away
 impatient_focus: Where were you? It’s been dull here. I talked to Edrin about soup for an hour. ¦ איפה היית? היה פה משעמם. דיברתי עם אדרין על מרק שעה שלמה.
+@hello ragna_h_earned w=4 word
+? after:bramm_s2 said:beat=proud
+match_loss_energized: Bramm says you beat him and then told him you’d earned it. To his face! I was so pleased I told Gorvan. ¦ בראם אומר שניצחת אותו, ואז אמרת לו שזה הגיע לך. בפנים! כל כך שמחתי שסיפרתי לגורבן.
+- How did he take it? ¦ ואיך הוא לקח את זה?
+  more_like_it: He’s told everyone. I think he’s proud of who he lost to. ¦ הוא סיפר לכולם. נדמה לי שהוא גאה במי שניצח אותו.
+- It was true. ¦ זאת האמת.
+  round_win: That’s why I liked it. ¦ בגלל זה זה מצא חן בעיניי.
+@hello ragna_h_left w=4 once
+? after:ragna_stakes said:stakes=left
+calm_after_outburst: You could have asked me again. About why I don’t do careful. ¦ היה אפשר לשאול אותי שוב. למה אני לא יודעת להיזהר.
+- You didn’t want me to. ¦ לא רצית שאשאל.
+  focus_self: No. …Thank you[, {you}]. ¦ לא. …תודה[, {you}].
+- I can wait. ¦ לי לא דחוף.
+  match_loss_respect: I can’t, usually. I like that you can. ¦ לי בדרך כלל כן. אני אוהבת שלך לא.
+@hello ragna_h_kesh w=4 word
+? after:kesh_s6 said:spring=stay
+round_loss_respect: Kesh told me you hope he’ll stay a while. Good. If he goes, who’s going to sit next to me and complain about the cold? ¦ קֶשׁ סיפר לי שמתחשק לך שהוא יישאר עוד קצת. יופי. אם הוא ילך, מי יישב לידי ויתלונן על הקור?
+- Have you told him that? ¦ אמרת לו את זה?
+  eyes_on_table: I moved my chair closer. He’s good at signs. ¦ קירבתי את הכיסא שלי. הוא טוב בסימנים.
+- You’d miss him. ¦ הוא יחסר לך.
+  recovering_focus: Yes. I’m not going to shout that one. ¦ כן. את זה אני לא אצעק.
+@hello ragna_h_stay w=3 rest=12
+? after:ragna_s6 name late
+calm_after_outburst: Stay a moment, {you}. I like it when the room’s this quiet and there’s still somebody in it. ¦ רק עוד רגע, {you}. אני אוהבת כשהמקום כל כך שקט, ועדיין יש בו מישהו.
 @hello ragna_h_end w=3 rest=12
 ? heard:ragna_s6
 enjoying_challenge: Somebody’s drinking out of my horn again. I don’t mind any more. ¦ שוב מישהו שותה מהקרן שלי. זה כבר לא מפריע לי.
@@ -24,9 +48,9 @@ enjoying_challenge: Somebody’s drinking out of my horn again. I don’t mind a
 > Where are you from? ¦ מאיפה הגעת?
 default_focused: Stennhall, in the Frostland. Go north until you regret it, then go a bit further. ¦ סְטֶנְהול, בארץ הכפור. נוסעים צפונה עד שמתחרטים, ואז עוד קצת.
 calm_after_outburst: One long hall, one fire, sixty people all talking at once. If you wanted the salt, you had to shout. ¦ אולם אחד ארוך, אש אחת, שישים איש שמדברים ביחד. מי שרצה מלח היה צריך לצעוק.
-- That explains a lot. ¦ זה מסביר הרבה.
+- That explains a lot. ¦ זה מסביר הרבה. =home:loud
   match_loss_energized: Yes! People think I’m angry. I’m usually just from a big family. ¦ כן! אנשים חושבים שאני כועסת. אני פשוט ממשפחה גדולה.
-- Why did you leave? ¦ למה עזבת? =left:asked
+- Why did you leave? ¦ למה עזבת? =home:asked
   recovering_focus: I was looking for something. I found it, and now it’s complicated. ¦ חיפשתי משהו. מצאתי, ועכשיו זה מסובך.
 - Do you miss it? ¦ יש לך געגועים הביתה?
   recovering_focus: At night, yes. It’s too quiet to sleep here. ¦ בלילה, כן. שקט פה מדי בשביל לישון.
@@ -39,7 +63,7 @@ enjoying_challenge: Because it’s more fun. ¦ כי זה יותר כיף.
 focus_self: And because I was careful once, and I’ve regretted it since. ¦ וכי פעם אחת נזהרתי, ומאז אני מתחרטת על זה.
 - What happened? ¦ מה קרה? =stakes:asked
   recovering_focus: Not tonight. Buy me a drink one day and I’ll tell you. ¦ לא הערב. אולי יום אחד, על כוס משקה, אספר.
-- Fair enough. ¦ הבנתי.
+- Fair enough. ¦ הבנתי. =stakes:left
   round_loss_respect: Thank you. I’ll tell you one day. ¦ תודה. יום אחד אספר.
 
 @topic ragna_s3 story
@@ -76,7 +100,7 @@ commanding_start: You did what? ¦ מה עשית?
 match_loss_respect: All right. What did she say? ¦ טוב. מה היא אמרה?
 - She says Torvi asked after you. ¦ היא אומרת שטורבי שאל עלייך. =torvi:told
   recovering_focus: Did he? What did he ask? ¦ באמת? מה הוא שאל?
-  calm_after_outburst: “Is she eating?” …That’s him. He was never going to say more than that. It’s enough. ¦ ״היא אוכלת?״ …זה הוא. יותר מזה הוא לא היה אומר בחיים. זה מספיק.
+  calm_after_outburst: “Is she eating?” …That’s him. He was never going to say more than that. It’s enough. Thank you[, {you}]. ¦ ״היא אוכלת?״ …זה הוא. יותר מזה הוא לא היה אומר בחיים. זה מספיק. תודה[, {you}].
 - She says it was worth a hundred pairs of boots. ¦ היא אומרת שהקרן שווה מאה זוגות מגפיים. =torvi:boots
   more_like_it: A hundred? And he took one? He knows how to bargain better than anyone. ¦ מאה? והוא לקח אחד? הוא יודע להתמקח יותר טוב מכולם.
   recovering_focus: So he wasn’t selling it. He left it where I’d come and find it. ¦ אז הוא לא באמת מכר אותה. הוא השאיר אותה במקום שבו אמצא אותה.

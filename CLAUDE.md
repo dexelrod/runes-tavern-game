@@ -27,6 +27,7 @@ If the tests fail, fix them before pushing. Never push a red build to `main`.
 - `*_PASS.md`, `EDRIN_INTEGRATION.md`, `RAGNA_INTEGRATION.md`, `KESH_INTEGRATION.md`, `VEYRA_INTEGRATION.md`, `GORVAN_INTEGRATION.md`, `BOUNTY_HUNTER_INTEGRATION.md`, `TAVERN_GUESTS.md` — design/implementation history notes
 - New authored characters: build them on `dist/duel/authored-pack.js` (see Veyra, Gorvan and the Bounty Hunter) — script + expression map + one language rule; the Duel dispatch and Tavern seat are generic. Optional pack hooks: `refineEvent` (name extra moments), `looks` (seat-aware glances); banter options `topic`, `needs`, `pauseScale`, `hush`; per-line listener faces via a 4th line element `{react:[[guest, face, delay]]}`.
 
+- `dist/living/about-you.js`, `looks.js` — what the regulars say about the player, and the few remarks on their portrait (rules at the top of each)
 - `dist/living/` — memory, moments, written dialogue and the tavern's book; read `LIVING_TAVERN.md` before touching it
 - `dist/talk/` — conversations, stories, rumours and reputation; read `THE_REGULARS.md`, and check every new line against `WORLD_BIBLE.md` (spoilers)
 - `dist/identity/` — the player's portrait and form of address, and the Hebrew written for each; read `PLAYER_IDENTITY.md`

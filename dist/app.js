@@ -28,6 +28,7 @@ import { nextHand, observe, openTrack, summarise } from './living/observer.js';
 import { createLivingDirector, homeGuest, homeLine, readOf } from './living/director.js';
 import { bondWords, bookOf } from './living/book.js';
 import { cleanName, freshName, inLine, slateLine, traitsOf } from './living/names.js';
+import { CHANCE as LOOK_CHANCE, remarks, seen as seenAs } from './living/looks.js';
 import { aboutProgress, codeBefore, gatherProgress, moveIn, readCode, writeCode } from './platform/progress.js';
 import { importBody, progressPage } from './ui/progress.js';
 import { AVATARS, avatarOf, avatarURL, cleanAvatar } from './identity/avatars.js';
@@ -356,7 +357,7 @@ function setSession(next){
   const pack=authoredPack();
   setupTavernGuests();keshPlan=null;keshTellPending=false;livingMoment=null;mood=null;
   session.living={...(session.living||{}),track:session.living?.track||openTrack(state)};
-  livingDirector=session.mode==='quick'?null:createLivingDirector({memory:recall,name:()=>settings.playerName,remembers:()=>prefs().memory,relationships:()=>prefs().relationships,clock:activeNow,colourName:colorName,initial:session.living.director||null});humanTurnSince=activeNow();
+  livingDirector=session.mode==='quick'?null:createLivingDirector({memory:recall,name:()=>settings.playerName,face:faceSeen,remembers:()=>prefs().memory,relationships:()=>prefs().relationships,clock:activeNow,colourName:colorName,initial:session.living.director||null});humanTurnSince=activeNow();
   if(pack){if(!characterController||characterControllerFor!==pack.id){characterController=pack.createController({initial:next.characterPersonality||next.brammPersonality||null,settings,now:pack.activeClock?activeNow:undefined});characterControllerFor=pack.id;}characterExpression=characterController.defaultExpression();characterPreviousExpression=characterExpression;}else{characterController=null;characterControllerFor=null;characterExpression='01_default_smug';characterPreviousExpression=characterExpression;}
   transport?.disconnect();transport=new LocalGameTransport(state);lastLogLength=state.log.length;lastCounts=Object.fromEntries(state.players.map(p=>[p.id,p.hand.length]));lastHands=Object.fromEntries(state.players.map(p=>[p.id,p.hand.map(card=>card.id)]));lastRenderedTopId=null;landingCards.clear();propRattled.clear();eventBanner=null;shieldBlock=null;clearTimeout(shieldBlockTimer);
   transport.subscribeToState((nextState,action)=>{
@@ -1153,7 +1154,12 @@ function barCompany(saved){
 }
 function keeperContext(extra={}){
   const on=prefs(),name=settings.playerName,first=!purse.keeper.visits,fresh=on.memory&&!first?freshName(purse.keeper,name):null,traits=traitsOf(name),night=purse.company,last=night.mode&&Date.now()-night.at<2*3600000&&bar?.from!=='table'?night:null;
-  return {first,fresh,traits,you:name,old:purse.keeper.calls||'',other:traits.other,nameless:!name,moved:on.memory&&!first&&tavernMemory.arrivedAt>purse.keeper.lastAt,evenings:on.memory?tavernMemory.evenings:0,titles:on.memory?tavernMemory.tavern.won:0,rounds:on.memory?purse.rounds:0,last,name:last?personName(last.ids[0]):'',waiting:bar?.from==='table',days:on.memory&&purse.keeper.lastAt?Math.floor((Date.now()-purse.keeper.lastAt)/86400000):0,hour:new Date().getHours(),coins:purse.coins,company:bar?.company||[],...extra};
+  return {first,fresh,traits,you:name,old:purse.keeper.calls||'',other:traits.other,nameless:!name,moved:on.memory&&!first&&tavernMemory.arrivedAt>purse.keeper.lastAt,evenings:on.memory?tavernMemory.evenings:0,titles:on.memory?tavernMemory.tavern.won:0,rounds:on.memory?purse.rounds:0,last,name:last?personName(last.ids[0]):'',waiting:bar?.from==='table',days:on.memory&&purse.keeper.lastAt?Math.floor((Date.now()-purse.keeper.lastAt)/86400000):0,hour:new Date().getHours(),coins:purse.coins,company:bar?.company||[],usual:favouriteOf(purse),rematch:on.memory&&on.relationships&&tavernMemory.people.bramm?.last?.mode==='duel'&&tavernMemory.people.bramm.last.won,...extra};
+}
+// Once in a while Hedda is the one who notices your face (living/looks.js).
+function keeperNotices(){
+  if(!prefs().memory||!purse.keeper.visits||Math.random()>LOOK_CHANCE)return null;const memory=recall(),face=faceSeen(),line=remarks(memory,face).hedda;if(!line||keeperContext().fresh)return null;
+  seenAs(memory,face,line[0]);rememberLine(memory,line[0]);saveTavern();return bar.keeper={id:line[0],face:line[1],captions:{en:line[2],he:addressed(line[3])}};
 }
 function keeperTurn(kind,extra){const line=keeperSays(kind,keeperContext(extra),{heard:purse.heard});if(line){bar.keeper=line;heard(line);if(/^hedda_n_/.test(line.id))hearKeeperName();}return line;}
 // Hedda has said your name back to you (or noticed it is gone): from now on she knows.
@@ -1172,10 +1178,10 @@ function openBar(){
   const inGame=view==='game';
   if(inGame){flushPendingAction();persist();sessionEpoch++;pauseGameTimers({leaving:true});clearTimeout(deckAudioTimer);}
   const saved=inGame?session:readSavedSession(),unfinished=saved&&saved.phase!=='matchFinished';
-  bar={from:inGame?(unfinished?'table':'slip'):'home',company:barCompany(inGame||unfinished?saved:null),item:null,to:'you',order:newOrder(),offer:null,result:null,guest:null,note:'',keeper:null};
+  bar={away:prefs().memory&&purse.keeper.lastAt?Math.floor((Date.now()-purse.keeper.lastAt)/86400000):0,from:inGame?(unfinished?'table':'slip'):'home',company:barCompany(inGame||unfinished?saved:null),item:null,to:'you',order:newOrder(),offer:null,result:null,guest:null,note:'',keeper:null};
   const gift=houseGift(purse,{cheapest,won:bar.from==='slip'&&purse.company.won}),favour=gift||(purse.table.you&&purse.table.you.sips<3)?null:returnsFavour(recall(),bar.company);
   if(gift){if(gift.why==='first')keeperTurn('enter');else keeperTurn('gift',{broke:gift.why==='broke'});bar.offer={id:newOrder(),item:gift.item,by:'house'};}
-  else{keeperTurn('enter');if(favour){bar.offer={id:newOrder(),item:favour.item,by:favour.id,line:favour.line};bar.guest={id:favour.id,face:favour.line.face};heard(favour.line);}}
+  else{if(!keeperNotices())keeperTurn('enter');if(favour){bar.offer={id:newOrder(),item:favour.item,by:favour.id,line:favour.line};bar.guest={id:favour.id,face:favour.line.face};heard(favour.line);}}
   settle(now=>({ok:true,purse:{...now,keeper:{...now.keeper,visits:now.keeper.visits+1,lastAt:Date.now()}}}));
   view='bar';sheet=null;selected=null;audioSystem.setSettings(settings);audioSystem.loadBar();barCue('barEnter');if(settings.ambience)audioSystem.startAmbience({place:'bar'});render();
 }
@@ -1223,7 +1229,7 @@ function leaveBar(button){
 // still to say (`queue`), what you may answer, and what comes after that whatever you answer (`tail`).
 let talk=null,answering=false;
 const anyName=id=>id==='hedda'?KEEPER.name[isEnglish()?'en':'he']:personName(id),anyNames=id=>id==='hedda'?KEEPER.name:{en:localizeDuelOpponent(getDuelOpponent(id),'en').name.replace('\u00a0',' '),he:getDuelOpponent(id).name.replace('\u00a0',' ')};
-const talkFacts=()=>{const on=prefs(),liked=itemOf(favouriteOf(purse));return {name:settings.playerName,remembers:on.memory,relationships:on.relationships,colourName:colorName,coins:purse.coins,favourite:liked?.name||null};};
+const talkFacts=()=>{const on=prefs(),liked=itemOf(favouriteOf(purse));return {name:settings.playerName,remembers:on.memory,relationships:on.relationships,colourName:colorName,coins:purse.coins,favourite:liked?.name||null,heddaKnows:!on.memory||(purse.keeper.calls||'')===settings.playerName,company:bar?.company||[],heddaDays:bar?.away||0};};
 // A recorded word as you sit down, now and then, heard before anything is read. Never over the writing.
 const TALK_VOICES=Object.freeze({bramm:'bramm_idle_02',edrin:'edrin_idle_01',ragna:'ragna_good_move_03',kesh:'kesh_omen_01',veyra:'veyra_intro_02',gorvan:'gorvan_idle_02',bounty_hunter:'bounty_hunter_intro_01'}),greetedAloud=new Set();
 function openTalk(who,from,{back=false}={}){
@@ -1249,9 +1255,9 @@ function refreshTopics(){talk.topics=topicsFor(talkContext(recall(),talk.who,tal
 function nextBeat(){if(talk.voice){talk.voice=null;audioSystem.stopVoice();}if(talk.queue.length){talk.beat=talk.queue.shift();talk.said='';}render();focusTalk();}
 const focusTalk=()=>focusBar('.talk-more button,.say-list .say');
 function talkScreenHTML(){
-  const k=isEnglish()?'en':'he',c=talkContext(recall(),talk.who,talkFacts()),values={...talk.values},beat=wordsOf(talk.beat,c,values),more=talk.queue.length>0,known=VOICED_OPPONENTS.includes(talk.who);
-  const face=prefs().faces?talk.beat.face:'',art=talk.who==='hedda'?KEEPER.art(face||'neutral'):barFace(talk.who,face),say=(text,extra={})=>wordsOf(text,c,{...values,...extra})[k];
-  return `<main class="app-shell screen-bar screen-talk ${motionReduced()?'reduced-motion':''}" dir="${direction()}">${talkHTML({language:settings.language,who:talk.who,name:anyName(talk.who),face:art,rest:talk.who==='hedda'?KEEPER.art('neutral'):barFace(talk.who),text:beat[k],said:talk.said,you:settings.avatarId?faceCardHTML(settings.avatarId,{className:'is-small is-tiny'}):'',more,replies:more?[]:talk.replies.map(one=>say(one.say)),topics:talk.topics.map(entry=>say(entry.ask,entry.values)),ended:talk.ended,canDrink:bar?.from!=='table',canPlay:known})}${sheetHTML()}</main>`;
+  const k=isEnglish()?'en':'he',c=talkContext(recall(),talk.who,talkFacts()),values={...talk.values},beat=wordsOf(talk.beat,c,values),more=talk.queue.length>0,known=VOICED_OPPONENTS.includes(talk.who),speaker=talk.beat.who||talk.who;
+  const face=prefs().faces?talk.beat.face:'',art=speaker==='hedda'?KEEPER.art(face||'neutral'):barFace(speaker,face),say=(text,extra={})=>wordsOf(text,c,{...values,...extra})[k];
+  return `<main class="app-shell screen-bar screen-talk ${motionReduced()?'reduced-motion':''}" dir="${direction()}">${talkHTML({language:settings.language,who:talk.who,name:anyName(talk.who),face:art,rest:speaker==='hedda'?KEEPER.art('neutral'):barFace(speaker),speaker:anyName(speaker),text:beat[k],said:talk.said,you:settings.avatarId?faceCardHTML(settings.avatarId,{className:'is-small is-tiny'}):'',more,replies:more?[]:talk.replies.map(one=>say(one.say)),topics:talk.topics.map(entry=>say(entry.ask,entry.values)),ended:talk.ended,canDrink:bar?.from!=='table',canPlay:known})}${sheetHTML()}</main>`;
 }
 function leaveTalk(){
   const from=talk?.from;talk=null;audioSystem.stopVoice();
@@ -1576,6 +1582,8 @@ function pauseHTML(){
   return sheetFrame('pause','pause-title',en?'The table waits':'השולחן ממתין',body,{closeLabel:en?'Return to the table':'חזרה לשולחן'});
 }
 // Your page, in sentences, each one read from the record: what they call you, since when, how often, what you drink.
+// What anybody in the room can see of you. Only living/looks.js asks.
+const faceSeen=()=>{const portrait=avatarOf(settings.avatarId);return portrait?{id:portrait.id,kind:portrait.lineage}:null;};
 const onCards=()=>({name:settings.playerName,avatar:settings.avatarId});
 function knownAs(){
   const en=isEnglish(),k=en?'en':'he',names=knownNames(tavernMemory),now=nameInUse(tavernMemory);if(!names.length)return'';

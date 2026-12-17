@@ -43,7 +43,6 @@ export const DRINK_LINES=Object.freeze({
     back:['b_back','12_mock_generous','Here, this one’s on me. Don’t tell Ragna I paid.','הנה, זה עליי. רק שראגנה לא תדע ששילמתי.']},
   edrin:{
     yes:[
-      ['e_you','drinking','Thank you, {you}. That’s very kind.','תודה, {you}. זה יפה מצידך מאוד.',c=>c.you,1],
       ['e_ordered','casual_acceptance','Did I order this? No? Then thank you.','אני הזמנתי את זה? לא? אז תודה.',any,1],
       ['e_mine','looking_for_drink','Thank you. I’ll try not to lose this one.','תודה. אשתדל לא לאבד אותו.',any,1],
       ['e_cider','drinking','Cider! You remembered. That’s my favourite.','סיידר! זכרת. זה המשקה שאני הכי אוהב.',love,3],
@@ -60,7 +59,6 @@ export const DRINK_LINES=Object.freeze({
     back:['e_back','apologetic','I bought you a drink. I very nearly drank it myself.','קניתי לך משקה. כמעט שתיתי אותו בעצמי.']},
   ragna:{
     yes:[
-      ['r_you','match_loss_respect','{you}! You know how to pour!','{you}! זאת מזיגה כמו שצריך!',c=>c.you,1],
       ['r_wet','calm_after_outburst','Thank you! I needed that.','תודה! הייתי צריכה את זה.',any,1],
       ['r_mead','match_loss_energized','Mead! Now we can talk.','יין דבש! עכשיו אפשר לדבר.',love,3],
       ['r_mother','enjoying_challenge','My mother’s was stronger. This is still very good.','של אמא שלי היה חזק יותר. גם זה טוב מאוד.',love,3],
@@ -80,7 +78,6 @@ export const DRINK_LINES=Object.freeze({
     back:['r_back','enjoying_challenge','This one’s on me. I owed you.','זה עליי. הייתי חייבת לך.']},
   kesh:{
     yes:[
-      ['k_you','dry_amusement','Thank you, {you}. That was kind.','תודה, {you}. יפה מצידך.',c=>c.you,1],
       ['k_hold','drinking','Thank you. It is good to be handed something that is not a Curse.','תודה. נעים לקבל משהו שהוא לא קללה.',any,1],
       ['k_noticed','match_loss_knowing_smile','You remembered what I like. Few people do.','זכרת מה אני אוהב. מעטים זוכרים.',love,3],
       ['k_warm','intro_quiet_signs','Something warm. Exactly right. Thank you.','משהו חם. בדיוק מה שהייתי צריך. תודה.',is('herbal-infusion','hearthbrew'),2],
@@ -97,7 +94,6 @@ export const DRINK_LINES=Object.freeze({
     back:['k_back','match_loss_knowing_smile','You once bought me a drink. This one is for you.','פעם הזמנת אותי לשתות. זה בשבילך.']},
   veyra:{
     yes:[
-      ['v_you','amused','Thank you, {you}. That’s kind of you.','תודה, {you}. יפה מצידך.',c=>c.you,1],
       ['v_smell','silent_doubt','Thank you. Excuse me if I smell it first. It’s a habit.','תודה. סליחה שאני מריחה קודם. זה הרגל.',any,1],
       ['v_moon','intro_intrigued','Moonwater! I’ve wondered for years where it comes from. Thank you.','מי ירח! כבר שנים אני תוהה מאיפה הם מגיעים. תודה.',is('moonwater'),3],
       ['v_pages','friendly_smile','You’ve saved my evening. I’ve still got work to do.','הצלת לי את הערב. יש לי עוד עבודה.',is('hearthbrew'),3],
@@ -114,7 +110,7 @@ export const DRINK_LINES=Object.freeze({
     back:['v_back','friendly_smile','This is for you. You bought me one, and I hadn’t forgotten.','זה בשבילך. הזמנת אותי פעם, ולא שכחתי.']},
   gorvan:{
     yes:[
-      ['g_you','pleasant','Your health, {you}. And thank you.','לבריאות, {you}. ותודה.',c=>c.you,1],
+      ['g_again','sincere_nod','You remembered again. You would be surprised how few people do.','זכרת גם הפעם. מעטים זוכרים, אפילו בפעם הראשונה.',c=>love(c)&&c.before>=2,5],
       ['g_hold','pleasant','How thoughtful. Thank you.','כמה מתחשב. תודה.',any,1],
       ['g_laid','reminiscing','The Reserve. You are spoiling me. Thank you.','יין הארגמן. זה פינוק של ממש. תודה.',is('crimson-reserve'),3],
       ['g_same','sincere_nod','The Reserve again. You remembered.','שוב יין הארגמן. זכרת.',both(is('crimson-reserve'),c=>c.same),6],
@@ -132,7 +128,6 @@ export const DRINK_LINES=Object.freeze({
     back:['g_back','sincere_nod','Allow me. You bought me a drink once, and I enjoyed it.','הפעם עליי. פעם הזמנת אותי לשתות, ונהניתי.']},
   bounty_hunter:{
     yes:[
-      ['h_you','approval','Thanks, {you}. Good of you.','תודה, {you}. יפה מצידך.',c=>c.you,1],
       ['h_there','hand_glance','Thanks. Put it there.','תודה. אפשר לשים את זה פה.',any,1],
       ['h_black','approval','Hearthbrew. That’s what I usually have. Thanks.','זה מה שאני שותה בדרך כלל. תודה.',love,3],
       ['h_tell','rare_amusement','I like this one. Don’t tell the others.','את זה אני אוהב. רק שהאחרים לא ידעו.',is('blackberry-cordial'),3],

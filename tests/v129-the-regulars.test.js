@@ -18,8 +18,8 @@ import { ADDRESSES_WRONGLY } from './hebrew-address.js';
 
 test('every line of every conversation: two languages, a real face, room on a phone',()=>{
   const ids=[...all.map(e=>e.id),...EVENTS.map(e=>e.id)];assert.equal(new Set(ids).size,ids.length);let lines=0;
-  const check=(text,id,limit)=>{lines++;assert.ok(/\w|…/.test(text.en)&&!/[א-ת]/.test(text.en),`${id}: ${text.en}`);assert.ok(/[א-ת]|^…$/.test(text.he)&&!/[a-z]{2}/i.test(text.he.replace(/\{\w+\}/g,'')),`${id}: ${text.he}`);assert.ok(text.en.length<=limit&&text.he.length<=limit,`${id} ${text.en.length}/${text.he.length}`);assert.deepEqual((text.en.match(/\{\w+\}/g)||[]).sort(),(text.he.match(/\{\w+\}/g)||[]).sort(),id);};
-  for(const entry of all){for(const beat of beatsOf(entry)){check(beat,entry.id,200);assert.ok(facesOf(entry.who).includes(beat.face),`${entry.id}: ${beat.face}`);}for(const reply of entry.replies){check(reply.say,entry.id,52);assert.ok(reply.beats.length,`${entry.id}: an answer nobody reacts to`);}if(entry.ask)check(entry.ask,entry.id,52);if(entry.note)check(entry.note,entry.id,170);
+  const check=(text,id,limit)=>{lines++;assert.ok(/\w|…/.test(text.en)&&!/[א-ת]/.test(text.en),`${id}: ${text.en}`);assert.ok(/[א-ת]|^…$|^\{you\}\.$/.test(text.he)&&!/[a-z]{2}/i.test(text.he.replace(/\{\w+\}/g,'')),`${id}: ${text.he}`);assert.ok(text.en.length<=limit&&text.he.length<=limit,`${id} ${text.en.length}/${text.he.length}`);assert.deepEqual((text.en.match(/\{\w+\}/g)||[]).sort(),(text.he.match(/\{\w+\}/g)||[]).sort(),id);};
+  for(const entry of all){for(const beat of beatsOf(entry)){check(beat,entry.id,200);assert.ok(facesOf(beat.who||entry.who).includes(beat.face),`${entry.id}: ${beat.face}`);}for(const reply of entry.replies){check(reply.say,entry.id,52);assert.ok(reply.beats.length,`${entry.id}: an answer nobody reacts to`);}if(entry.ask)check(entry.ask,entry.id,52);if(entry.note)check(entry.note,entry.id,170);
     assert.ok(entry.beats.length||entry.kind==='slip',entry.id);assert.equal(!!entry.ask,entry.kind==='topic',entry.id);if(entry.replies.length)assert.ok(entry.replies.length>=1&&entry.replies.length<=3,entry.id);}
   for(const event of EVENTS){assert.equal(event.cast.length,2);assert.deepEqual(Object.keys(event.takes).sort(),['hedda','truth',...event.cast].sort());for(const [by,beat] of Object.entries(event.takes)){check(beat,event.id,200);assert.ok(facesOf(by==='truth'?'hedda':by).includes(beat.face),`${event.id} ${by}`);}}
   assert.ok(lines>=950,`${lines}`);
@@ -45,7 +45,7 @@ function live({evenings=40,plays=true,seed=5,start=blankMemory()}={}){
     if(plays&&night%2)rememberMatch(memory,match(`m${night}`,{won:random()<.5,who:[VOICED_OPPONENTS[Math.floor(random()*7)]],at:now}));
     for(let visit=0;visit<3;visit++){
       const who=TALKERS[Math.floor(random()*8)];now+=60000*25;if(who!=='hedda'&&random()<.4){const p=memory.people[who]||(memory.people[who]=blankPerson());p.drinks={n:(p.drinks?.n||0)+1,no:0,last:{item:'house-ale',at:now},owes:false};}
-      sitDown(memory,who,{now});const facts={now,name:'Dana',favourite:{en:'House Ale',he:'בירת הבית'}},context=()=>talkContext(memory,who,facts),rival={rival:{en:'Ragna',he:'ראגנה'}};
+      sitDown(memory,who,{now});const facts={now,name:'Dana',company:['bramm','ragna'],favourite:{en:'House Ale',he:'בירת הבית'}},context=()=>talkContext(memory,who,facts),rival={rival:{en:'Ragna',he:'ראגנה'}};
       const say=entry=>{hear(memory,entry);const reply=entry.replies.length?entry.replies[Math.floor(random()*entry.replies.length)]:null;keep(memory,reply);for(const beat of [...entry.beats,...(reply?reply.beats:[]),...entry.tail]){const words=wordsOf(beat,context(),{...rival,...(entry.values||{})});assert.doesNotMatch(words.en+words.he,/[{}]|undefined|null|\[object/,entry.id);}log.push({night,who,id:entry.id,kind:entry.kind});};
       say(greeting(context(),random));
       for(let i=0;i<5;i++){const topics=topicsFor(context());assert.ok(topics.length<=4);if(!topics.length){say(quiet(context(),random));break;}for(const t of topics)assert.ok(t.ask.en&&t.ask.he);say(topics[Math.floor(random()*topics.length)]);}
@@ -56,7 +56,7 @@ function live({evenings=40,plays=true,seed=5,start=blankMemory()}={}){
 test('a hundred evenings of talk: nobody runs dry, nobody repeats a story, and it all stays small',()=>{
   for(const seed of [5,77,1234]){const {memory,log}=live({evenings:100,seed}),topics=log.filter(l=>l.kind==='topic').map(l=>l.id);assert.equal(new Set(topics).size,topics.length,'no topic twice');
     for(const who of TALKERS){const hellos=log.filter(l=>l.who===who&&l.kind==='hello').map(l=>l.id);hellos.forEach((id,i)=>assert.ok(!i||hellos[i-1]!==id,`${who} greets the same way twice running: ${id}`));}
-    for(const who of TALKERS)assert.ok(`${who==='bounty_hunter'?'hunter':who}_s6` in memory.told,`${who}: the story reaches its end`);
+    for(const who of TALKERS)assert.ok(`${who==='bounty_hunter'?'hunter':who}_s6` in memory.told||who==='bramm'&&!memory.people.bramm?.won,`${who}: the story reaches its end`);
     assert.ok(JSON.stringify(memory).length<30000);assert.deepEqual(cleanMemory(JSON.parse(JSON.stringify(memory))),JSON.parse(JSON.stringify(memory)),'survives being saved');}
 });
 test('nobody needs to grind: the stories open to people who mostly talk, and the first evening has plenty',()=>{

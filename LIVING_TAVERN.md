@@ -63,11 +63,27 @@ draws the sheet. Every change goes through `changeSettings()`.
 `names.js` holds `cleanName` (the only gate a name passes through), `traitsOf` (namesake, title, throwaway, long…) and
 every line about a name. `settings.playerName` is the name; `person.calls` is what that person knows you by, with `before` and `renames`.
 
-- News about a name comes before any other greeting: at most two people answer, and only then do they use it. Others learn it on later evenings.
+- News about a name comes before any other greeting. Two people in the whole tavern react to it (a namesake may be a third); after that everyone simply knows it.
 - `{you}` is the name, `{old}` the previous one, `{other}` the regular who shares it. Outside naming, guard a line with `c.you`.
 - Hebrew: speak to one person, in words written the same for a man and a woman (`DIALOGUE_STYLE.md`), never put a verb after `{you}`, and write `ל־{you}` with a maqaf.
 - Recorded lines never contain it. With Character memory off nobody is introduced; the name is simply known.
 - The name survives a settings reset and "Start a new book". After a new book everyone hears it again.
+
+## Among friends (v136)
+
+The name is there when people talk *about* somebody or when a moment is personal. It is not proof that the placeholder works.
+
+- `about-you.js`: what two regulars say to each other while you listen. *History* repeats after a rest; *answers* (`once`) go round one time,
+  kept in `told`. At most one conversation about you a match. Everybody who says the name in a scene must know it.
+- An answer travels only if the person you gave it to would repeat it. Never the gate, the contract, the letter, Tobb's last match, or what Edrin knows.
+- `{you}` inside [square brackets] disappears with its comma when there is no name: `Thank you[, {you}].`
+- How each uses it: Bramm to challenge, and to complain about you to others. Edrin struggles for six evenings, then just says it. Ragna calls it across
+  the room and drops her voice when it is serious. Kesh rarely, and plainly. Veyra once you are a person to her. Gorvan on purpose. The Bounty Hunter
+  hardly ever: first in `hunter_s6`, and after that only on your return or late at night. Hedda as an innkeeper would.
+- Before adding `{you}`, read the line without it. If nothing is lost, leave it out.
+
+`looks.js` is the one file that may look at the portrait: two people at most remark on a kind of face, one at most on a change, and five exchanges exist,
+each said once. Nothing else may read it: no score, opponent, story, bond or nickname. A painted expression is never something the player did.
 
 ## Progress code (v128)
 

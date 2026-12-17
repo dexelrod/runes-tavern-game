@@ -75,7 +75,7 @@ test('codes from before portraits, and from after them, both open',async()=>{
 
 /* ───────────── Hebrew ───────────── */
 const marks=text=>(text.match(/\{\w+\}/g)||[]).sort().join(),SLASHED=/[א-ת]\/[א-ת]|\([א-ת]{1,2}\)/;
-const sources=['living/lines.js','living/names.js','bar/company.js','bar/innkeeper.js','talk/reputation.js',...readdirSync(dist('talk/scripts/')).map(f=>`talk/scripts/${f}`)].map(read).join('\n');
+const sources=['living/lines.js','living/names.js','living/about-you.js','living/looks.js','bar/company.js','bar/innkeeper.js','talk/reputation.js',...readdirSync(dist('talk/scripts/')).map(f=>`talk/scripts/${f}`)].map(read).join('\n');
 test('every second wording belongs to a line that exists, and keeps its placeholders',()=>{
   assert.ok(LINES.length>150);assert.equal(new Set(LINES.map(l=>l[0])).size,LINES.length,'one entry per line');
   for(const line of LINES){const [neutral,masculine,feminine]=line;assert.equal(line.length,3);assert.ok(sources.includes(neutral),`not in the game any more: ${neutral}`);
@@ -114,7 +114,7 @@ test('one door to each thing: Settings no longer edits who you are or carries pr
   const app=read('app.js');assert.doesNotMatch(app,/data-open="book"|data-open-name/);assert.doesNotMatch(app,/at-table/,'no portrait on the table during play');
   assert.match(app,/marked=last\?session\.championId:result\.winnerId/,'the last slip marks the champion, not whoever took the last hand');
 });
-test('nobody in the tavern reads your face, and the engine knows nothing of it',()=>{
+test('one small file may look at your face; the cards, the opponents, the memory and the stories know nothing of it',()=>{
   for(const file of ['living/director.js','living/lines.js','living/memory.js','talk/engine.js','talk/script.js','bar/company.js','bar/innkeeper.js','game-engine/engine.js','game-engine/match.js','game-ai/bot.js','game-ai/veteran.js','duel/tavern-director.js'])assert.doesNotMatch(read(file),/avatar|identity\/|addressForm/i,file);
 });
 test('offline: the code ships with the game, the portraits keep a shelf of their own',()=>{
