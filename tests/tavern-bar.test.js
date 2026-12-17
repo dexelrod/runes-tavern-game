@@ -12,6 +12,7 @@ import { pageSentence } from '../dist/living/book.js';
 const dist=path=>new URL(`../dist/${path.replace(/^\.\//,'')}`,import.meta.url),read=path=>readFileSync(dist(path),'utf8');
 const store=(initial={})=>({data:{...initial},getItem(k){return this.data[k]??null;},setItem(k,v){this.data[k]=String(v);},removeItem(k){delete this.data[k];}});
 const rich=(coins=100)=>({...blankPurse(),coins});
+import { ADDRESSES_WRONGLY } from './hebrew-address.js';
 
 test('the shelf: eight drinks, with and without alcohol, each with its own art, words and a fair price',()=>{
   assert.equal(CATALOG.length,8);assert.equal(new Set(CATALOG.map(d=>d.id)).size,8);assert.ok(CATALOG.filter(d=>d.strong).length>=3&&CATALOG.filter(d=>!d.strong).length>=3);
@@ -58,7 +59,7 @@ test('words: unique ids, real faces, both languages, and Hebrew that never gende
   const ids=[...everyLine.map(x=>x.line[0]),...Object.values(KEEPER_LINES).flat().map(line=>line[0])];assert.equal(new Set(ids).size,ids.length);
   for(const {id,line} of everyLine){const [key,face,en,he,when]=line;if(AUTHORED_CHARACTERS[id])assert.ok(AUTHORED_CHARACTERS[id].expressions.includes(face),`${key}: ${face}`);assert.match(en,/\w/);assert.match(he,/[א-ת]/);assert.ok(en.length<=95&&he.length<=95,key);assert.equal(typeof when,'function');}
   for(const line of Object.values(KEEPER_LINES).flat()){assert.ok(KEEPER.faces.includes(line[1]),line[0]);assert.match(line[3],/[א-ת{]/);assert.ok(existsSync(dist(KEEPER.art(line[1]))));}
-  const he=[...everyLine.map(x=>x.line[3]),...Object.values(KEEPER_LINES).flat().map(line=>line[3]),...CATALOG.map(d=>d.note.he)].join(' ');assert.doesNotMatch(he,/(^|\s)(אתה|את)(?= (מנצח|משלם|שותה|רוצה|יודע|מזמינה?|נותנת?))|\sשלך(\s|\.|,)/);
+  const he=[...everyLine.map(x=>x.line[3]),...Object.values(KEEPER_LINES).flat().map(line=>line[3]),...CATALOG.map(d=>d.note.he)].join(' ');assert.doesNotMatch(he,ADDRESSES_WRONGLY);
   for(const id of PEOPLE){assert.ok(TASTES[id],id);for(const list of Object.values(TASTES[id]))for(const item of list)assert.ok(itemOf(item),item);assert.ok(linesOf(id).yes.length>=2);}
 });
 test('taste and temper: everyone loves something, the voiced ones refuse something, and a full cup is a full cup',()=>{

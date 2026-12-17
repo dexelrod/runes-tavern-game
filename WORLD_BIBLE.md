@@ -32,33 +32,33 @@ rebuilt it round the one table that survived, with Edrin still sitting at it. Th
 ## The people
 
 **Hedda**, keeper for 27 years. Dry, quick, notices everything. Never plays: the deck was her aunt's, and she is afraid of wearing
-it out. She had a letter about Maren's death nineteen years ago and has never told Edrin. *Voice:* short sentences, trade, crockery. No self-pity.
+it out. She had a letter about Maren's death nineteen years ago and has never told Edrin. *Voice:* practical, warm, observant, sometimes sarcastic. No self-pity.
 
 **Edrin**, the old ferryman. Kind, vague, sharper than he looks. He worked out years ago that Maren is dead. He has not told Hedda,
-because she is so careful about it. *Voice:* wanders off and comes back with the one true thing. Never knows where his drink is.
+because she is so careful about it. *Voice:* warm, unhurried, experienced. Forgets small things, not people. Can hold an ordinary conversation.
 
 **Bramm**, an orc. Carried barrels here, lost at cards every night, and was taught by the old house champion, **Tobb**, a tiny, rude cooper.
 Tobb died six years ago with their last match level at two rounds each. It was never finished, so Bramm has never lost it: hence
-*the Unbeaten*, which Tobb painted on a board for him as a joke. The wobbly chair was Tobb's. *Voice:* loud, legalistic, wounded; capital letters.
+*the Unbeaten*, which Tobb painted on a board for him as a joke. The wobbly chair was Tobb's. *Voice:* boastful and competitive, easily hurt, honest by accident. He does not shout in capitals.
 
 **Ragna**, from **Stennhall** in the Frostland. At a winter crossing she held half her people back to be safe. Her brother **Torvi** went with the other half
 and needed the rest. He lived, but he left without a word and took the hall's drinking horn. She has put everything on the table ever since.
 She tracked the horn here three winters ago: it is the one Hedda serves mead in. Hedda would give it to her. Ragna will only win it. Hedda doesn't play.
-*Voice:* blunt, loud, then suddenly quiet. Stakes, weather, hands.
+*Voice:* direct, energetic, generous. Confident, not angry.
 
 **Kesh**, one of **the Walking People**, who travel a great circle that takes a lifetime. They sleep through deep cold. One winter he slept too long and woke
 alone. His stone is a piece of their shared hearth. He reads signs because his people leave them. One is scratched under Edrin's table; it was
-left for him. *Voice:* slow, exact, dry. Roads, fire, weather. Never explains a joke.
+left for him. *Voice:* calm, plain, thoughtful. He says what he means. Few images, and only ones that explain themselves.
 
 **Veyra**, curse scholar from **Underhay**. When she was nine, about twenty-one years ago, the village woke to find one bed too many, one cup too many, and nobody able to
 say whose. One of the four houses, tidying up after the Quarrel, had paid to have a witness forgotten. She writes everything down because of it. The missing person was her sister, **Linnet**. Curses bind the living, so Gorvan,
-who had passed through not long before, remembers her. Veyra is about thirty. *Voice:* precise, curious, self-correcting. Distrusts crowns.
+who had passed through not long before, remembers her. Veyra is about thirty. *Voice:* precise, curious, dry. The notebook belongs to her story, not to every line. Distrusts crowns.
 
 **Gorvan**, a vampire for about four hundred years. Commanded the siege of Corrin for a king he stopped believing in. "Lord" is what nine thousand men called him
-on the way to dying, so he would rather not hear it. Maren's letters began "Gorvan," and nothing else. *Voice:* courteous, unhurried, understated. Never menacing.
+on the way to dying, so he would rather not hear it. Maren's letters began "Gorvan," and nothing else. *Voice:* courteous, witty, thoughtful, plain. Not every line is about being old. Never menacing.
 
 **The Bounty Hunter**. No name, ever; his face is never described. At nineteen he held the lantern and opened the gate. He took the contract on himself
-so that nobody else could. He is still "looking". *Voice:* as few words as possible. Facts.
+so that nobody else could. He is still "looking". *Voice:* reserved, in whole sentences. Plain facts, quiet kindness.
 
 ## Who knows what
 | | Edrin waits for Maren | Maren is dead | The Hunter opened the gate | Linnet |

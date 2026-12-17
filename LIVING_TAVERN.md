@@ -65,7 +65,7 @@ every line about a name. `settings.playerName` is the name; `person.calls` is wh
 
 - News about a name comes before any other greeting: at most two people answer, and only then do they use it. Others learn it on later evenings.
 - `{you}` is the name, `{old}` the previous one, `{other}` the regular who shares it. Outside naming, guard a line with `c.you`.
-- Hebrew: address the player in the plural, never put a verb after `{you}`, and write `ל־{you}` with a maqaf.
+- Hebrew: speak to one person, in words written the same for a man and a woman (`DIALOGUE_STYLE.md`), never put a verb after `{you}`, and write `ל־{you}` with a maqaf.
 - Recorded lines never contain it. With Character memory off nobody is introduced; the name is simply known.
 - The name survives a settings reset and "Start a new book". After a new book everyone hears it again.
 

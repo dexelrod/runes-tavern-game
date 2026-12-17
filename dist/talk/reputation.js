@@ -27,11 +27,11 @@ export const nameInUse=memory=>knownNames(memory).filter(id=>EARNED[id](memory))
 // Said across the table, once they have a name for you. Same shape as living/lines.js.
 const named=c=>c.rep&&{rep:REPUTATIONS[c.rep]};
 export const REPUTATION_GREETINGS=Object.freeze({
-  bramm:[['bramm_r_hello','33_muttering','“{rep}.” That’s what they’re saying. I’m not saying it. I only said it just now.','״{rep}״. ככה אומרים. אני לא אומר. אמרתי רק עכשיו.',named,3]],
-  edrin:[['edrin_r_hello','idle_distracted','They’ve a name for you now. “{rep}.” Or was that the soup?','יש לכם כינוי עכשיו. ״{rep}״. או שזה היה המרק?',named,3]],
-  ragna:[['ragna_r_hello','commanding_start','Make room! “{rep}” is here! I want to see if it’s TRUE!','לפנות מקום! ״{rep}״ כאן! אני רוצה לראות אם זה נכון!',named,3]],
-  kesh:[['kesh_r_hello','close_observation','“{rep}.” A name given by others is a sign. Usually a kind one.','״{rep}״. שם שאחרים נותנים הוא סימן. בדרך כלל טוב.',named,3]],
-  veyra:[['veyra_r_hello','curious','“{rep}.” I’d like to see the evidence. Sit where I can see it.','״{rep}״. הייתי רוצה לראות הוכחות. לשבת איפה שאני רואה.',named,3]],
-  gorvan:[['gorvan_r_hello','dry_amusement','I hear you have acquired a title. My condolences, “{rep}”.','שמעתי שקיבלתם תואר. תנחומיי, ״{rep}״.',named,3]],
-  bounty_hunter:[['hunter_r_hello','fixed_stare','“{rep}.” Got an alias now. Careful.','״{rep}״. יש לכם כינוי עכשיו. להיזהר.',named,3]]
+  bramm:[['bramm_r_hello','33_muttering','“{rep}.” That’s what they’re calling you. I had nothing to do with it.','״{rep}״. ככה קוראים לך עכשיו. לי אין קשר לזה.',named,3]],
+  edrin:[['edrin_r_hello','idle_distracted','They’re calling you “{rep}” now. I think I’ve got that right.','קוראים לך עכשיו ״{rep}״. נדמה לי שזכרתי נכון.',named,3]],
+  ragna:[['ragna_r_hello','commanding_start','“{rep}”! That’s what they’re calling you. I want to see if it’s true.','״{rep}״! ככה קוראים לך. אני רוצה לראות אם זה נכון.',named,3]],
+  kesh:[['kesh_r_hello','close_observation','They call you “{rep}” now. A name you did not choose often says something true.','קוראים לך עכשיו ״{rep}״. בשם שאחרים נותנים יש בדרך כלל משהו נכון.',named,3]],
+  veyra:[['veyra_r_hello','curious','They call you “{rep}” now. I’d like to see if it’s deserved.','קוראים לך עכשיו ״{rep}״. מעניין אותי אם זה מוצדק.',named,3]],
+  gorvan:[['gorvan_r_hello','dry_amusement','I hear they call you “{rep}” now. I hope you like it. One rarely gets to choose.','שמעתי שקוראים לך עכשיו ״{rep}״. אני מקווה שזה מוצא חן. בדרך כלל לא שואלים אותנו.',named,3]],
+  bounty_hunter:[['hunter_r_hello','fixed_stare','They call you “{rep}” now. There are worse things to be called.','קוראים לך עכשיו ״{rep}״. יש כינויים גרועים מזה.',named,3]]
 });

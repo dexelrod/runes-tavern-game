@@ -14,6 +14,7 @@ const DAY=86400000,NOW=new Date(2026,11,17,20).getTime();
 const seeded=seed=>()=>{seed=(seed*16807)%2147483647;return (seed-1)/2147483646;};
 const facesOf=who=>who==='hedda'?KEEPER.faces:AUTHORED_CHARACTERS[who].expressions,all=TALKERS.flatMap(who=>SCRIPTS[who]),beatsOf=entry=>[...entry.beats,...entry.tail,...entry.replies.flatMap(reply=>reply.beats)];
 const match=(id,{won=true,mode='duel',at=NOW,who=['bramm'],champion,margin=9,pages=[]}={})=>({id,mode,people:who,at,won,champion:champion??(won?null:who[0]),margin,kind:'margin',kinds:[],pages,habits:{},blows:[]});
+import { ADDRESSES_WRONGLY } from './hebrew-address.js';
 
 test('every line of every conversation: two languages, a real face, room on a phone',()=>{
   const ids=[...all.map(e=>e.id),...EVENTS.map(e=>e.id)];assert.equal(new Set(ids).size,ids.length);let lines=0;
@@ -26,7 +27,7 @@ test('every line of every conversation: two languages, a real face, room on a ph
 });
 test('Hebrew never guesses who is holding the phone',()=>{
   // What is said to the player; the player's own words may say "you" to a character.
-  for(const entry of all)for(const beat of beatsOf(entry))assert.doesNotMatch(beat.he.replace(/״[^״]*״/g,''),/(^|[\s״])(אתה|שלך|אותך|לך|איתך|עליך|ניצחת|הפסדת|חזרת|אמרת|באת)([\s.,!?״]|$)/,`${entry.id}: ${beat.he}`);
+  for(const entry of all)for(const beat of beatsOf(entry))assert.doesNotMatch(beat.he.replace(/״[^״]*״/g,''),ADDRESSES_WRONGLY,`${entry.id}: ${beat.he}`);
   for(const entry of all)for(const text of [entry.ask,...entry.replies.map(r=>r.say)].filter(Boolean))assert.doesNotMatch(text.he,/(^|\s)אני (רוצה|חושב|חושבת|יודע|יודעת|מצטער|מצטערת|צריך|צריכה|מבין|מבינה)(\s|[.,!?]|$)/,`${entry.id}: ${text.he}`);
 });
 test('every condition and every remembered answer refers to something that exists',()=>{

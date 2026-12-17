@@ -13,6 +13,7 @@ import { TYPES, makeCard } from '../dist/game-engine/cards.js';
 import { createDuelSession, createTavernMatch, finishRound, restoreSession, serializeSession, startNextRound } from '../dist/game-engine/match.js';
 import { chooseBotAction } from '../dist/game-ai/bot.js';
 import { SHOWMAN_PROFILE, chooseVeteranAction, lastBlowBy, veteranColour } from '../dist/game-ai/veteran.js';
+import { ADDRESSES_WRONGLY } from './hebrew-address.js';
 
 const seeded=seed=>()=>{seed=(seed*16807)%2147483647;return (seed-1)/2147483646;};
 const DAY=86400000,NOW=Date.UTC(2026,11,15,18);
@@ -77,7 +78,7 @@ test('every line exists in both languages, with a real face, short enough for a 
     if(l.face&&AUTHORED_CHARACTERS[l.who])assert.ok(AUTHORED_CHARACTERS[l.who].expressions.includes(l.face),`${l.id}: ${l.face}`);
     assert.deepEqual((l.en.match(/\{\w+\}/g)||[]).sort(),(l.he.match(/\{\w+\}/g)||[]).sort(),l.id);}
   // Hebrew never guesses who is holding the phone.
-  for(const l of everyLine)if(!l.id.startsWith('s_'))assert.doesNotMatch(l.he,/(^|[\s״])(אתה|שלך|אותך|לך|איתך|עליך|ניצחת|הפסדת|חזרת)([\s.,!?״]|$)/,l.id);
+  for(const l of everyLine)if(!l.id.startsWith('s_'))assert.doesNotMatch(l.he,ADDRESSES_WRONGLY,l.id);
   for(const id of VOICED_OPPONENTS){assert.ok(GREETINGS[id].length>=12);assert.ok(MOMENTS[id].length>=9);assert.ok(PARTINGS[id].length>=6);assert.deepEqual(Object.keys(BOND_WORDS[id]).sort(),['company','known','met','prey','rival','trouble']);assert.ok(KEEPSAKES[id]);}
 });
 test('sixty evenings: nobody repeats themselves, floods the table, or says something unfinished',()=>{

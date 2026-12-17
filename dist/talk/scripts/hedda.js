@@ -2,173 +2,173 @@
 export default `
 @hello hedda_h_first
 ? sittings<2
-welcoming: You want to talk? To me? Pull up the good stool. The right one. ¦ רוצים לדבר? איתי? לקחת את הכיסא הטוב. הימני.
+welcoming: You want to talk to me? Good. Most people only want the bar. Take that stool, it’s the steady one. ¦ רוצים לדבר דווקא איתי? יופי. רוב האנשים באים רק בשביל הבר. הכיסא הזה יציב.
 @hello hedda_h_any
-neutral: Go on. I can dry cups and listen. It’s most of the job. ¦ קדימה. אני יודעת לנגב כוסות ולהקשיב. זה רוב העבודה.
+neutral: Go on. I can dry cups and listen at the same time. ¦ אני מקשיבה. אפשר לנגב כוסות ולהקשיב באותו זמן.
 @hello hedda_h_any2
-skeptical: You’ve got a question on your face. It’s in the way of the cups. ¦ יש לכם שאלה על הפנים. היא מסתירה את הכוסות.
+skeptical: You look like you want to ask me something. ¦ נראה לי שיש לך שאלה בשבילי.
 @hello hedda_h_usual w=2 rest=5
 ? favourite
-welcoming: {drink}, and something to lean on. I know. Talk. ¦ {drink}, ומשהו להישען עליו. אני יודעת. לדבר.
+welcoming: {drink}, isn’t it? Sit down, I’ve got a minute. ¦ {drink}, נכון? יש מקום, ויש לי רגע פנוי.
 @hello hedda_h_away w=3
 ? away
-amused: Look at that. I’d only just let someone else use your cup. ¦ תראו מה זה. רק עכשיו נתתי למישהו אחר להשתמש בכוס שלכם.
+amused: There you are. I was starting to think you’d found a better tavern. ¦ הנה, חזרת. כבר חשבתי שמצאת פונדק טוב יותר.
 @hello hedda_h_end w=3 rest=12
 ? heard:hedda_s6
-laughing: Sit. I’ve got one card in my apron and I’m not telling you which. ¦ לשבת. יש לי קלף אחד בסינר, ואני לא מגלה איזה.
+amused: Sit down. I’m in a good mood, so make the most of it. ¦ יש מקום. אני במצב רוח טוב, אז כדאי לנצל.
 
 @topic hedda_about
 > How did you end up with a tavern? ¦ איך הגעת לפונדק הזה?
-amused: I came in to ask a question, and there was a hole in the roof and a man sitting under it. ¦ נכנסתי לשאול שאלה, והיה חור בגג ואיש אחד שישב מתחתיו.
-neutral: Nobody else was going to fix it. So I bought it. Then it rained. ¦ אף אחד אחר לא התכוון לתקן. אז קניתי. ואז ירד גשם.
+amused: I came in to ask a question. The place had burned, there was a hole in the roof, and one man was still sitting in it. ¦ נכנסתי לשאול שאלה. המקום היה שרוף, היה חור בגג, ואיש אחד עוד ישב בפנים.
+neutral: Somebody had to fix the roof. So I bought it. I only meant to stay a year. ¦ מישהו היה צריך לתקן את הגג. אז קניתי. התכוונתי להישאר שנה.
 - What was the question? ¦ מה הייתה השאלה? =question:asked
-  skeptical: You’re quick. It wasn’t about the price of ale. ¦ מהירים אתם. היא לא הייתה על מחיר הבירה.
+  skeptical: I was looking for someone. It’s a longer story than you’ve got drink for. ¦ חיפשתי מישהי. זה סיפור ארוך מדי לכוס אחת.
 - Was the man Edrin? ¦ האיש הזה היה אדרין?
-  laughing: With the rain going straight in his mug. He said it was “filling up nicely”. ¦ עם הגשם ישר לתוך הכוס. הוא אמר שהיא ״מתמלאת יפה״.
-* She came in to ask a question. There was a hole in the roof and a man sitting under it. ¦ היא נכנסה לשאול שאלה. היה חור בגג, ואיש אחד ישב מתחתיו.
+  laughing: Yes. It was raining into his mug. He said it was filling up nicely. ¦ כן. הגשם ירד לו ישר לתוך הכוס. הוא אמר שהיא מתמלאת יפה.
+* She came in to ask a question, and bought a burned tavern with one man still sitting in it. ¦ היא נכנסה לשאול שאלה, וקנתה פונדק שרוף שאיש אחד עוד ישב בו.
 
 @topic hedda_cards
 ? heard:hedda_about
 > Why do you never play? ¦ למה את אף פעם לא משחקת?
-neutral: I wash them, I count them, I put them to bed. Somebody has to be on the cards’ side. ¦ אני מנקה אותם, סופרת אותם, משכיבה אותם לישון. מישהו צריך להיות בצד של הקלפים.
+neutral: I run the place. Somebody has to stay out of it. ¦ אני מנהלת את המקום. מישהו צריך להישאר מהצד.
 - That’s not a reason. ¦ זאת לא סיבה. =play:pushed
-  concerned: No. It isn’t. They’re old, and the paint’s thin, and I can’t get more. There. ¦ לא. באמת לא. הם ישנים, הצבע דק, ואי אפשר להשיג חדשים. זהו.
-- Are you any good? ¦ את שחקנית טובה?
-  laughing: I’m TERRIBLE. My aunt gave up on me when I was seven. ¦ אני נוראית. דודה שלי ויתרה עליי כשהייתי בת שבע.
-* She never plays. The deck is old, the paint is thin, and there is no more of it. ¦ היא אף פעם לא משחקת. החפיסה ישנה, הצבע דק, ואין מאיפה להביא עוד.
+  concerned: No. The cards are old, and the paint’s coming off, and there aren’t any more. I don’t want to be the one who ruins them. ¦ לא. הקלפים ישנים, הצבע מתקלף, ואין מאיפה להביא חדשים. אני לא רוצה להיות זאת שתהרוס אותם.
+- Were you any good? ¦ היית טובה בזה?
+  amused: No. My aunt tried to teach me. She was very patient for about a week. ¦ לא. דודה שלי ניסתה ללמד אותי. היא הייתה סבלנית מאוד, בערך שבוע.
+* She never plays. The deck is old, and she is afraid of wearing it out. ¦ היא אף פעם לא משחקת. החפיסה ישנה, והיא חוששת לשחוק אותה.
 
 @topic hedda_tobb story
 ? heard:bramm_s2
 > Was Bramm always the champion here? ¦ בראם תמיד היה האלוף כאן?
-laughing: BRAMM? He carried my barrels. He lost every night for two years. I used to let him off the mug. ¦ בראם?! הוא סחב לי חביות. שנתיים הוא הפסיד כל ערב. הייתי מוותרת לו על הכוס.
-neutral: Tobb was champion. Little cooper, filthy mouth. He took Bramm on like you’d take on a stray. Died six years back, at the end of winter. ¦ האלוף היה טוֹבּ. חבתן קטן, פה מלוכלך. הוא אימץ את בראם כמו שמאמצים כלב רחוב. מת לפני שש שנים, בסוף החורף.
-concerned: Bramm sat in that wobbly chair a week. Then he got up and started shouting, and he hasn’t stopped. I’ve never asked him to. ¦ בראם ישב שבוע בכיסא המתנדנד. אחר כך קם והתחיל לצעוק, ומאז לא הפסיק. אף פעם לא ביקשתי ממנו.
+neutral: Bramm? No. He carried my barrels. He lost at cards every night for two years. ¦ בראם? לא. הוא סחב לי חביות. במשך שנתיים הוא הפסיד בקלפים כל ערב.
+neutral: The champion was Tobb, a little cooper with a filthy mouth. He taught Bramm everything. He died six years ago, at the end of winter. ¦ האלוף היה טוֹבּ, חבתן קטן עם פה מלוכלך. הוא לימד את בראם הכול. הוא מת לפני שש שנים, בסוף החורף.
+concerned: Bramm sat in that wobbly chair for a week and didn’t say a word. Then he started shouting again. I was so relieved I’ve never asked him to stop. ¦ בראם ישב שבוע בכיסא המתנדנד ולא אמר מילה. ואז הוא חזר לצעוק. כל כך הוקל לי שאף פעם לא ביקשתי ממנו להפסיק.
 - Should I not mention it? ¦ עדיף לא להזכיר את זה?
-  welcoming: Mention it. Just don’t be gentle. He can’t stand gentle. ¦ דווקא להזכיר. רק לא בעדינות. הוא לא סובל עדינות.
+  welcoming: You can mention it. Just don’t tiptoe. He hates that. ¦ אפשר להזכיר. רק בלי ללכת על ביצים. הוא שונא את זה.
 - So the chair was Tobb’s. ¦ אז הכיסא היה של טוֹבּ.
-  neutral: I’ve been handed the price of a new one nine times. By people who meant well. I put it in the roof. ¦ כבר תשע פעמים הציעו לי כסף לכיסא חדש. אנשים עם כוונות טובות. השקעתי את זה בגג.
-* Before Bramm the champion was Tobb, who took him on like a stray. ¦ לפני בראם האלוף היה טוֹבּ. הוא אימץ אותו כמו כלב רחוב.
+  neutral: It was. People keep offering me money for a new one. I thank them and leave it where it is. ¦ כן. כל הזמן מציעים לי כסף לכיסא חדש. אני אומרת תודה ומשאירה אותו במקום.
+* Before Bramm, the champion was Tobb, who taught him everything. ¦ לפני בראם האלוף היה טוֹבּ, שלימד אותו הכול.
 
 @topic hedda_horn story
 ? after:ragna_s4
 > What about the horn on the third shelf? ¦ מה הסיפור של הקרן במדף השלישי?
-skeptical: She’s told you, has she? Three winters I’ve been trying to give that thing away. ¦ היא סיפרה לכם, אה? שלושה חורפים אני מנסה להיפטר מהדבר הזה.
-neutral: Tall lad brought it in. Asked for a pair of boots. I told him it was worth a hundred pairs. He said, “Boots will do. Is it always this loud in here?” ¦ בחור גבוה הביא אותה. ביקש זוג מגפיים. אמרתי לו שהיא שווה מאה זוגות. הוא אמר: ״מספיק לי זוג אחד. תמיד כל כך רועש פה?״
-welcoming: Then he said, “If my sister comes for it, is she eating?” Not “ask her if”. Just that. Then he went. ¦ ואז הוא אמר: ״אם אחותי תבוא לחפש אותה, היא אוכלת?״ לא ״תשאלי אותה אם״. רק זה. והלך.
+skeptical: She told you? I’ve been trying to give it back to her for three winters. ¦ היא סיפרה לך? כבר שלושה חורפים אני מנסה להחזיר לה אותה.
+neutral: A tall lad brought it in and asked for a pair of boots. I told him it was worth a hundred pairs. He said, “One will do. Is it always this loud in here?” ¦ בחור גבוה הביא אותה וביקש זוג מגפיים. אמרתי לו שהיא שווה מאה זוגות. הוא אמר: ״מספיק לי אחד. תמיד כל כך רועש פה?״
+welcoming: Then, at the door, he asked: “If my sister comes looking for it, is she eating?” And he left. ¦ ואז, כבר בדלת, הוא שאל: ״אם אחותי תבוא לחפש אותה, היא אוכלת?״ והלך.
 - Why didn’t you tell Ragna? ¦ למה לא סיפרת לראגנה?
-  concerned: She came in swinging. Then it was a month. Then it was a year. You know how a thing gets heavier the longer you hold it? You tell her. ¦ היא נכנסה בצעקות. אחר כך עבר חודש. אחר כך שנה. מכירים את זה שדבר נהיה כבד יותר ככל שמחזיקים אותו? ספרו לה אתם.
-- You could play her for it. ¦ את יכולה לשחק איתה עליה.
-  laughing: I’d lose on purpose, and she’d KNOW, and then I’d have no tables left. ¦ הייתי מפסידה בכוונה, והיא הייתה יודעת, ולא היו נשארים לי שולחנות.
+  concerned: She was so angry when she first came in. I thought I’d wait a day. Then it was a month, and then a year. It gets harder. Maybe it would be easier coming from you. ¦ היא נכנסה לפה כל כך כועסת. חשבתי לחכות יום. אחר כך עבר חודש, ואחר כך שנה. זה נהיה קשה יותר. אולי ממך יהיה לה קל יותר לשמוע.
+- You could play her for it. ¦ אפשר לשחק איתה על הקרן.
+  neutral: I don’t play. And if I lost on purpose, she’d know. ¦ אני לא משחקת. ואם הייתי מפסידה בכוונה, היא הייתה יודעת.
 * Torvi swapped the horn for a pair of boots and asked if it was always this loud in here. ¦ טורבי החליף את הקרן בזוג מגפיים, ושאל אם תמיד כל כך רועש פה.
 
 @topic hedda_s3 story
 ? heard:gorvan_s3 heard:hedda_cards
 > Your aunt is on the King card. ¦ דודה שלך מצוירת על קלף המלך.
-neutral: Her crown is. She wouldn’t paint her face. She said the crown did all the work anyway. ¦ הכתר שלה. את הפנים היא לא הסכימה לצייר. היא אמרה שהכתר עושה את כל העבודה בלאו הכי.
-amused: Maren. Queen of a very small wall. She taught me “snap” and how to swear in four houses. ¦ מארן. מלכה של חומה קטנה מאוד. היא לימדה אותי לשחק מלחמה, ולקלל בארבעה בתים.
+neutral: Her crown is. She wouldn’t paint her own face. She said people only ever looked at the crown anyway. ¦ הכתר שלה. את הפנים היא לא הסכימה לצייר. היא אמרה שגם ככה כולם מסתכלים רק על הכתר.
+amused: Her name was Maren. To everyone else she was a queen. To me she was the aunt who taught me to swear. ¦ קראו לה מארן. בשביל כולם היא הייתה מלכה. בשבילי היא הייתה הדודה שלימדה אותי לקלל.
 - You came here looking for her. ¦ באת לכאן לחפש אותה. =aunt:asked
-  concerned: That was the question. Edrin said, “She’ll be back in a moment.” He was so sure. I thought: I’ll wait with him, then. Till the rain stops. ¦ זאת הייתה השאלה. אדרין אמר: ״היא תכף חוזרת.״ הוא היה כל כך בטוח. חשבתי: אז אני אחכה איתו. עד שהגשם ייפסק.
+  concerned: I did. Edrin told me she’d be back any moment, and he was so sure of it. So I said I’d wait with him. That was twenty-seven years ago. ¦ נכון. אדרין אמר לי שהיא תחזור בכל רגע, והוא היה כל כך בטוח. אז אמרתי שאחכה איתו. זה היה לפני עשרים ושבע שנה.
 - What happened to the crown? ¦ מה קרה לכתר? =crown:asked
-  laughing: Where d’you think Moonwater comes from? Same well. She dropped it in on her way past. I charge extra. ¦ מאיפה לדעתכם מגיעים מי הירח? מאותה הבאר. היא זרקה אותו פנימה בדרך. אני גובה על זה תוספת.
+  amused: It’s at the bottom of the well. She dropped it in on her way past. That’s where the Moonwater comes from, if you ever wondered. ¦ הוא בתחתית הבאר. היא זרקה אותו פנימה בדרך. משם מגיעים מי הירח, אם זה מעניין אותך.
 * Queen Maren was her aunt. The crown is at the bottom of the well the Moonwater comes from. ¦ המלכה מארן הייתה דודה שלה. הכתר בתחתית הבאר שממנה שואבים את מי הירח.
 
 @topic hedda_letter story
 ? after:hedda_s3 heard:edrin_s3
 > Does Edrin know she isn’t coming back? ¦ אדרין יודע שהיא לא תחזור?
-concerned: Come round this side. Dry something. ¦ לבוא לצד הזה של הדלפק. לנגב משהו.
-neutral: I had a letter. Nineteen years ago. She kept an inn, up north, and bees. She died in her own bed with flour on her hands. ¦ קיבלתי מכתב. לפני תשע־עשרה שנה. הייתה לה אכסניה בצפון, וכוורות. היא מתה במיטה שלה, עם קמח על הידיים.
-concerned: I was going to tell him that evening. He’d saved her a biscuit. ¦ התכוונתי לספר לו באותו ערב. הוא שמר לה ביסקוויט.
+concerned: Come round this side for a minute. I don’t want him to hear. ¦ אפשר לבוא רגע לצד הזה של הדלפק? אני לא רוצה שהוא ישמע.
+neutral: I had a letter, nineteen years ago. She’d kept an inn up north, and bees. She died in her own bed. They said she was happy. ¦ קיבלתי מכתב, לפני תשע־עשרה שנה. הייתה לה אכסניה בצפון, וכוורות. היא מתה במיטה שלה. כתבו לי שהיא הייתה מאושרת.
+concerned: I was going to tell him that evening. Then I saw he’d saved her a biscuit, and I couldn’t. ¦ התכוונתי לספר לו באותו ערב. ואז ראיתי שהוא שמר לה ביסקוויט, ולא הייתי מסוגלת.
 - You’ve carried that for nineteen years. ¦ את סוחבת את זה תשע־עשרה שנה. =letter:kind
-  skeptical: It’s a small letter. …Mind that one, it’s chipped. ¦ זה מכתב קטן. …להיזהר עם הכוס הזאת, היא סדוקה.
+  skeptical: You get used to it. …No, you don’t, really. ¦ מתרגלים. …האמת שלא.
 - He deserves to know. ¦ מגיע לו לדעת. =letter:truth
-  concerned: He does. He deserves a lot of things. I keep his drink coming, and I don’t look at the door. That’s what I’ve got. ¦ נכון. מגיעים לו הרבה דברים. אני דואגת שיהיה לו משקה, ולא מסתכלת על הדלת. זה מה שיש לי.
+  concerned: I know he does. I tell myself he’s happier this way. I’m not sure which of us I’m protecting. ¦ אני יודעת. אני אומרת לעצמי שככה טוב לו יותר. אני לא בטוחה על מי מאיתנו אני שומרת.
 * Nineteen years ago a letter came. Maren kept an inn and bees in the north, and died in her own bed. Hedda never told Edrin. ¦ לפני תשע־עשרה שנה הגיע מכתב. למארן הייתה אכסניה וכוורות בצפון, והיא מתה במיטה שלה. הֶדָה לא סיפרה לאדרין.
 
 @topic hedda_s5_told story slot=hedda_s5
 ? after:edrin_s5 said:maren=tell
 > Hedda. Edrin knows. ¦ הֶדָה. אדרין יודע.
-concerned: Knows what. ¦ יודע מה.
-neutral: …How long? ¦ …כמה זמן?
+concerned: Knows what? ¦ יודע מה?
+neutral: Oh. …How long? ¦ אה. …כמה זמן?
 - Years. Since the honey stopped. ¦ שנים. מאז שהדבש הפסיק להגיע.
-  laughing: The HONEY. I told him the bees were on strike! He said, “Good for them!” ¦ הדבש! אמרתי לו שהדבורים שובתות! הוא אמר: ״כל הכבוד להן!״
+  concerned: The honey. I told him the bees had had a bad year. He said, “Poor things.” He knew. He knew the whole time. ¦ הדבש. אמרתי לו שלדבורים הייתה שנה רעה. הוא אמר: ״מסכנות.״ הוא ידע. הוא ידע כל הזמן.
 - He didn’t want you to worry. ¦ הוא לא רצה שתדאגי.
-  concerned: That man. That silly, kind… Give me that cloth. No, the dry one. ¦ האיש הזה. האיש הטיפש והטוב… לתת לי את המטלית. לא, את היבשה.
+  concerned: No. He wouldn’t. That kind, silly man. ¦ לא. ברור שלא. איש טוב וטיפש שכמותו.
 ~
-welcoming: Nineteen years we’ve both been tiptoeing round the same chair. ¦ תשע־עשרה שנה שנינו הולכים על קצות האצבעות מסביב לאותו כיסא.
-* You told her. They had both been tiptoeing round the same chair. ¦ סיפרתם לה. שניהם הלכו על קצות האצבעות מסביב לאותו כיסא.
+welcoming: Nineteen years, and we were both keeping the same secret from each other. ¦ תשע־עשרה שנה, ושנינו שמרנו את אותו סוד אחד מהשנייה.
+* You told her. She and Edrin had been keeping the same secret from each other. ¦ סיפרת לה. היא ואדרין שמרו את אותו סוד זה מזו.
 
 @topic hedda_s5_kept story slot=hedda_s5
 ? after:edrin_s5 !said:maren=tell
 > How has Edrin been lately? ¦ מה שלום אדרין בזמן האחרון?
-skeptical: Funny you ask. I said “mind the draught, in case she comes”, and he said, “Who, dear?” And then he patted my hand. ¦ מצחיק ששאלתם. אמרתי לו ״תיזהר מהרוח, למקרה שהיא תבוא״, והוא אמר: ״מי, יקירתי?״ ואז טפח לי על היד.
-concerned: He knows, doesn’t he? No. Don’t tell me. I can see you not telling me. ¦ הוא יודע, נכון? לא. לא לספר לי. אני רואה איך אתם לא מספרים לי.
+skeptical: It’s funny you ask. I said to him, “We’ll keep her seat by the fire, then,” and he just patted my hand. He didn’t say anything. ¦ מצחיק ששאלת. אמרתי לו, ״אז נשמור לה את המקום ליד האש,״ והוא רק טפח לי על היד. הוא לא אמר כלום.
+concerned: He knows, doesn’t he? No, don’t answer. I can see it on your face. ¦ הוא יודע, נכון? לא, לא לענות. כבר הבנתי לבד.
 - I promised. ¦ הבטחתי.
-  welcoming: Good. Keep it. I’d think less of you. …Oh, that silly, kind man. ¦ טוב. אז לקיים. …אוי, האיש הטיפש והטוב הזה.
+  welcoming: Then keep your promise. I’d rather you did. …All these years. ¦ אז צריך לקיים. אני מעדיפה ככה. …כל השנים האלה.
 - … ¦ …
-  laughing: That’s the loudest nothing I ever heard. ¦ זה השקט הכי רועש ששמעתי בחיים.
-* You kept his secret, and she worked it out from how hard you were keeping it. ¦ שמרתם את הסוד שלו, והיא הבינה לבד, מרוב שהתאמצתם לשמור.
+  concerned: All right. You didn’t tell me anything. …All these years. ¦ בסדר. לא אמרת לי כלום. …כל השנים האלה.
+* You kept his secret. She worked it out by herself. ¦ שמרת את הסוד שלו. היא הבינה לבד.
 
 @topic hedda_s6 story
 ? after:hedda_s5
 > Have you two talked? ¦ דיברתם?
-welcoming: We had a drink. Both of us. To the bottom. He told me about a duck. ¦ שתינו כוס. שנינו. עד הסוף. הוא סיפר לי על ברווז.
-amused: Then he put the deck in front of me and said, “She’d be furious you never played.” ¦ ואז הוא שם לפניי את החפיסה ואמר: ״היא הייתה רותחת על זה שאף פעם לא שיחקת.״
+welcoming: We had a drink, the two of us, and we finished it. He told me about the crossing. There was a duck. ¦ שתינו כוס, שנינו, עד הסוף. הוא סיפר לי על ההפלגה. היה שם ברווז.
+amused: Then he put the deck in front of me and said, “She’d be annoyed that you never played.” ¦ ואז הוא שם לפניי את החפיסה ואמר: ״היא הייתה מתרגזת על זה שאף פעם לא שיחקת.״
 - Did you play? ¦ ושיחקת? =hand:asked
-  laughing: One hand. I lost. I lost so badly that Bramm came over to WATCH. ¦ יד אחת. הפסדתי. הפסדתי כל כך גרוע שבראם בא להסתכל.
+  laughing: One hand. I lost, badly. Bramm came over to watch, and he was very nice about it. It was awful. ¦ יד אחת. הפסדתי, ובגדול. בראם בא להסתכל, והוא היה נחמד מאוד. זה היה נורא.
 - And the paint? ¦ ומה עם הצבע? =paint:asked
-  neutral: Came off a bit on my thumb. Gold. I’ve not washed it yet. ¦ ירד קצת על האגודל שלי. זהב. עוד לא שטפתי.
-* She played one hand. She lost so badly that Bramm came over to watch. ¦ היא שיחקה יד אחת. היא הפסידה כל כך גרוע שבראם בא להסתכל.
+  neutral: A bit of the gold came off on my thumb. I thought I’d mind. I didn’t. ¦ קצת מהזהב ירד לי על האגודל. חשבתי שזה יפריע לי. זה לא הפריע.
+* She played one hand and lost. Bramm was very nice about it. ¦ היא שיחקה יד אחת והפסידה. בראם היה נחמד מאוד.
 
 @topic hedda_after story
 ? after:hedda_s6
-> Will you play again? ¦ תשחקי שוב?
-skeptical: With you? I own the tavern. I can’t be seen losing it. …Ask me when it’s raining. ¦ איתכם? הפונדק שלי. אסור שיראו אותי מפסידה אותו. …לשאול אותי כשיירד גשם.
+> Will you play again? ¦ יש סיכוי שתשחקי שוב?
+skeptical: With you? Maybe. On a night when nobody’s here to see it. ¦ מולך? אולי. בערב שבו אף אחד לא יהיה פה לראות.
 
 @topic hedda_gorvan
 ? cards:0 heard:gorvan_about
 > Is it true Gorvan pays in old coins? ¦ נכון שגורבן משלם במטבעות ישנים?
-amused: Some king with a beard. I had one looked at. It’s worth more than the cellar. I put it back in his change, and he put it back on the bar. We’ve been doing that for years. ¦ איזה מלך עם זקן. נתתי לבדוק אחד. הוא שווה יותר מהמרתף. החזרתי לו אותו בעודף, והוא החזיר אותו לדלפק. ככה כבר שנים.
+amused: It is. One of them is worth more than my cellar. I put it back in his change, and he leaves it on the bar again. It’s been going on for years. ¦ נכון. אחד מהם שווה יותר מכל המרתף. החזרתי לו אותו בעודף, והוא השאיר אותו שוב על הדלפק. ככה כבר שנים.
 @topic hedda_hunter
 ? heard:hunter_about
 > What do you know about the Bounty Hunter? ¦ מה את יודעת על צייד הראשים?
-neutral: He takes it black, he tips, and he sits where he can see both doors. I don’t want to know more. If I knew more, I’d have to have an opinion. ¦ שותה שחור, משאיר טיפ, ויושב איפה שרואים את שתי הדלתות. אני לא רוצה לדעת יותר. אם אדע יותר, אצטרך שתהיה לי דעה.
+neutral: He drinks his Hearthbrew black, he tips well, and he’s never caused trouble. I don’t ask about the rest. ¦ הוא שותה שחור, משאיר טיפ יפה, ואף פעם לא עשה צרות. על השאר אני לא שואלת.
 @topic hedda_veyra
 ? heard:veyra_about
 > Does Veyra ever pay? ¦ ויירה משלמת אי פעם?
-laughing: In facts! Last week it was “your third candle is inferior”. I’ve a whole drawer of them. ¦ בעובדות! בשבוע שעבר זה היה ״הנר השלישי שלך נחות״. יש לי כבר מגירה מלאה.
+laughing: When she remembers. Last week she paid me twice, because she’d been reading. I put it towards next week. ¦ כשהיא זוכרת. בשבוע שעבר היא שילמה פעמיים, כי היא קראה תוך כדי. רשמתי לה לשבוע הבא.
 
 @match hedda_m_won
 ? won:any
-amused: I heard. Everybody heard. {rival} stood at the bar and forgot to order anything. ¦ שמעתי. כולם שמעו. {rival} בדלפק, ובלי להזמין כלום. מרוב מחשבות.
+amused: I heard you won. I heard it from {rival}, too, only it took longer and there were reasons. ¦ שמעתי שניצחת. גם מהצד של {rival} שמעתי, רק שזה לקח יותר זמן והיו בזה תירוצים.
 @match hedda_m_lost
 ? lost:any
-welcoming: First I got {rival}’s version. Then I got the one where you nearly had it. I liked that better. ¦ קודם שמעתי את הגרסה של {rival}. אחר כך שמעתי גם את הגרסה שבה כמעט ניצחתם. היא מצאה חן בעיניי יותר.
+welcoming: I heard. {rival} told me. It’s one game. You’ll have others. ¦ שמעתי על זה, על הניצחון של {rival}. זה משחק אחד. יהיו עוד.
 
 @quiet hedda_q1
-neutral: Here. Hold this. …No reason. People like holding a warm cup. ¦ הנה. להחזיק את זה. …סתם. אנשים אוהבים להחזיק כוס חמה.
+neutral: Stay as long as you like. I’ve got cups to do. ¦ אפשר להישאר כמה שרוצים. יש לי כוסות לנגב.
 @quiet hedda_q2
-amused: Listen to them. If I put it on a sign nobody would come. ¦ תקשיבו להם. אם הייתי כותבת את זה על שלט, אף אחד לא היה בא.
+amused: Listen to them. They complain about each other all day, and every night they sit at the same table. ¦ איזה רעש הם עושים. כל היום מתלוננים זה על זה, וכל ערב יושבים באותו שולחן.
 @quiet hedda_q3
-welcoming: You’re all right, you know. You put the stool back. ¦ אתם בסדר, אתם יודעים. אתם מחזירים את הכיסא למקום.
+welcoming: It’s nice to have somebody at the bar who isn’t in a hurry. ¦ נעים כשיושב בבר מישהו שלא ממהר.
 @bye hedda_b1
-neutral: Go on, then. Coat. It’s cold. ¦ אז ללכת. מעיל. קר בחוץ.
+neutral: Off you go, then. Put your coat on, it’s cold. ¦ טוב, להתראות. לא לשכוח מעיל, קר בחוץ.
 @bye hedda_b2
-welcoming: Door sticks. Shoulder, not hand. ¦ הדלת נתקעת. עם הכתף, לא עם היד.
+welcoming: Goodnight. The door sticks, so give it a push. ¦ לילה טוב. הדלת נתקעת, צריך לדחוף.
 
 @rep cursebringer
-amused: You know what they’ve started calling you? The Cursebringer. Edrin wanted to know if it comes with a hat. ¦ יודעים איך התחילו לקרוא לכם? קללה מהלכת. אדרין שאל אם זה בא עם כובע.
+amused: They’ve started calling you the Cursebringer. Edrin thinks it sounds unfriendly. I told him you’d probably like it. ¦ התחילו לקרוא לך ״קללה מהלכת״. אדרין חושב שזה לא נחמד. אמרתי לו שזה דווקא בטח יצחיק אותך.
 @rep unbroken
-skeptical: They’re calling you the Unbroken. Don’t let it near the crockery. ¦ קוראים לכם ״בלי סדק״. עם הכלים שלי זה לא היה מחזיק מעמד.
+skeptical: They’re calling you the Unbroken. Ragna wants to be the one who ends it. ¦ קוראים לך ״בלי סדק״. ראגנה רוצה להיות זאת ששוברת את הרצף.
 @rep generous
-welcoming: You’ve got a name now. The Generous. Somebody said it and three people lifted their cups. Your cups. ¦ יש לכם כבר כינוי. ״הסיבוב עליי״. מישהו אמר אותו, ושלושה אנשים הרימו כוס. כוסות שלכם.
+welcoming: You’ve got a nickname. “The Generous.” You’ve earned it, and I’ve got the bills to prove it. ¦ יש לך כינוי. ״הסיבוב עליי״. הוא מגיע לך, ויש לי חשבונות שמוכיחים את זה.
 @rep wanderer
-neutral: They call you the Wanderer. I said no, a wanderer doesn’t know which cup is theirs. ¦ קוראים לכם ״רוח דרכים״. אמרתי שלא, רוח לא יודעת איזו כוס שלה.
+neutral: They call you the Wanderer. You go away and you come back. I said that makes you a regular like any other. ¦ קוראים לך ״רוח דרכים״. הולכים, ובסוף חוזרים. אמרתי להם שזה בדיוק מה שעושים אורחים קבועים.
 @rep problem
-laughing: Oh, you’ve got a name. “Bramm’s Problem.” It was Ragna. She’s so proud. ¦ אה, יש לכם כינוי. ״הבעיה של בראם״. זאת ראגנה. היא כל כך גאה.
+laughing: You’ve got a nickname. “Bramm’s Problem.” Ragna came up with it. He pretends he hasn’t heard. ¦ יש לך כינוי. ״הבעיה של בראם״. ראגנה המציאה אותו. הוא מעמיד פנים שלא שמע.
 @rep patient
-amused: They call you the Patient One. I’ve had candles give up before you did. ¦ קוראים לכם ״סבלנות של אבן״. היו לי נרות שוויתרו לפניכם.
+amused: They call you the Patient One. It’s meant kindly. Mostly. Bramm finds it hard to wait. ¦ קוראים לך ״סבלנות של אבן״. זה נאמר לטובה. בעיקר. לבראם קשה לחכות.
 @rep cork
-laughing: The Cork! That’s Edrin’s. Because you keep coming up. I told him it’s a compliment. He said, “Is it?” ¦ ״הפקק״! זה של אדרין. כי אתם תמיד צפים בחזרה. אמרתי לו שזאת מחמאה. הוא אמר: ״באמת?״
+amused: The Cork. That was Edrin’s idea, because you keep coming back up. He was worried you’d be offended. ¦ ״הפקק״. זה רעיון של אדרין, כי שום הפסד לא משאיר אותך למטה. הוא חשש שזה יעליב.
 @rep ear
-welcoming: Know what they say about you? “The Good Ear.” There’s people here who talk to nobody, and they talk to you. ¦ יודעים מה אומרים עליכם? ״אוזן טובה״. יש פה אנשים שלא מדברים עם אף אחד, ואיתכם הם מדברים.
+welcoming: They call you “the Good Ear”. Some of the people in here don’t talk to anyone, and they talk to you. ¦ קוראים לך ״אוזן טובה״. יש פה אנשים שלא מדברים עם אף אחד, ואיתך הם מדברים.
 `;

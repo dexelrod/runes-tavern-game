@@ -13,31 +13,31 @@ export function bondWords(id,person,language='en'){const bond=bondOf(person);if(
 export function pageSentence(page,{language='en',name}){
   const he=language==='he',ids=page.who,names=ids.map(name),who=names.length?join(names,he):(he?'זר מהאולם':'a stranger'),w=names[0]||who,f=FEMALE.has(ids[0])&&ids.length===1,n=page.n,v=(m,x)=>f?x:m;
   const S=he?{
-    round:`הזמנתם סיבוב לכל השולחן. ${who} שתו לחייכם.`,
-    round_one:`הזמנתם את ${who}, וישבתם לשתות ביחד.`,
-    stood_you:`${w} ${v('הזמין','הזמינה')} אתכם לשתות, בלי לעשות מזה עניין.`,
+    round:`הזמנת סיבוב לכל השולחן. ${who} הרימו כוס.`,
+    round_one:`הזמנת את ${who} לשתות, וישבתם ביחד.`,
+    stood_you:`${w} ${v('הזמין','הזמינה')} אותך לשתות, בלי לעשות מזה עניין.`,
     first_win:`הניצחון הראשון מול ${w}.`,
-    streak_broken:`אחרי ${n} הפסדים ברצף, ${w} ${v('הפסיד','הפסידה')} לכם.`,
-    streak_ended:`ניצחתם את ${w} ${n} פעמים ברצף. הערב זה נגמר.`,
-    decider_won:`שוויון אחרי חמישה סיבובים מול ${who}. היד המכרעת הייתה שלכם.`,
+    streak_broken:`אחרי ${n} הפסדים ברצף, ${w} ${v('הפסיד','הפסידה')} לך.`,
+    streak_ended:`ניצחת את ${w} ${n} פעמים ברצף. הערב זה נגמר.`,
+    decider_won:`שוויון אחרי חמישה סיבובים מול ${who}. היד המכרעת הייתה שלך.`,
     decider_lost:`שוויון אחרי חמישה סיבובים. היד המכרעת הלכה אל ${who}.`,
     comeback_won:`פיגור של ${n} לפני היד האחרונה, וניצחון על ${who}.`,
     comeback_lost:`${w} ${v('חזר','חזרה')} מפיגור של ${n} ביד האחרונה.`,
-    clean_sweep:`כל הסיבובים שלכם. מול ${who} לא נשאר מה לספור.`,
-    close_won:n===1?`נקודה אחת הפרידה ביניכם לבין ${who}. לטובתכם.`:`${n} נקודות הפרידו ביניכם לבין ${who}. לטובתכם.`,
+    clean_sweep:`ניצחת את ${who} בכל הסיבובים.`,
+    close_won:n===1?`נקודה אחת הפרידה בינך לבין ${who}. לטובתך.`:`${n} נקודות הפרידו בינך לבין ${who}. לטובתך.`,
     close_lost:n===1?`נקודה אחת. ${w} עדיין ${v('מזכיר','מזכירה')} את זה.`:`${n} נקודות. ${w} עדיין ${v('מזכיר','מזכירה')} את זה.`,
-    first_title:`הערב הראשון שבו קראו לכם אלופי הפונדק.`,
-    you_haul:`${w} ${v('לקח','לקחה')} ${n} קלפים מקללה אחת שלכם.`,
+    first_title:`האליפות הראשונה שלך בפונדק.`,
+    you_haul:`${w} ${v('לקח','לקחה')} ${n} קלפים מקללה אחת שלך.`,
     haul_you:`${n} קלפים מקללה אחת. ${w} ${v('נהנה','נהנתה')} מזה.`,
     you_returned:`${w} ${v('שלח','שלחה')} קללה. היא חזרה עם ${n} קלפים.`,
-    returned_you:`קללה ששלחתם חזרה אליכם. ${n} קלפים, באדיבות ${w}.`,
+    returned_you:`שלחת קללה, והיא חזרה. ${n} קלפים, באדיבות ${w}.`,
     you_sweep:`קשת אחת, ${n} קלפים. השולחן השתתק.`,
-    you_denied:`ל${w} נשאר קלף אחד. עד הקללה שלכם.`,
+    you_denied:`ל${w} נשאר קלף אחד. עד הקללה שלך.`,
     denied_you:`קלף אחד מהסוף, ואז הקללה של ${w}.`,
     you_crowned:`מלך אחד מחק קללה של ${n}.`,
-    crowned_you:`שלחתם קללה של ${n}. מישהו ענה במלך.`,
+    crowned_you:`שלחת קללה של ${n}. מישהו ענה במלך.`,
     you_escape:`מ־${n} קלפים ביד עד כמעט אפס.`,
-    you_buried:`היו לכם ${n} קלפים ביד. ניצחתם באותה היד.`,
+    you_buried:`היו לך ${n} קלפים ביד. ניצחת באותה היד.`,
     you_grudge:`שלוש קללות באותו ערב, כולן אל ${w}.`
   }:{
     round:`You bought the table a round. ${who} drank to it.`,
@@ -72,13 +72,13 @@ export function pageSentence(page,{language='en',name}){
 
 export function habitSentences(memory,{language='en',colourName=key=>key}={}){
   const he=language==='he',h=habitsOf(memory),out=[];
-  if(h.favourite)out.push(he?`כשהבחירה שלכם, זה בדרך כלל ${colourName(h.favourite)}.`:`When the choice is yours, it’s usually ${colourName(h.favourite)}.`);
-  if(h.hoardsKings)out.push(he?'את המלכים אתם שומרים לסוף.':'You keep your Kings for the end.');
-  if(h.returns)out.push(he?'קללה שנשלחת אליכם בדרך כלל חוזרת.':'A Curse sent to you usually comes back.');
-  if(h.strikesLate)out.push(he?'את המהלומות אתם שומרים למי שכמעט סיים.':'You save your blows for whoever is nearly out.');
-  if(h.sweeper)out.push(he?'קשת אצלכם מרוקנת צבע שלם.':'In your hands a Crossbow empties a colour.');
-  if(h.slow)out.push(he?'אתם חושבים. השולחן מחכה.':'You think. The table waits.');
-  if(h.quick)out.push(he?'אתם משחקים מהר. אף אחד לא מספיק לשתות.':'You play fast. Nobody gets to finish a drink.');
+  if(h.favourite)out.push(he?`כשהבחירה שלך, זה בדרך כלל ${colourName(h.favourite)}.`:`When the choice is yours, it’s usually ${colourName(h.favourite)}.`);
+  if(h.hoardsKings)out.push(he?'המלכים שלך נשמרים בדרך כלל לסוף.':'You keep your Kings for the end.');
+  if(h.returns)out.push(he?'כששולחים לך קללה, היא בדרך כלל חוזרת.':'A Curse sent to you usually comes back.');
+  if(h.strikesLate)out.push(he?'הקללות שלך נשמרות למי שכמעט סיים.':'You save your Curses for whoever is nearly out.');
+  if(h.sweeper)out.push(he?'קשת אצלך מרוקנת צבע שלם.':'In your hands a Crossbow empties a colour.');
+  if(h.slow)out.push(he?'התורות שלך ארוכים. השולחן מחכה.':'You take your time. The table waits.');
+  if(h.quick)out.push(he?'התורות שלך מהירים. אף אחד לא מספיק לשתות.':'You play fast. Nobody gets to finish a drink.');
   return out.slice(0,3);
 }
 
@@ -91,9 +91,9 @@ export function bookOf(memory,{language='en',name,colourName,order=[],relationsh
   const debts=Object.entries(relationships?memory.pairs:{}).map(([key,pair])=>{const [a,b]=key.split('+'),[by,on]=pair.blows[a]>pair.blows[b]?[a,b]:[b,a],gap=Math.abs(pair.blows[a]-pair.blows[b]);return {by,on,gap};}).filter(item=>item.gap>=2).sort((a,b)=>b.gap-a.gap).slice(0,2)
     .map(({by,on})=>he?`ל${name(on)} יש חשבון פתוח עם ${name(by)}.`:`${name(on)} has a score to settle with ${name(by)}.`);
   const b=memory.bests,bests=[];
-  if(b.sweep>=3)bests.push(he?`הקשת הארוכה ביותר שלכם: ${b.sweep} קלפים`:`Your longest Crossbow: ${b.sweep} cards`);
-  if(b.haul)bests.push(he?`הקללה הכבדה ביותר שספגתם: ${b.haul}`:`The heaviest Curse you took: ${b.haul}`);
-  if(b.escape)bests.push(he?`הבור העמוק ביותר שיצאתם ממנו: ${b.escape} קלפים`:`The deepest hole you climbed out of: ${b.escape} cards`);
+  if(b.sweep>=3)bests.push(he?`הקשת הארוכה ביותר שלך: ${b.sweep} קלפים`:`Your longest Crossbow: ${b.sweep} cards`);
+  if(b.haul)bests.push(he?`הקללה הכבדה ביותר שספגת: ${b.haul}`:`The heaviest Curse you took: ${b.haul}`);
+  if(b.escape)bests.push(he?`היד הגדולה ביותר שיצאת ממנה: ${b.escape} קלפים`:`The biggest hand you got out of: ${b.escape} cards`);
   return {evenings:memory.evenings,since:memory.since,tavern:{...memory.tavern},duels:{...memory.duels},quick:{...memory.quick},hands:memory.hands,handsWon:memory.handsWon,people,pages,habits:habitSentences(memory,{language,colourName}),debts,bests,
     keepsakes:(keepsakes?memory.keepsakes:[]).map(item=>({id:item.id,at:item.at,art:KEEPSAKES[item.id].art,name:KEEPSAKES[item.id].name[he?'he':'en'],why:KEEPSAKES[item.id].why[he?'he':'en']}))};
 }

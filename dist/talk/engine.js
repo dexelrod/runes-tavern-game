@@ -15,7 +15,7 @@ export const COMMON=Object.freeze({
   match:C('About our last match…','לגבי המשחק האחרון שלנו…'),heddaMatch:C('Did you hear about my last match?','שמעת על המשחק האחרון שלי?'),
   rep:C('Have you heard what they call me?','שמעת איך קוראים לי כאן?'),heddaRep:C('What do people say about me?','מה אומרים עליי כאן?'),
   news:C('What did I miss?','מה פספסתי?'),side:C('What happened with you and {other}?','מה קרה בינך לבין {other}?'),truth:C('So what really happened?','אז מה באמת קרה?'),
-  quiet:C('Just sit a while','סתם לשבת רגע'),drink:C('Buy a drink','להזמין לשתות'),play:C('Let’s play','בואו נשחק'),bye:C('Goodbye','להתראות')
+  quiet:C('Just sit a while','סתם לשבת רגע'),drink:C('Buy a drink','להזמין לשתות'),play:C('Let’s play','לשחק'),bye:C('Goodbye','להתראות')
 });
 const DAY=86400000,SAME_SITTING=20*60000,ROOM=4;
 const dayOf=at=>Math.floor((at-new Date(at).getTimezoneOffset()*60000)/DAY);

@@ -2,180 +2,180 @@
 export default `
 @hello edrin_h_first
 ? !met
-casual_acceptance: Hello. Sit anywhere. Not there, that’s somebody’s. I forget whose. No, I don’t. ¦ שלום. אפשר לשבת איפה שרוצים. לא שם, זה שמור. שכחתי למי. לא, לא שכחתי.
+casual_acceptance: Hello. Sit anywhere you like. Not that one, I’m keeping it for someone. I’m Edrin. ¦ שלום. אפשר לשבת איפה שרוצים. לא שם, את המקום הזה אני שומר למישהי. אני אדרין.
 @hello edrin_h_any
-looking_for_drink: You haven’t seen a mug? Brown. Sad-looking. ¦ ראיתם אולי כוס? חומה. עם מבט עצוב.
+looking_for_drink: Hello again. Pull up a chair. I’ve nowhere to be. ¦ שלום שוב. יש כאן כיסא. אני לא ממהר לשום מקום.
 @hello edrin_h_any2
-approving: Ah, company. I was just talking to the bread. ¦ אה, חברה. בדיוק דיברתי עם הלחם.
+approving: Ah, company. Good. I’d run out of things to think about. ¦ אה, חברה. יופי. כבר נגמר לי על מה לחשוב.
 @hello edrin_h_late w=2
 ? late
-idle_distracted: Still here? Me too. It’s the best hour. Everyone’s stopped being clever. ¦ עוד כאן? גם אני. זאת השעה הכי טובה. כולם כבר הפסיקו להיות חכמים.
+idle_distracted: Still here? Me too. I like it when the room goes quiet. ¦ עוד לא הלכת? גם אני לא. אני אוהב כשהמקום נהיה שקט.
 @hello edrin_h_won w=2
 ? won
-mildly_impressed: You beat me, didn’t you? I keep meaning to be upset. ¦ ניצחתם אותי, נכון? אני כל הזמן מתכוון להתעצבן.
+mildly_impressed: You beat me last time, didn’t you? It was a good game. I enjoyed it. ¦ ניצחת אותי בפעם הקודמת, נכון? זה היה משחק טוב. נהניתי.
 @hello edrin_h_away w=3
 ? away
-match_win_content: There you are. People do come back, you see. I always say so. ¦ הנה אתם. רואים, אנשים חוזרים. אני תמיד אומר.
+match_win_content: There you are. I’m glad you came back. Not everyone does. ¦ הנה, חזרת. אני שמח. לא כולם חוזרים.
 @hello edrin_h_end w=3 rest=12
 ? heard:edrin_s6
-drinking: I finished one this morning. A small one. It was very nice. ¦ גמרתי היום כוס אחת. קטנה. היה טעים מאוד.
+drinking: I finished a drink this morning. The whole thing. It was very nice. ¦ גמרתי היום משקה. את כולו. היה טעים מאוד.
 
 @topic edrin_about
 > How long have you been coming here? ¦ כמה זמן אתה כבר בא לכאן?
-casual_acceptance: Oh, I don’t come here. I’d have to leave first. ¦ אה, אני לא בא לכאן. בשביל זה צריך קודם ללכת.
-idle_distracted: Thirty years. Same table. They changed the tavern round it once. ¦ שלושים שנה. אותו שולחן. פעם החליפו את הפונדק מסביבו.
-- Thirty years? Why? ¦ שלושים שנה? למה? =why:asked
-  looking_for_drink: Well, I haven’t finished my drink. ¦ כי עוד לא גמרתי את המשקה.
+casual_acceptance: A long time. Thirty years, at this table. ¦ הרבה זמן. שלושים שנה, בשולחן הזה.
+idle_distracted: The tavern’s younger than I am. They built it round me. ¦ הפונדק צעיר ממני. בנו אותו מסביבי.
+- Why so long? ¦ למה כל כך הרבה זמן? =why:asked
+  looking_for_drink: I haven’t finished my drink yet. That’s what I usually say, anyway. ¦ עוד לא גמרתי את המשקה. זה מה שאני עונה בדרך כלל.
 - What did you do before? ¦ מה עשית לפני כן?
-  match_win_content: Boats. One boat. Back and forth. You meet everybody, and they always get off. ¦ סירות. סירה אחת. הלוך ושוב. פוגשים את כולם, ובסוף כולם יורדים.
-- They changed the tavern? ¦ החליפו את הפונדק?
-  mildly_impressed: It burned down. Hedda built a new one. Very good of her. She went round me. ¦ הוא נשרף. הֶדָה בנתה אחד חדש. יפה מצידה. היא בנתה מסביבי.
+  match_win_content: I ran a ferry. Back and forth across a lake, all day. You meet everybody that way. ¦ הפעלתי מעבורת. הלוך ושוב על האגם, כל היום. ככה פוגשים את כולם.
+- They built it round you? ¦ בנו אותו מסביבך?
+  mildly_impressed: The old one burned down. Hedda bought what was left, and I was still sitting in it. She never asked me to move. ¦ הישן נשרף. הֶדָה קנתה את מה שנשאר, ואני עדיין ישבתי שם. היא אף פעם לא ביקשה שאזוז.
 * Thirty years at one table. The tavern was rebuilt around him. ¦ שלושים שנה ליד אותו שולחן. את הפונדק בנו מחדש מסביבו.
 
 @topic edrin_s2 story
 ? after:edrin_about
-> Tell me about the boat. ¦ ספר לי על הסירה.
-match_win_content: Ferry, on the Long Water. Lovely lake. It’s a field now. ¦ מעבורת, על המים הארוכים. אגם נהדר. היום זה שדה.
-approving: I went to look once. There was a cow standing where I used to be frightened of drowning. ¦ פעם הלכתי לראות. עמדה שם פרה, בדיוק במקום שבו פחדתי לטבוע.
+> Tell me about the boat. ¦ מה הסיפור של הסירה?
+match_win_content: A ferry, on the Long Water. It was a lovely lake. It’s a field now. ¦ מעבורת, על המים הארוכים. זה היה אגם נהדר. היום זה שדה.
+approving: I went back once to look. There were cows grazing where I used to row. ¦ פעם חזרתי לראות. היו שם פרות, בדיוק במקום שבו הייתי חותר.
 - Do you miss it? ¦ אתה מתגעגע?
-  idle_distracted: I miss the sound. Oars, and then nothing. Oars, and then nothing. …Sorry. Where were we? ¦ לצליל. משוטים, ואז שקט. משוטים, ואז שקט. …סליחה. איפה היינו?
+  idle_distracted: I miss how quiet it was at night. You’d hear the oars and nothing else. ¦ אני מתגעגע לשקט בלילה. לשמוע רק את המשוטים ושום דבר אחר.
 - Who was your last passenger? ¦ מי היה הנוסע האחרון? =last:asked
-  edrin_one_card_notice: …That’s a very good question. I’ll have to find my drink first. ¦ …זאת שאלה טובה מאוד. קודם אני צריך למצוא את המשקה.
+  edrin_one_card_notice: That’s a good question. Ask me another time, would you? I’d like to tell it properly. ¦ שאלה טובה. נדבר על זה בפעם אחרת, טוב? אני רוצה לספר את זה כמו שצריך.
 * He ran a ferry on the Long Water, a lake that is now a field. ¦ הוא הפעיל מעבורת על המים הארוכים, אגם שהיום הוא שדה.
 
 @topic edrin_s3 story
 ? after:edrin_s2
 > Why do you keep losing your drink? ¦ למה המשקה שלך כל הזמן נעלם?
 apologetic: Do I? ¦ באמת?
-edrin_one_card_notice: …You’re the first one who’s asked it like a question. ¦ …אתם הראשונים ששאלו את זה כמו שאלה.
-casual_acceptance: Somebody asked me to keep her seat. “I’ll be back before you finish your drink,” she said. So. ¦ מישהי ביקשה שאשמור לה מקום. ״אני אחזור לפני שתגמור את המשקה,״ היא אמרה. אז.
-- So you never finish one. ¦ אז אתה אף פעם לא גומר. =wait:kind
-  match_loss_content: It’s not difficult. You put it down, you look the other way. I’ve got very good at it. ¦ זה לא קשה. מניחים, מסתכלים לצד השני. נהייתי טוב בזה מאוד.
+edrin_one_card_notice: Most people make a joke of it. Nobody asks. ¦ רוב האנשים מתבדחים על זה. אף אחד לא שואל.
+casual_acceptance: A woman asked me to keep her seat. “I’ll be back before you finish your drink,” she said. So I don’t finish it. ¦ אישה אחת ביקשה שאשמור לה מקום. ״אני אחזור לפני שתגמור את המשקה,״ היא אמרה. אז אני לא גומר אותו.
+- So you lose it on purpose. ¦ אז אתה מאבד אותו בכוונה. =wait:kind
+  match_loss_content: I put it down and look the other way. After a while you get good at it. ¦ אני מניח אותו ומסתכל לצד השני. אחרי כמה זמן נהיים טובים בזה.
 - Edrin, it’s been thirty years. ¦ אדרין, עברו שלושים שנה. =wait:true
-  drinking: Yes. She’s late. ¦ כן. היא מאחרת.
+  drinking: I know. I can count. I’m just not in a hurry. ¦ אני יודע. אני יודע לספור. אני פשוט לא ממהר.
 * A woman he ferried asked him to keep her seat: “I’ll be back before you finish your drink.” He never has. ¦ אישה שהסיע בסירה ביקשה שישמור לה מקום: ״אני אחזור לפני שתגמור את המשקה.״ הוא אף פעם לא גמר.
 
 @topic edrin_s4 story
 ? after:edrin_s3 heard:gorvan_s3
 > Was she a queen? ¦ היא הייתה מלכה?
-surprised: She had sensible shoes. ¦ היו לה נעליים נוחות.
-idle_distracted: No crown. A box of cards. She taught me the game on the way across, and I steered into a duck. ¦ בלי כתר. עם קופסת קלפים. היא לימדה אותי לשחק באמצע הדרך, ונתקעתי בברווז.
-- Did you know who she was? ¦ ידעת מי היא?
-  sympathetic: She was crying, and then she wasn’t. I knew that much. The rest was none of my business. ¦ היא בכתה, ואז הפסיקה. את זה ידעתי. כל השאר לא היה ענייני.
+surprised: I didn’t know it then. She had sensible shoes and no crown. ¦ אז לא ידעתי. היו לה נעליים נוחות ולא היה לה כתר.
+idle_distracted: She had a box of cards. She taught me the game on the way across, and I was enjoying it so much I steered into a duck. ¦ הייתה לה קופסת קלפים. היא לימדה אותי לשחק באמצע הדרך, וכל כך נהניתי שנתקעתי בברווז.
+- What was she like? ¦ איך היא הייתה?
+  sympathetic: Tired. She’d been crying. By the middle of the lake she was laughing at me, so I counted that as a good crossing. ¦ עייפה. היא בכתה קודם. באמצע האגם היא כבר צחקה עליי, אז מבחינתי זאת הייתה הפלגה טובה.
 - Is the duck all right? ¦ מה שלום הברווז?
-  match_win_content: He was FURIOUS. Thank you for asking. ¦ הוא היה מרתיח. תודה ששאלתם.
-* His last passenger had sensible shoes and a box of cards. There was an incident with a duck. ¦ לנוסעת האחרונה שלו היו נעליים נוחות וקופסת קלפים. הייתה תקרית עם ברווז.
+  match_win_content: He was fine. Very angry, but fine. Thank you for asking. ¦ הוא היה בסדר. כועס מאוד, אבל בסדר. תודה על השאלה.
+* His last passenger had sensible shoes and a box of cards. There was an incident with a duck. ¦ לנוסעת האחרונה שלו היו נעליים נוחות וקופסת קלפים. הוא נתקע בברווז.
 
 @topic edrin_s5 story
 ? after:edrin_s4 heard:hedda_letter
 > There’s something I think you should know. ¦ יש משהו שכדאי שתדע.
-sympathetic: About Maren? Oh, I know. ¦ על מארן? אה, אני יודע.
-apologetic: The year the honey stopped. She kept bees, up there. It used to come every autumn, and then one autumn it didn’t. ¦ השנה שבה הדבש הפסיק להגיע. היו לה כוורות, שם בצפון. הוא היה מגיע כל סתיו, וסתיו אחד לא הגיע.
-casual_acceptance: Don’t tell Hedda I know. She’s been so careful about it. ¦ לא לספר להֶדָה שאני יודע. היא כל כך נזהרת עם זה.
+sympathetic: About Maren? I know. I’ve known for years. ¦ על מארן? אני יודע. כבר שנים.
+apologetic: She kept bees, up north, and a jar of honey came every autumn. Then one autumn it didn’t. ¦ היו לה כוורות בצפון, וכל סתיו הגיעה צנצנת דבש. ואז סתיו אחד היא לא הגיעה.
+casual_acceptance: Please don’t tell Hedda I know. She’s been so careful about it. ¦ רק שהֶדָה לא תדע שאני יודע. היא כל כך נזהרת עם זה.
 - She should know that you know. ¦ מגיע לה לדעת שאתה יודע. =maren:tell
-  player_one_card_mild_concern: Perhaps. She’d have nobody to protect, though. People need that. ¦ אולי. אבל אז לא יהיה לה על מי לשמור. אנשים צריכים את זה.
+  player_one_card_mild_concern: Perhaps. But she’s been looking after me all this time. I don’t want her to feel it was for nothing. ¦ אולי. אבל היא דואגת לי כל השנים האלה. אני לא רוצה שתרגיש שזה היה לחינם.
 - I won’t say a word. ¦ לא אגיד מילה. =maren:keep
-  match_loss_content: Good. It’s the nicest thing we do for each other, she and I. Not talking about it. ¦ טוב. זה הדבר הכי יפה שאנחנו עושים אחד בשביל השנייה. לא לדבר על זה.
+  match_loss_content: Thank you. We look after each other that way, she and I. ¦ תודה. ככה אנחנו שומרים אחד על השנייה, היא ואני.
 * He has known for years. He keeps quiet because Hedda is so careful about it. ¦ הוא יודע כבר שנים. הוא שותק, כי הֶדָה כל כך נזהרת.
 
 @topic edrin_s6 story
 ? after:edrin_s5 drink
 > Then why are you still waiting? ¦ אז למה אתה עדיין מחכה?
-match_win_content: I’m not. I stopped waiting ages ago. I just like it here. ¦ אני לא. הפסקתי לחכות מזמן. פשוט טוב לי כאן.
-drinking: Look. There it is. My drink. It was in my hand. ¦ תראו. הנה הוא. המשקה שלי. הוא היה לי ביד.
+match_win_content: I’m not, really. I stopped a long time ago. I just like it here. ¦ האמת שלא. הפסקתי מזמן. פשוט טוב לי כאן.
+drinking: And there’s my drink. It was in front of me the whole time. It usually is. ¦ והנה המשקה שלי. הוא היה מולי כל הזמן. בדרך כלל זה ככה.
 - Finish it. ¦ אז לגמור אותו. =last_drink:finish
-  match_loss_content: …Yes. All right. …Oh. It’s mostly the bottom, isn’t it? Still. Thank you for sitting with me. ¦ …כן. בסדר. …אה. זה בעיקר התחתית, נכון? ובכל זאת. תודה שישבתם איתי.
+  match_loss_content: Yes. I think I will. …There. Thank you for sitting with me. ¦ כן. נראה לי שכן. …זהו. תודה שהיית איתי.
 - Leave a little. ¦ להשאיר קצת. =last_drink:leave
-  approving: You’re right. One swallow. You never know who’ll come in. ¦ צודקים. לגימה אחת. אף פעם אי אפשר לדעת מי ייכנס.
+  approving: One swallow, then. For her. That’s a nice idea. ¦ אז לגימה אחת. בשבילה. רעיון יפה.
 * He isn’t waiting any more. He likes it here. ¦ הוא כבר לא מחכה. טוב לו כאן.
 
 @topic edrin_after story
 ? after:edrin_s6
-> Anyone come in? ¦ מישהו נכנס?
-approving: You did. ¦ אתם.
+> Did anyone come in today? ¦ מישהו נכנס היום?
+approving: You did. That’ll do nicely. ¦ כן. נכנסת. זה מספיק לי.
 
 @topic edrin_bramm
 > What do you think of Bramm? ¦ מה אתה חושב על בראם?
-approving: Loud boy. He mends that chair every spring and then loosens it again when he thinks we’re asleep. ¦ בחור רועש. כל אביב הוא מתקן את הכיסא ההוא, ואז משחרר אותו שוב כשהוא חושב שאנחנו ישנים.
+approving: He’s kinder than he sounds. He mends that chair every spring, then loosens it again when he thinks nobody’s looking. ¦ הוא טוב לב יותר ממה שהוא נשמע. כל אביב הוא מתקן את הכיסא ההוא, ואז משחרר אותו שוב כשהוא חושב שאף אחד לא רואה.
 - Why would he loosen it? ¦ למה שישחרר אותו?
-  casual_acceptance: You’d have to ask him. Not today. Ask him when he’s lost. ¦ את זה צריך לשאול אותו. לא היום. אחרי שהוא מפסיד.
+  casual_acceptance: I think he’d better tell you that himself. Be gentle when you ask. ¦ נדמה לי שעדיף שהוא יספר בעצמו. כדאי לשאול בעדינות.
 @topic edrin_hunter
 > Do you know the Bounty Hunter? ¦ אתה מכיר את צייד הראשים?
-mildly_impressed: Nice hands. He holds a lantern very well. ¦ ידיים טובות. הוא יודע להחזיק פנס.
+mildly_impressed: A little. He was very young when I first saw him. He held a lantern very steadily. ¦ קצת. הוא היה צעיר מאוד כשראיתי אותו בפעם הראשונה. הוא החזיק פנס בלי לרעוד.
 - What lantern? ¦ איזה פנס? =lantern:asked
-  oh_dear: Did I say lantern? I meant cards. He holds cards very well. ¦ אמרתי פנס? התכוונתי לקלפים. הוא יודע להחזיק קלפים.
+  oh_dear: Did I say lantern? It was a long time ago. Ask him, not me. ¦ אמרתי פנס? זה היה מזמן. את זה צריך לשאול אותו, לא אותי.
 @topic edrin_veyra
 > Veyra says you’re impossible to study. ¦ ויירה אומרת שאי אפשר לחקור אותך.
-apologetic: I did try to help. She asked when I was born, and I said “after my brother”. ¦ ניסיתי לעזור. היא שאלה מתי נולדתי, ואמרתי ״אחרי אח שלי״.
+apologetic: She asked when I was born, and I had to think about it. She’s very patient with me. ¦ היא שאלה מתי נולדתי, והייתי צריך לחשוב. היא סבלנית איתי מאוד.
 
 @topic edrin_wait_back
 ? after:edrin_s3 said:wait=true
-> I was blunt about the thirty years. ¦ הייתי בוטה עם השלושים שנה.
-sympathetic: You were right, though. It’s good to have one person who can count. ¦ אבל צדקתם. טוב שיש מישהו אחד שיודע לספור.
+> I was blunt about the thirty years. I’m sorry. ¦ הייתי בוטה עם השלושים שנה. סליחה.
+sympathetic: You were right, though. It does me good to hear it said plainly. ¦ אבל צדקת. טוב לי לשמוע את זה בפשטות.
 
 @match edrin_m_won
 ? won
-mildly_impressed: Was that us? I remember a very good biscuit. ¦ זה היינו אנחנו? אני זוכר ביסקוויט מצוין.
-- I won, Edrin. ¦ ניצחתי, אדרין.
-  approving: Did you! Well done. I’d have been no help at all. ¦ באמת? כל הכבוד. אני לא הייתי עוזר בכלום.
-- It was a very good biscuit. ¦ הוא באמת היה מצוין.
-  match_win_content: You see? You were paying attention. ¦ רואים? אתם דווקא הייתם מרוכזים.
+mildly_impressed: Yes, I remember. You won, didn’t you? Well played. ¦ כן, אני זוכר. ניצחת, נכון? כל הכבוד.
+- Did I surprise you? ¦ הפתעתי אותך?
+  approving: A little. I had a plan, you know. It was quite a good one. ¦ קצת. הייתה לי תוכנית, אפילו לא רעה.
+- You made it difficult. ¦ לא היה לי קל.
+  match_win_content: That’s kind of you. I do try. ¦ יפה שאמרת. אני משתדל.
 @match edrin_m_lost
 ? lost
-apologetic: I’ve felt bad about that. I was trying to lose, and then I ran out of cards. ¦ לא נעים לי מזה. ניסיתי להפסיד, ואז נגמרו לי הקלפים.
-- You were trying to lose? ¦ ניסית להפסיד?
-  sympathetic: You looked like you needed it. Next time I’ll try harder. ¦ נראה לי שהייתם צריכים את זה. בפעם הבאה אשתדל יותר.
-- Don’t you dare. ¦ שלא תעז.
-  approving: No? Good. It’s very tiring. ¦ לא? טוב. זה מעייף מאוד.
+apologetic: I won that one, I think. I hope it didn’t spoil your evening. ¦ נדמה לי שניצחתי. אני מקווה שזה לא קלקל לך את הערב.
+- Not at all. ¦ ממש לא.
+  sympathetic: Good. It’s only cards. I have to remind Bramm of that. ¦ טוב. זה רק קלפים. את בראם אני צריך להזכיר לזה.
+- You’re better than you let on. ¦ אתה טוב יותר ממה שנדמה.
+  approving: I’ve had a lot of practice. Don’t spread it around. ¦ היה לי הרבה זמן להתאמן. שזה יישאר בינינו.
 
 @quiet edrin_q1
-idle_distracted: … …Sorry, were you talking? No? Lovely. ¦ … …סליחה, דיברתם? לא? נהדר.
+idle_distracted: Sorry, I was miles away. Nice and quiet, isn’t it? ¦ סליחה, הייתי במקום אחר. נעים ושקט, נכון?
 @quiet edrin_q2
-approving: Listen. Hear that? That’s the good beam. The other one creaks on Tuesdays. ¦ תקשיבו. שומעים? זאת הקורה הטובה. השנייה חורקת בימי שלישי.
+approving: That beam creaks when the wind turns. It’ll be colder tomorrow. ¦ הקורה הזאת חורקת כשהרוח משתנה. מחר יהיה קר יותר.
 @quiet edrin_q3
-casual_acceptance: People think you have to say something. You don’t, you know. ¦ אנשים חושבים שצריך להגיד משהו. לא צריך, אתם יודעים.
+casual_acceptance: I like this. You don’t always have to say something. ¦ אני אוהב את זה. לא תמיד צריך להגיד משהו.
 @bye edrin_b1
-match_win_content: Off you go. I’ll be here. I’ve a gift for it. ¦ לכו לשלום. אני אהיה כאן. יש לי כישרון לזה.
+match_win_content: Mind how you go. I’ll be here. ¦ להיזהר בדרך. אני אהיה כאן.
 @bye edrin_b2
-looking_for_drink: Goodnight. If you see a mug on the way out, tell it I’m sorry. ¦ לילה טוב. אם תראו כוס בדרך החוצה, תגידו לה שאני מצטער.
+looking_for_drink: Goodnight. Thank you for the company. ¦ לילה טוב. תודה על החברה.
 
 @rep cursebringer
-mildly_impressed: Cursebringer? I’ve met kinder tax collectors. ¦ קללה מהלכת? פגשתי גובי מס נחמדים יותר.
-sympathetic: You do it very politely, though. ¦ אבל אתם עושים את זה בנימוס.
+mildly_impressed: They call you the Cursebringer. It sounds worse than you are. ¦ קוראים לך ״קללה מהלכת״. זה נשמע גרוע יותר ממה שזה.
+sympathetic: I’ve had a few of your Curses, mind you. They’re well made. ¦ יצא לי לראות קללות שלך. עבודה טובה.
 @rep unbroken
-oh_dear: That’s a lot to carry. Chip a bit off early. It’s easier after. ¦ זה המון לסחוב. כדאי לשבור חתיכה קטנה בהתחלה. אחר כך קל יותר.
+oh_dear: “The Unbroken.” Don’t let it worry you when it ends. Everyone loses one sooner or later. ¦ ״בלי סדק״. כשזה ייגמר, לא נורא. כולם מפסידים מתישהו.
 @rep generous
-drinking: So that’s who it was! I’ve been thanking the cook. ¦ אז זה הייתם אתם! כל הזמן הודיתי לטבח.
+drinking: They say you buy a lot of drinks. People remember that longer than who won. ¦ אומרים שיצא לך להזמין הרבה משקאות. את זה זוכרים יותר זמן מאשר מי ניצח.
 @rep wanderer
-approving: Going away is all right. It’s the coming back people forget to do. ¦ ללכת זה בסדר. לחזור, את זה אנשים שוכחים.
+approving: The Wanderer. There’s nothing wrong with going away, as long as you come back now and then. ¦ ״רוח דרכים״. אין שום רע בלנסוע, כל עוד חוזרים מדי פעם.
 @rep problem
-match_win_content: Every boy needs one. He’s sleeping much better. Or worse. One of those. ¦ כל בחור צריך אחת כזאת. הוא ישן הרבה יותר טוב. או גרוע. אחד מהם.
+match_win_content: “Bramm’s Problem.” He talks about you a great deal. I think it’s good for him. ¦ ״הבעיה של בראם״. הוא מזכיר אותך המון. נדמה לי שזה עושה לו טוב.
 @rep patient
-approving: Patient, are you? We should sit together sometime. Oh. We are. ¦ סבלנות, אה? כדאי שנשב פעם יחד. אה. אנחנו יושבים.
+approving: The Patient One. We should get on well, then. ¦ ״סבלנות של אבן״. אז אנחנו נסתדר.
 @rep cork
-match_win_content: That was me! I said it! You go under, and then there you are, bobbing. I used to row past people like you. ¦ זה אני! אני המצאתי! אתם נעלמים מתחת למים, ואז הנה אתם, צפים. הייתי חותר ליד אנשים כמוכם.
+match_win_content: The Cork. That was my idea. You see a lot of things go under, in a boat, and only a few come back up. ¦ ״הפקק״. זה רעיון שלי. כשעובדים בסירה רואים הרבה דברים שוקעים, ומעטים שצפים בחזרה.
 @rep ear
-casual_acceptance: They tell you things because you wait for the end of the sentence. Very few do. ¦ מספרים לכם דברים כי אתם מחכים לסוף המשפט. מעט מאוד אנשים מחכים.
+casual_acceptance: They say you’re good to talk to. I’d agree with that. ¦ אומרים שנעים לדבר איתך. אני מסכים.
 
 @slip edrin_sw1 won
 - You nearly had me. ¦ כמעט ניצחת.
-  surprised: Did I? Goodness. I should watch more closely. ¦ באמת? בחיי. כדאי שאסתכל יותר מקרוב.
+  surprised: Did I? Then I’ll try the same thing next time. ¦ באמת? אז בפעם הבאה אנסה שוב אותו דבר.
 - Next round’s on me. ¦ הסיבוב הבא עליי.
-  drinking: Then who lost? …I’ll think about it while I drink it. ¦ אז מי הפסיד? …אחשוב על זה תוך כדי שתייה.
-- Were you even trying? ¦ בכלל ניסית?
-  apologetic: I was trying something. I don’t think it was this. ¦ ניסיתי משהו. אני לא חושב שזה היה זה.
+  drinking: You won, and you’re buying? I won’t argue. ¦ גם ניצחת וגם הסיבוב שלך? אני לא אתווכח.
+- Were you going easy on me? ¦ ויתרת לי?
+  apologetic: No. I’d tell you if I was. You played better. ¦ לא. הייתי אומר. שיחקת טוב יותר.
 @slip edrin_sw2 won
 - Good game, Edrin. ¦ משחק יפה, אדרין.
-  approving: It was, wasn’t it? I liked the green one. ¦ נכון? אהבתי את הירוק.
-- You dropped a card. ¦ נפל לך קלף.
-  oh_dear: Oh, that’s not from tonight. ¦ אה, זה לא מהערב.
+  approving: It was. It’s been a while since I enjoyed one that much. ¦ נכון. כבר הרבה זמן לא נהניתי ככה.
+- What would you have done differently? ¦ מה היית עושה אחרת?
+  oh_dear: Started earlier, probably. I got comfortable. ¦ כנראה מתעורר מוקדם יותר. היה לי נוח מדי.
 - Same again tomorrow? ¦ מחר שוב?
-  casual_acceptance: I’ll see if I’m free. …I’m free. ¦ אבדוק אם אני פנוי. …אני פנוי.
+  casual_acceptance: I’d like that. I’ll be here. ¦ בשמחה. אני אהיה כאן.
 @slip edrin_sl1 lost
-- How do you keep winning? ¦ איך אתה תמיד מנצח?
-  apologetic: I put down whatever’s nearest. Don’t tell the others. ¦ אני מניח מה שהכי קרוב. לא לספר לאחרים.
+- How did you do that? ¦ איך עשית את זה?
+  apologetic: Slowly, mostly. And I had good cards. That helps. ¦ לאט, בעיקר. והיו לי קלפים טובים. זה עוזר.
 - I let you. ¦ נתתי לך.
-  match_win_content: That was kind. I’d have done the same, and forgotten. ¦ יפה מצידכם. גם אני הייתי עושה את זה, ושוכח.
-- Again? ¦ שוב?
-  approving: Yes. Once I’ve found… yes. ¦ כן. ברגע שאמצא את… כן.
+  match_win_content: That was kind of you, then. You hid it well. ¦ אז זה היה יפה מצידך. לא שמתי לב בכלל.
+- Another one? ¦ עוד אחד?
+  approving: Yes, please. Let me find my drink first. ¦ כן, בבקשה. רק אמצא קודם את המשקה שלי.
 `;

@@ -15,6 +15,7 @@ const DAY=86400000,NOW=Date.UTC(2026,11,16,18);
 class Store{constructor(limit=Infinity){this.map=new Map();this.limit=limit;}getItem(k){return this.map.has(k)?this.map.get(k):null;}setItem(k,v){const size=[...this.map].reduce((n,[key,x])=>n+(key===k?0:x.length),0)+String(v).length;if(size>this.limit)throw new Error('QuotaExceeded');this.map.set(k,String(v));}removeItem(k){this.map.delete(k);}}
 const met=(extra={})=>({...blankPerson(),met:1,played:1,lastAt:NOW-DAY,last:{at:NOW-DAY,mode:'duel',won:false,theirs:true,margin:9,kind:'margin'},...extra});
 const director=(memory,name,extra={})=>createLivingDirector({memory,name:()=>name,random:()=>0,now:()=>NOW,...extra});
+import { ADDRESSES_WRONGLY } from './hebrew-address.js';
 
 test('a name comes out safe to show, whatever goes in',()=>{
   for(const [raw,clean] of [['Dana','Dana'],['  Dana   B. ','Dana B.'],['דנה','דנה'],["O'Neil",'O’Neil'],['ג׳ורג׳','ג׳ורג׳'],['José-Luis','José-Luis'],['李雷','李雷'],['🔥Dana🔥','Dana'],['...','' ],['',''],[null,''],[42,''],['{you}','you'],['a|b','ab']])assert.equal(cleanName(raw),clean,String(raw));
@@ -39,7 +40,7 @@ test('every line about a name: both languages, real faces, room on a phone, no g
     assert.ok(/\w/.test(l.en)&&!/[א-ת]/.test(l.en),l.id);assert.ok(/[א-ת]/.test(l.he)&&!/[a-z]{2}/i.test(l.he.replace(/\{\w+\}/g,'')),l.id);assert.ok(l.en.length<=100&&l.he.length<=100,`${l.id} ${l.en.length} ${l.he.length}`);
     assert.deepEqual([...new Set(l.en.match(/\{\w+\}/g)||[])].sort(),[...new Set(l.he.match(/\{\w+\}/g)||[])].sort(),l.id);
     if(AUTHORED_CHARACTERS[l.who]&&l.face)assert.ok(AUTHORED_CHARACTERS[l.who].expressions.includes(l.face),`${l.id}: ${l.face}`);else if(!l.id.startsWith('home'))assert.ok(['idle','pleased','annoyed','surprised','drink'].includes(l.face),l.id);
-    if(!l.scene)assert.doesNotMatch(l.he,/(^|[\s״])(אתה|שלך|אותך|לך|איתך|עליך|ניצחת|הפסדת|חזרת)([\s.,!?״]|$)/,l.id);
+    if(!l.scene)assert.doesNotMatch(l.he,ADDRESSES_WRONGLY,l.id);
   }
   for(const id of VOICED_OPPONENTS){assert.ok(NAMING[id].length>=16);assert.ok(NAMED_GREETINGS[id].length>=6);assert.ok(NAMED_MOMENTS[id].length>=5);assert.ok(NAMED_PARTINGS[id].length>=2);}
   for(const id of PEOPLE)assert.ok(NAMING[id]&&NAMED_GREETINGS[id],id);
