@@ -218,6 +218,34 @@ for(const [size,language] of [[{width:390,height:844},'en'],[{width:320,height:5
   await page.setViewportSize({width:1366,height:768});await page.waitForTimeout(300);check((await name())==='The Bounty Hunter','widening brings the full name back');
   check(errors.length===0,`no console errors (${errors.join(' | ')})`);await context.close();}
 
+console.log('v132: a place at the table');
+const me=page=>page.evaluate(()=>{const s=JSON.parse(localStorage.getItem('taki-pocket-settings'));return {name:s.playerName,avatar:s.avatarId,form:s.addressForm,signed:s.bookSigned};});
+for(const [size,language] of [[{width:390,height:844},'he'],[{width:320,height:568},'he'],[{width:844,height:390},'en'],[{width:1366,height:768},'he']]){
+  const {page,context,errors}=await open(size,{language},size.width<900),tag=`${size.width}×${size.height} ${language}`;
+  await page.click('.place-door');await page.fill('.sign-input','Dana');await page.keyboard.press('Enter');await page.waitForTimeout(250);
+  let seen=0;for(const tab of ['masculine','feminine','neutral']){await page.click(`[data-face-tab="${tab}"]`);await page.evaluate(()=>document.querySelectorAll('.face-pick img').forEach(n=>{n.loading='eager';}));await page.waitForFunction(()=>[...document.querySelectorAll('.face-pick img')].every(n=>n.complete&&n.naturalWidth>0),null,{timeout:15000});seen+=await page.locator('.face-pick:not([data-face=""])').count();}
+  check(seen===41&&await page.locator('.face-pick:not([data-face=""]) .is-sealed').count()===0,`${tag}: all 41 portraits are drawn (${seen})`);
+  check(await page.evaluate(()=>[...document.querySelectorAll('.face-pick')].every(n=>{const r=n.getBoundingClientRect();return r.left>=-1&&r.right<=innerWidth+1&&r.width>=60;})),`${tag}: no portrait is cut off sideways`);
+  // From the sealed card, which is last and chosen, onwards: round to the first face, then the second.
+  await page.focus('.face-pick[tabindex="0"]');for(let i=0;i<2;i++)await page.keyboard.press(language==='he'?'ArrowLeft':'ArrowRight');const picked=await page.evaluate(()=>({id:document.activeElement.dataset.face,on:document.activeElement.getAttribute('aria-checked')}));
+  check(picked.id==='avatar_neutral_human_02'&&picked.on==='true',`${tag}: the arrow keys choose (${picked.id})`);
+  await page.click('[data-sign-next]');await page.waitForTimeout(200);
+  if(language==='he'){check(await page.locator('[data-draft-form="neutral"][aria-checked="true"]').count()===1,`${tag}: the portrait suggests a form`);await page.click('[data-draft-form="feminine"]');await page.click('[data-sign-next]');await page.waitForTimeout(200);}
+  await page.click('.sign-sheet .primary-button');const want=JSON.stringify({name:'Dana',avatar:'avatar_neutral_human_02',form:language==='he'?'feminine':'neutral',signed:true});
+  check(JSON.stringify(await me(page))===want,`${tag}: signed, with any form for any face`);await page.reload();await page.waitForTimeout(400);
+  check((await page.locator('.place-door').innerText()).includes('Dana')&&JSON.stringify(await me(page))===want,`${tag}: still there after a reload`);
+  await page.click('.place-door');for(const id of ['book','things','carry']){await page.click(`[data-place-page="${id}"]`);await page.waitForTimeout(150);}
+  await page.waitForFunction(()=>document.querySelector('[data-code]').value.length>20);const code=await page.inputValue('[data-code]');
+  check(await page.evaluate(()=>{const s=document.querySelector('.place-sheet');return s.scrollWidth<=s.clientWidth+1;}),`${tag}: the pages fit across`);
+  await page.keyboard.press('Escape');await page.evaluate(()=>{const s=JSON.parse(localStorage.getItem('taki-pocket-settings'));localStorage.setItem('taki-pocket-settings',JSON.stringify({...s,playerName:'',avatarId:'avatar_gone_99',addressForm:'x'}));});await page.reload();await page.waitForTimeout(300);
+  check(await page.locator('.place-door .is-sealed').count()===1,`${tag}: an unknown portrait is the sealed card`);
+  await page.click('.place-door');await page.click('[data-place-page="carry"]');await page.click('[data-open-import]');await page.fill('[data-code-in]',code);await page.click('[data-check-code]');await page.waitForTimeout(300);
+  check(await page.locator('.progress-swap dd:first-of-type img[src*="neutral_human_02"]').count()===1,`${tag}: the code shows the portrait before anything changes`);
+  await page.click('[data-move-in]');await page.waitForTimeout(400);check((await me(page)).avatar==='avatar_neutral_human_02',`${tag}: and brings it back`);await page.keyboard.press('Escape');
+  await page.click('[data-open="settings"]');await page.click('[data-reset="ask"]');await page.click('[data-reset="yes"]');check((await me(page)).avatar==='avatar_neutral_human_02'&&(await me(page)).name==='Dana',`${tag}: a settings reset leaves you alone`);await page.keyboard.press('Escape');
+  await page.click('.place-door');await page.click('[data-place-page="book"]');await page.click('[data-forget="ask"]');await page.click('[data-forget="yes"]');check((await me(page)).avatar==='avatar_neutral_human_02',`${tag}: so does a new book`);
+  check(errors.length===0,`no console errors (${errors.join(' | ')})`);await context.close();}
+
 await browser.close();
 console.log(failures.length?`\n${failures.length} check(s) failed`:'\nAll smoke checks passed');
 process.exit(failures.length?1:0);

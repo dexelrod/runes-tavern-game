@@ -10,7 +10,8 @@ import { KEEPER_LINES, keeperSays } from '../dist/bar/innkeeper.js';
 import { offer } from '../dist/bar/company.js';
 import { PURSE_KEY, blankPurse, cleanPurse, loadPurse } from '../dist/bar/purse.js';
 import { BEFORE_KEY, MATCH_KEY, SETTINGS_KEY, aboutProgress, cleanProgress, codeBefore, gatherProgress, moveIn, readCode, writeCode } from '../dist/platform/progress.js';
-import { importBody, nameBody, progressPage } from '../dist/ui/progress.js';
+import { importBody, progressPage } from '../dist/ui/progress.js';
+import { signBody } from '../dist/ui/place.js';
 const DAY=86400000,NOW=Date.UTC(2026,11,16,18);
 class Store{constructor(limit=Infinity){this.map=new Map();this.limit=limit;}getItem(k){return this.map.has(k)?this.map.get(k):null;}setItem(k,v){const size=[...this.map].reduce((n,[key,x])=>n+(key===k?0:x.length),0)+String(v).length;if(size>this.limit)throw new Error('QuotaExceeded');this.map.set(k,String(v));}removeItem(k){this.map.delete(k);}}
 const met=(extra={})=>({...blankPerson(),met:1,played:1,lastAt:NOW-DAY,last:{at:NOW-DAY,mode:'duel',won:false,theirs:true,margin:9,kind:'margin'},...extra});
@@ -132,7 +133,7 @@ test('they notice you arriving by code, and a copy being made, once each',()=>{
 });
 test('the sheets say everything in both languages, and what is pasted stays text',()=>{
   const about=aboutProgress({name:'Dana',memory:tavern(5).memory,purse:tavern(5).purse});
-  for(const en of [true,false])for(const html of [nameBody({en,name:'',done:''}),nameBody({en,name:'דנה',done:'',silent:true}),progressPage({en,about:{...about,name:''},code:'',undo:true}),progressPage({en,about,code:'',fromGame:true}),progressPage({en,locked:true}),...['empty','none','cut','newer','old','unsaved'].map(why=>importBody({en,input:'',why})),importBody({en,input:'',found:about,here:about,waiting:true})]){assert.doesNotMatch(html,/undefined|null|NaN/);if(!en)assert.doesNotMatch(html.replace(/<[^>]+>/g,'').replace(/RUNES1?|Dana/g,''),/[A-Za-z]{2}/);}
+  for(const en of [true,false])for(const html of [...['','דנה'].map(name=>signBody({en,step:'name',steps:['name'],draft:{name},done:null,silent:!!name})),progressPage({en,about:{...about,name:''},code:'',undo:true}),progressPage({en,about,code:'',copied:'no'}),progressPage({en,locked:true}),...['empty','none','cut','newer','old','unsaved'].map(why=>importBody({en,input:'',why})),importBody({en,input:'',found:about,here:about,waiting:true})]){assert.doesNotMatch(html,/undefined|null|NaN/);if(!en)assert.doesNotMatch(html.replace(/<[^>]+>/g,'').replace(/RUNES1?|Dana/g,''),/[A-Za-z]{2}/);}
   assert.doesNotMatch(importBody({en:true,input:'</textarea><script>x</script>',why:'none'}),/<script>/);
   const sw=readFileSync(new URL('../dist/sw.js',import.meta.url),'utf8');for(const file of ['./living/names.js','./platform/progress.js','./ui/progress.js'])assert.ok(sw.includes(file),file);
 });

@@ -4,6 +4,7 @@
 // one gate it passes through (typed, loaded or brought in by a progress code). What comes out
 // holds letters, digits and a little punctuation, so it is safe to set into the page as it is.
 import { DUEL_OPPONENTS, localizeDuelOpponent } from '../duel/opponents.js';
+import { addressed } from '../identity/address.js';
 
 export const NAME_LIMIT=16;
 export function cleanName(value){
@@ -13,7 +14,8 @@ export function cleanName(value){
 }
 // A Latin name in a Hebrew line (or the reverse) is isolated, so the punctuation around it stays put.
 export const inLine=(name,language)=>name&&/[\u0590-\u08ff]/.test(name)!==(language==='he')?`\u2068${name}\u2069`:name;
-export const fillLine=(text,values,language)=>text.replace(/\{(\w+)\}/g,(_,key)=>{const value=values[key]??'';return ['you','old'].includes(key)?inLine(value,language):value&&typeof value==='object'?value[language]??'':value;});
+// Every written line passes here on its way out, so this is where the Hebrew takes the form you asked for.
+export const fillLine=(text,values,language)=>(language==='he'?addressed(text):text).replace(/\{(\w+)\}/g,(_,key)=>{const value=values[key]??'';return ['you','old'].includes(key)?inLine(value,language):value&&typeof value==='object'?value[language]??'':value;});
 
 /* ───────────── What kind of name is it? ───────────── */
 const fold=name=>name.toLowerCase().replace(/[\u0591-\u05c7]/g,'').replace(/[^\p{L}\p{N}]+/gu,' ').trim();

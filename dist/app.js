@@ -29,9 +29,12 @@ import { createLivingDirector, homeGuest, homeLine, readOf } from './living/dire
 import { bondWords, bookOf } from './living/book.js';
 import { cleanName, freshName, inLine, slateLine, traitsOf } from './living/names.js';
 import { aboutProgress, codeBefore, gatherProgress, moveIn, readCode, writeCode } from './platform/progress.js';
-import { importBody, nameBody, progressPage } from './ui/progress.js';
+import { importBody, progressPage } from './ui/progress.js';
+import { AVATARS, avatarOf, avatarURL, cleanAvatar } from './identity/avatars.js';
+import { addressed, cleanAddress, formOf, setAddress, toYou } from './identity/address.js';
+import { PLACE_PAGES, belongingsHTML, faceCaption, faceCardHTML, homePlaceHTML, placeBody, signBody, yourPageHTML } from './ui/place.js';
 import { farewell, greeting, hear, keep, quiet, sitDown, slipEntry, slipReplies, talkContext, tell, toldNotes, topicsFor, wordsOf } from './talk/engine.js';
-import { REPUTATIONS, knownNames } from './talk/reputation.js';
+import { REPUTATIONS, knownNames, nameInUse } from './talk/reputation.js';
 import { slipTalkHTML, talkHTML, whoIsInHTML } from './ui/talk.js';
 import { KEEPSAKES } from './living/lines.js';
 import { nextLesson } from './ui/lessons.js';
@@ -55,7 +58,8 @@ const APP_VERSION=new URL(import.meta.url).searchParams.get('v')||'dev';
 const DISPLAY_COLORS=Object.freeze(['red','green','yellow','blue']);
 // The four inks live in styles.css (:root, and .hc-cards for High Card Contrast).
 const colorHex={red:'var(--red)',blue:'var(--blue)',green:'var(--green)',yellow:'var(--yellow)'};
-let settings=loadSettings(),session=null,state=null,transport=null,view='home',sheet=null,hint='',selected=null;
+let settings=loadSettings();setAddress(settings.addressForm);
+let session=null,state=null,transport=null,view='home',sheet=null,hint='',selected=null;
 // ── The Living Tavern (v121) ────────────────────────────────────────────────
 // `tavernMemory` is everything the regulars remember (living/memory.js). The match in
 // progress carries its own notes in session.living, so a reload loses nothing.
@@ -106,7 +110,7 @@ const playerNames={you:'You',ragna:'Ragna',edrin:'Edrin',veyra:'Veyra',gorvan:'G
 function colorName(color){return colorNames[settings.language]?.[color]||colorNames.he[color]||'';}
 function colorRuneHTML(color,className='color-rune'){return runeSVG(color,className);}
 
-function displayName(player){if(!player)return'';if(player.id==='p0')return isEnglish()?'You':player.name;if(!isEnglish())return player.name;const key=player.nameKey||player.duelOpponentId;return key?(playerNames[key]||localizeDuelOpponent(getDuelOpponent(key),'en')?.name||player.name):(playerNames[player.name]||player.name);}
+function displayName(player){if(!player)return'';if(player.id==='p0')return isEnglish()?'You':toYou('אתם','אתה','את');if(!isEnglish())return player.name;const key=player.nameKey||player.duelOpponentId;return key?(playerNames[key]||localizeDuelOpponent(getDuelOpponent(key),'en')?.name||player.name):(playerNames[player.name]||player.name);}
 // On a score sheet you are listed by name, if you gave one. Where it will not fit, you are "You".
 const sheetName=player=>player?.id==='p0'&&settings.playerName||displayName(player);
 const sheetFit=player=>player?.id==='p0'&&settings.playerName?` data-fit="${settings.playerName}|${displayName(player)}"`:nameFitAttr(playerKey(player));
@@ -170,7 +174,7 @@ function startShieldBlock(by){clearTimeout(shieldBlockTimer);shieldBlock={by:by|
 function shieldBlockHTML(){
   if(!shieldBlock)return'';const elapsed=performance.now()-shieldBlock.at;if(elapsed>SHIELD_BLOCK_MS+50)return'';
   const en=isEnglish(),by=state.players.find(p=>p.id===shieldBlock.by),name=by&&by.id!=='p0'?displayName(by):'';
-  const title=en?'Blocked':'נחסמתם',sub=name?(en?`${name}’s Shield`:`המגן של ${name}`):(en?'Shield':'מגן');
+  const title=en?'Blocked':toYou('נחסמתם','נחסמת'),sub=name?(en?`${name}’s Shield`:`המגן של ${name}`):(en?'Shield':'מגן');
   return `<div class="shield-block" aria-hidden="true"><span class="shield-block-seal"></span><span class="shield-block-label"><b>${title}</b><small>${sub}</small></span></div>`;
 }
 // How long a written line stays up: time to notice it, then time to read it.
@@ -232,9 +236,9 @@ function partingHTML(){
   // Answering is folded away behind one word, so the way to the next match never moves.
   if(closing.parting&&prefs().text){
     const k=he?'he':'en',entry=slipEntry(closing.replies),picked=closing.picked??null,name=personName(closing.parting.guest);
-    parts.push(slipTalkHTML({en,name,line:closing.parting.captions[k],replies:entry?.replies.map(one=>one.say[k])||[],open:!!entry&&answering&&picked===null,picked,answer:picked===null?'':entry.replies[picked].beats[0][k]}));
+    parts.push(slipTalkHTML({en,name,line:closing.parting.captions[k],replies:entry?.replies.map(one=>he?addressed(one.say.he):one.say.en)||[],open:!!entry&&answering&&picked===null,picked,answer:picked===null?'':he?addressed(entry.replies[picked].beats[0].he):entry.replies[picked].beats[0].en}));
   }
-  for(const id of prefs().keepsakes?closing.keepsakes||[]:[])parts.push(`<p class="keepsake-note"><img src="./assets/props/${KEEPSAKES[id].art}" alt=""><span><b>${KEEPSAKES[id].name[he?'he':'en']}</b>${KEEPSAKES[id].why[he?'he':'en']}</span></p>`);
+  for(const id of prefs().keepsakes?closing.keepsakes||[]:[])parts.push(`<p class="keepsake-note"><img src="./assets/props/${KEEPSAKES[id].art}" alt=""><span><b>${KEEPSAKES[id].name[he?'he':'en']}</b>${he?addressed(KEEPSAKES[id].why.he):KEEPSAKES[id].why.en}</span></p>`);
   return parts.length?`<div class="closing-words">${parts.join('')}</div>`:'';
 }
 // v119: learning at the table. `lessonShown` is the slip on the table now; acting on it files it away.
@@ -632,24 +636,24 @@ function announce(entries){
     return'';
   }
   const verb=(id,m,f)=>isFeminine(player(id))?f:m;
-  if(win)return win.playerId==='p0'?'ניצחתם ביד':`${names[win.playerId]} ${verb(win.playerId,'ניצח','ניצחה')} ביד`;
-  if(stop)return stop.skipped==='p0'?'התור שלכם דולג':`התור של ${names[stop.skipped]} דולג`;
-  if(penalty)return penalty.playerId==='p0'?`לקחתם ${penalty.amount} קלפים`:`${names[penalty.playerId]} ${verb(penalty.playerId,'לקח','לקחה')} ${penalty.amount} קלפים`;
-  if(draw)return draw.playerId==='p0'?'משכתם קלף':`${names[draw.playerId]} ${verb(draw.playerId,'משך','משכה')} קלף`;
+  if(win)return win.playerId==='p0'?toYou('ניצחתם ביד','ניצחת ביד'):`${names[win.playerId]} ${verb(win.playerId,'ניצח','ניצחה')} ביד`;
+  if(stop)return stop.skipped==='p0'?toYou('התור שלכם דולג','התור שלך דולג'):`התור של ${names[stop.skipped]} דולג`;
+  if(penalty)return penalty.playerId==='p0'?toYou(`לקחתם ${penalty.amount} קלפים`,`לקחת ${penalty.amount} קלפים`):`${names[penalty.playerId]} ${verb(penalty.playerId,'לקח','לקחה')} ${penalty.amount} קלפים`;
+  if(draw)return draw.playerId==='p0'?toYou('משכתם קלף','משכת קלף'):`${names[draw.playerId]} ${verb(draw.playerId,'משך','משכה')} קלף`;
   if(entries.some(x=>x.type==='reverse'))return'כיוון המשחק התהפך';
-  const curseHold=entries.find(x=>x.type==='curseHold');if(curseHold)return curseHold.playerId==='p0'?`עוד לא ניצחתם — ל${names[curseHold.nextId]} יש קללה להחזיר`:`ל${names[curseHold.playerId]} נגמרו הקלפים — אלא אם הקללה תחזור`;
-  const leftOpen=entries.find(x=>x.type==='crossbowLeftOpen');if(leftOpen)return leftOpen.nextId==='p0'?'הקשת נשארה פתוחה בשבילכם':`הקשת נשארה פתוחה ל${names[leftOpen.nextId]}`;
+  const curseHold=entries.find(x=>x.type==='curseHold');if(curseHold)return curseHold.playerId==='p0'?`${toYou('עוד לא ניצחתם','עוד לא ניצחת')} — ל${names[curseHold.nextId]} יש קללה להחזיר`:`ל${names[curseHold.playerId]} נגמרו הקלפים — אלא אם הקללה תחזור`;
+  const leftOpen=entries.find(x=>x.type==='crossbowLeftOpen');if(leftOpen)return leftOpen.nextId==='p0'?toYou('הקשת נשארה פתוחה בשבילכם','הקשת נשארה פתוחה בשבילך'):`הקשת נשארה פתוחה ל${names[leftOpen.nextId]}`;
   if(entries.some(x=>x.type==='takiOpened'))return'הקשת דרוכה';
   if(entries.some(x=>x.type==='takiClosed'))return'הקשת נורתה';
-  if(entries.some(x=>x.type==='playAgain')){const id=currentPlayer(state).id;return id==='p0'?'שחקו שוב':`${names[id]} ${verb(id,'משחק','משחקת')} שוב`;}
+  if(entries.some(x=>x.type==='playAgain')){const id=currentPlayer(state).id;return id==='p0'?toYou('שחקו שוב','שחק שוב','שחקי שוב'):`${names[id]} ${verb(id,'משחק','משחקת')} שוב`;}
   if(color)return`הצבע עכשיו ${colorName(color.color)}`;
   if(stack)return`הקללה עלתה ל־+${stack.amount}`;
-  if(play){const card=state.discardPile.find(c=>c.id===play.cardId),label=card?(card.type===TYPES.NUMBER?`${card.value} ${colorName(card.color)}`:cardLabel(card,'he')):'קלף';return play.playerId==='p0'?`שיחקתם ${label}`:`${names[play.playerId]} ${verb(play.playerId,'שיחק','שיחקה')} ${label}`;}
+  if(play){const card=state.discardPile.find(c=>c.id===play.cardId),label=card?(card.type===TYPES.NUMBER?`${card.value} ${colorName(card.color)}`:cardLabel(card,'he')):'קלף';return play.playerId==='p0'?`${toYou('שיחקתם','שיחקת')} ${label}`:`${names[play.playerId]} ${verb(play.playerId,'שיחק','שיחקה')} ${label}`;}
   return'';
 }
 const CHARACTER_GENDER={ragna:'f',edrin:'m',veyra:'f',gorvan:'m',bounty_hunter:'m',aila:'f',sela:'f',ron:'f',bran:'f',kesh:'m',roderic:'m',lio:'m',mograth:'m',harrow:'m',rusk:'m',bramm:'m'};
 function isFeminine(player){if(!player)return false;const known=player.gender||CHARACTER_GENDER[player.nameKey||player.duelOpponentId];if(known)return known==='f';return(['hunter','scholar'].includes(player.archetype)||['איילה','לידיה','סֶלָה','מירא','ליבה','אלבה','רונה'].includes(player.name));}
-function winnerLine(player,unit='round'){if(!player)return'';const hand=unit==='hand';if(isEnglish())return player.id==='p0'?(hand?'You won the hand':'You won the round'):`${displayName(player)} won the ${hand?'hand':'round'}`;if(player.id==='p0')return hand?'ניצחתם ביד':'ניצחתם בסיבוב';return`${player.name} ${isFeminine(player)?'ניצחה':'ניצח'} ${hand?'ביד':'בסיבוב'}`;}
+function winnerLine(player,unit='round'){if(!player)return'';const hand=unit==='hand';if(isEnglish())return player.id==='p0'?(hand?'You won the hand':'You won the round'):`${displayName(player)} won the ${hand?'hand':'round'}`;if(player.id==='p0')return hand?toYou('ניצחתם ביד','ניצחת ביד'):toYou('ניצחתם בסיבוב','ניצחת בסיבוב');return`${player.name} ${isFeminine(player)?'ניצחה':'ניצח'} ${hand?'ביד':'בסיבוב'}`;}
 function onState(action){
   const previousCounts={...lastCounts};
   const entries=state.log.slice(lastLogLength);lastLogLength=state.log.length;
@@ -991,9 +995,9 @@ function homeHTML(){
     quick:'Quick Play',quickSub:'One hand with strangers',tavern:'Tavern Match',tavernSub:tavernPickOn()?'Five rounds · you choose the company':'Five rounds with the regulars',
     duel:'Duel',duelSub:known||DUEL_HOME_LINES.en[featured.id],record:`You <bdi>${featuredRecord.won}</bdi> · ${featured.name} <bdi>${featuredRecord.lost}</bdi>`,rules:'House rules',settings:'Settings'
   }:{
-    resumeKicker:'המקום שלכם שמור',resume:{duel:'להמשיך בדו־קרב',tavern:'להמשיך במשחק הפונדק',quick:'להמשיך במשחק המהיר'},
-    quick:'משחק מהיר',quickSub:'יד אחת עם זרים',tavern:'משחק פונדק',tavernSub:tavernPickOn()?'חמישה סיבובים · אתם בוחרים את החברה':'חמישה סיבובים מול הקבועים',
-    duel:'דו־קרב',duelSub:known||DUEL_HOME_LINES.he[featured.id],record:`אתם <bdi>${featuredRecord.won}</bdi> · ${featured.name} <bdi>${featuredRecord.lost}</bdi>`,rules:'חוקי הבית',settings:'הגדרות'
+    resumeKicker:toYou('המקום שלכם שמור','המקום שלך שמור'),resume:{duel:'להמשיך בדו־קרב',tavern:'להמשיך במשחק הפונדק',quick:'להמשיך במשחק המהיר'},
+    quick:'משחק מהיר',quickSub:'יד אחת עם זרים',tavern:'משחק פונדק',tavernSub:tavernPickOn()?toYou('חמישה סיבובים · אתם בוחרים את החברה','חמישה סיבובים · אתה בוחר את החברה','חמישה סיבובים · את בוחרת את החברה'):'חמישה סיבובים מול הקבועים',
+    duel:'דו־קרב',duelSub:known||formOf(DUEL_HOME_LINES.he[featured.id]),record:`${toYou('אתם','אתה','את')} <bdi>${featuredRecord.won}</bdi> · ${featured.name} <bdi>${featuredRecord.lost}</bdi>`,rules:'חוקי הבית',settings:'הגדרות'
   };
   const resumeMeta=!resumable?'':savedSession.mode==='duel'
     ?(en?`${savedOpponent.name} is waiting · Round <bdi>${savedSession.round}</bdi> of <bdi>${savedSession.totalRounds}</bdi>`:`${savedOpponent.name} מחכה · סיבוב <bdi>${savedSession.round}</bdi> מתוך <bdi>${savedSession.totalRounds}</bdi>`)
@@ -1009,9 +1013,10 @@ function homeHTML(){
       <button class="home-choice tavern-choice" data-tavern><span class="choice-object"><img class="object-coins" src="./assets/props/gambling/stacked-coins.webp" alt="" draggable="false"></span><span class="choice-copy"><strong>${t.tavern}</strong><small>${t.tavernSub}</small></span></button>
       <button class="home-choice quick-choice" data-open="quick"><span class="choice-object">${cardBackStackHTML('object-cards',3)}</span><span class="choice-copy"><strong>${t.quick}</strong><small>${t.quickSub}</small></span></button>
     </nav>
-    ${on.keepsakes&&tavernMemory.keepsakes.length?`<button class="keepsake-row" data-open="book" aria-label="${en?'Things the regulars left with you. Open the tavern’s book.':'דברים שהקבועים השאירו אצלכם. לפתוח את ספר הפונדק.'}">${tavernMemory.keepsakes.map(item=>`<img class="keepsake keepsake-${item.id}" src="./assets/props/${KEEPSAKES[item.id].art}" alt="" draggable="false">`).join('')}</button>`:''}
-    <button class="bar-door" data-open-bar aria-label="${en?`The bar. ${purse.coins} coins in your purse`:`הבר. ${purse.coins} מטבעות בארנק`}"><img src="./assets/bar/table/house-ale-full.webp" alt="" draggable="false"><strong>${en?'The bar':'הבר'}</strong><span class="coin-sum"><i aria-hidden="true"></i><bdi>${purse.coins}</bdi></span></button>
-    <div class="home-tools">${tavernMemory.evenings||tavernMemory.talks?`<button class="tool-button" data-open="book">${en?'The book':'ספר הפונדק'}</button><i aria-hidden="true">·</i>`:''}${settings.playerName||tavernMemory.evenings||tavernMemory.talks?'':`<button class="tool-button" data-open-name>${en?'Your name':'השם שלכם'}</button><i aria-hidden="true">·</i>`}<button class="tool-button" data-open="rules">${t.rules}</button><i aria-hidden="true">·</i><button class="tool-button" data-open="settings">${t.settings}</button></div>
+    ${on.keepsakes&&tavernMemory.keepsakes.length?`<button class="keepsake-row" data-open-place="book" aria-label="${en?'Things the regulars left with you. Open the tavern’s book.':toYou('דברים שהקבועים השאירו אצלכם. לפתוח את ספר הפונדק.','דברים שהקבועים השאירו אצלך. לפתוח את ספר הפונדק.')}">${tavernMemory.keepsakes.map(item=>`<img class="keepsake keepsake-${item.id}" src="./assets/props/${KEEPSAKES[item.id].art}" alt="" draggable="false">`).join('')}</button>`:''}
+    <div class="home-doors">${homePlaceHTML({en,open:placeOpen(),...onCards(),line:placeLine()})}
+    <button class="bar-door" data-open-bar aria-label="${en?`The bar. ${purse.coins} coins in your purse`:`הבר. ${purse.coins} מטבעות בארנק`}"><img src="./assets/bar/table/house-ale-full.webp" alt="" draggable="false"><strong>${en?'The bar':'הבר'}</strong><span class="coin-sum"><i aria-hidden="true"></i><bdi>${purse.coins}</bdi></span></button></div>
+    <div class="home-tools">${tavernMemory.evenings||tavernMemory.talks?`<button class="tool-button" data-open-place="book">${en?'The book':'ספר הפונדק'}</button><i aria-hidden="true">·</i>`:''}<button class="tool-button" data-open="rules">${t.rules}</button><i aria-hidden="true">·</i><button class="tool-button" data-open="settings">${t.settings}</button></div>
   </section>${sheetHTML()}</main>`;
 }
 // The duel table: the four voiced regulars, one at a time, sitting across from
@@ -1023,7 +1028,7 @@ const DUEL_KICKERS=Object.freeze({
 });
 const DUEL_HOME_LINES=Object.freeze({
   en:{bramm:'Bramm waits. “Still unbeaten.”',edrin:'Edrin has saved you a seat.',ragna:'Ragna waits. “Sit straight.”',kesh:'Kesh waits. “The signs are quiet tonight.”',veyra:'Veyra waits. “Oh. This will be interesting.”',gorvan:'Gorvan, the Vampire Lord, waits. “Shall we?”',bounty_hunter:'The Bounty Hunter waits. “Hello.”'},
-  he:{bramm:'בראם מחכה. ״עדיין בלתי־מנוצח.״',edrin:'אדרין שמר לכם מקום.',ragna:'ראגנה מחכה. ״לשבת ישר.״',kesh:'קֶשׁ מחכה. ״הסימנים שקטים הלילה.״',veyra:'ויירה מחכה. ״או. זה הולך להיות מעניין.״',gorvan:'גורבן, לורד הערפדים, מחכה. ״שנתחיל?״',bounty_hunter:'צייד הראשים מחכה. ״שלום.״'}
+  he:{bramm:'בראם מחכה. ״עדיין בלתי־מנוצח.״',edrin:{neutral:'אדרין שמר לכם מקום.',masculine:'אדרין שמר לך מקום.',feminine:'אדרין שמר לך מקום.'},ragna:{neutral:'ראגנה מחכה. ״לשבת ישר.״',masculine:'ראגנה מחכה. ״שב ישר.״',feminine:'ראגנה מחכה. ״שבי ישר.״'},kesh:'קֶשׁ מחכה. ״הסימנים שקטים הלילה.״',veyra:'ויירה מחכה. ״או. זה הולך להיות מעניין.״',gorvan:'גורבן, לורד הערפדים, מחכה. ״שנתחיל?״',bounty_hunter:'צייד הראשים מחכה. ״שלום.״'}
 });
 let duelIndex=VOICED_OPPONENTS.indexOf(homeGuest(recall(),VOICED_OPPONENTS,{relationships:prefs().relationships}));
 const featuredDuelOpponent=()=>VOICED_OPPONENTS[duelIndex]||VOICED_OPPONENTS[0];
@@ -1040,7 +1045,7 @@ function duelSelectHTML(){
     </article>`;};
   const dots=cast.map((opponent,index)=>`<button class="duel-dot ${index===duelIndex?'is-current':''}" data-duel-go="${index}" aria-label="${opponent.name}" ${index===duelIndex?'aria-current="true"':''}></button>`).join('');
   return `<main class="app-shell screen-select screen-duel ${motionReduced()?'reduced-motion':''}" dir="${direction()}">${worldSceneHTML('select')}<section class="duel-layer">
-    <header class="select-head"><button class="icon-button back-button" data-home aria-label="${en?'Back':'חזרה'}"><span aria-hidden="true">${en?'‹':'›'}</span></button><div><small>${en?'The regulars have kept a seat':'הקבועים שמרו לכם מקום'}</small><h1>${en?'Who sits across from you?':'מי יישב מולכם?'}</h1></div></header>
+    <header class="select-head"><button class="icon-button back-button" data-home aria-label="${en?'Back':'חזרה'}"><span aria-hidden="true">${en?'‹':'›'}</span></button><div><small>${en?'The regulars have kept a seat':toYou('הקבועים שמרו לכם מקום','הקבועים שמרו לך מקום')}</small><h1>${en?'Who sits across from you?':toYou('מי יישב מולכם?','מי יישב מולך?')}</h1></div></header>
     <div class="duel-carousel" data-carousel role="region" aria-roledescription="${en?'carousel':'קרוסלה'}" aria-label="${en?'Opponents':'יריבים'}">
       <div class="duel-track" style="--index:${duelIndex}">${cast.map(slide).join('')}</div>
       <button class="duel-arrow duel-prev" data-duel-step="-1" aria-label="${en?'Previous opponent':'היריב הקודם'}"><span aria-hidden="true">‹</span></button>
@@ -1093,7 +1098,7 @@ const TALK_ICON='<svg viewBox="0 0 16 14" aria-hidden="true"><path d="M2.2 1.5h1
 function tavernSelectHTML(){
   const en=isEnglish(),picks=tavernPicks,full=picks.length>=3,advice=recommendTavernCompany(picks,VOICED_GUEST_KEYS);
   const picked=picks.map(pickName),need=3-picks.length;
-  const hint=!picks.length?(en?'Pick three. Once you choose, the lit seats are the best company.':'בחרו שלושה. אחרי הבחירה הראשונה, המקומות המוארים הם החברה הטובה ביותר.')
+  const hint=!picks.length?(en?'Pick three. Once you choose, the lit seats are the best company.':`${toYou('בחרו','בחר','בחרי')} שלושה. אחרי הבחירה הראשונה, המקומות המוארים הם החברה הטובה ביותר.`)
     :full?(advice.table?(en?`${advice.table} conversations can happen at this table.`:`${advice.table} שיחות יכולות לקרות סביב השולחן הזה.`):(en?'A quiet table tonight.':'שולחן שקט הלילה.'))
     :(en?`The lit seats have the most to say to ${joinNames(picked)}.`:`למקומות המוארים יש הכי הרבה מה לומר ל${joinNames(picked)}.`);
   const tile=id=>{
@@ -1108,7 +1113,7 @@ function tavernSelectHTML(){
     </button>`;};
   const sit=full?(en?'Sit down at the table':'לשבת לשולחן'):(en?`Choose ${['','one','two','three'][need]} more`:`לבחור עוד ${['','אחד','שניים','שלושה'][need]}`);
   return `<main class="app-shell screen-select screen-tavern-pick ${motionReduced()?'reduced-motion':''}" dir="${direction()}">${worldSceneHTML('select')}<section class="pick-layer">
-    <header class="select-head"><button class="icon-button back-button" data-home aria-label="${en?'Back':'חזרה'}"><span aria-hidden="true">${en?'‹':'›'}</span></button><div><small>${en?'Tavern Match · five rounds':'משחק פונדק · חמישה סיבובים'}</small><h1>${en?'Who joins you tonight?':'מי יצטרף אליכם הערב?'}</h1></div></header>
+    <header class="select-head"><button class="icon-button back-button" data-home aria-label="${en?'Back':'חזרה'}"><span aria-hidden="true">${en?'‹':'›'}</span></button><div><small>${en?'Tavern Match · five rounds':'משחק פונדק · חמישה סיבובים'}</small><h1>${en?'Who joins you tonight?':toYou('מי יצטרף אליכם הערב?','מי יצטרף אליך הערב?','מי יצטרף אלייך הערב?')}</h1></div></header>
     <p class="pick-hint" role="status" aria-live="polite">${hint}</p>
     <div class="pick-grid ${advice.suggested.length?'has-advice':''}" role="group" aria-label="${en?'Choose three opponents':'בחירת שלושה יריבים'}">${VOICED_GUEST_KEYS.map(tile).join('')}</div>
     <div class="pick-controls">
@@ -1192,7 +1197,7 @@ function payForOrder(){
   let paid=0;
   if(to.length){
     const done=settle(now=>buy(now,{id:bar.order,item:item.id,to,round:round&&takers.length>0}));
-    if(!done.ok){bar.note=done.why==='short'?(isEnglish()?'Your purse is lighter than it was. You weren’t charged.':'בארנק נשאר פחות משהיה. לא חויבתם.'):done.why==='repeated'?'':(isEnglish()?'Hedda couldn’t write it down, so you weren’t charged.':'הֶדָה לא הצליחה לרשום את זה, ולכן לא חויבתם.');render();return;}
+    if(!done.ok){bar.note=done.why==='short'?(isEnglish()?'Your purse is lighter than it was. You weren’t charged.':toYou('בארנק נשאר פחות משהיה. לא חויבתם.','בארנק נשאר פחות משהיה. לא חויבת.')):done.why==='repeated'?'':(isEnglish()?'Hedda couldn’t write it down, so you weren’t charged.':toYou('הֶדָה לא הצליחה לרשום את זה, ולכן לא חויבתם.','הֶדָה לא הצליחה לרשום את זה, ולכן לא חויבת.'));render();return;}
     paid=done.total;feedback('coin',settings);
   }
   if(prefs().memory&&outcomes.length){
@@ -1246,7 +1251,7 @@ const focusTalk=()=>focusBar('.talk-more button,.say-list .say');
 function talkScreenHTML(){
   const k=isEnglish()?'en':'he',c=talkContext(recall(),talk.who,talkFacts()),values={...talk.values},beat=wordsOf(talk.beat,c,values),more=talk.queue.length>0,known=VOICED_OPPONENTS.includes(talk.who);
   const face=prefs().faces?talk.beat.face:'',art=talk.who==='hedda'?KEEPER.art(face||'neutral'):barFace(talk.who,face),say=(text,extra={})=>wordsOf(text,c,{...values,...extra})[k];
-  return `<main class="app-shell screen-bar screen-talk ${motionReduced()?'reduced-motion':''}" dir="${direction()}">${talkHTML({language:settings.language,who:talk.who,name:anyName(talk.who),face:art,rest:talk.who==='hedda'?KEEPER.art('neutral'):barFace(talk.who),text:beat[k],said:talk.said,more,replies:more?[]:talk.replies.map(one=>say(one.say)),topics:talk.topics.map(entry=>say(entry.ask,entry.values)),ended:talk.ended,canDrink:bar?.from!=='table',canPlay:known})}${sheetHTML()}</main>`;
+  return `<main class="app-shell screen-bar screen-talk ${motionReduced()?'reduced-motion':''}" dir="${direction()}">${talkHTML({language:settings.language,who:talk.who,name:anyName(talk.who),face:art,rest:talk.who==='hedda'?KEEPER.art('neutral'):barFace(talk.who),text:beat[k],said:talk.said,you:settings.avatarId?faceCardHTML(settings.avatarId,{className:'is-small is-tiny'}):'',more,replies:more?[]:talk.replies.map(one=>say(one.say)),topics:talk.topics.map(entry=>say(entry.ask,entry.values)),ended:talk.ended,canDrink:bar?.from!=='table',canPlay:known})}${sheetHTML()}</main>`;
 }
 function leaveTalk(){
   const from=talk?.from;talk=null;audioSystem.stopVoice();
@@ -1286,7 +1291,7 @@ function bindBar(){
   root.querySelector('[data-ask-keeper]')?.addEventListener('click',()=>{keeperTurn('ask');render();focusBar('[data-ask-keeper]');});
   root.querySelector('[data-take-offer]')?.addEventListener('click',()=>{
     const gift=bar.offer,done=settle(now=>accept(now,gift));bar.offer=null;
-    if(!done.ok)bar.note=isEnglish()?'Hedda couldn’t write it down. Try again in a moment.':'הֶדָה לא הצליחה לרשום את זה. נסו שוב עוד רגע.';
+    if(!done.ok)bar.note=isEnglish()?'Hedda couldn’t write it down. Try again in a moment.':toYou('הֶדָה לא הצליחה לרשום את זה. נסו שוב עוד רגע.','הֶדָה לא הצליחה לרשום את זה. נסה שוב עוד רגע.','הֶדָה לא הצליחה לרשום את זה. נסי שוב עוד רגע.');
     else{if(gift.by!=='house'&&prefs().memory){rememberReturn(tavernMemory,gift.by);rememberPage(tavernMemory,{k:'stood_you',who:[gift.by],at:Date.now()});saveTavern();}bar.result={item:gift.item,outcomes:[],paid:0,took:0,yours:true,gift:true};feedback('precise',settings);serveSound(itemOf(gift.item));}
     render();focusBar('[data-order-more]');});
   root.querySelector('[data-decline-offer]')?.addEventListener('click',()=>{const gift=bar.offer;if(gift.by==='house')settle(now=>({ok:true,purse:{...now,keeper:{...now.keeper,giftAt:now.keeper.matches}}}));bar.offer=null;bar.guest=null;render();focusBar('.bar-cup');});
@@ -1400,12 +1405,12 @@ const guestGlass=player=>session.mode==='quick'?null:purse.table.guests[player.d
 function seatsHTML(players){const layout=SEAT_LAYOUTS[players.length]||SEAT_LAYOUTS[5];return players.map((player,index)=>seatHTML(player,layout[index]||'n')).join('');}
 function playerPlaceHTML(player){
   const scored=['tavern','duel'].includes(session.mode);
-  return `<div class="player-place" aria-hidden="true">${scored?seatScoreHTML(player):''}</div>`;
+  return `<div class="player-place" aria-hidden="true">${scored?seatScoreHTML(player):''}</div>${settings.avatarId?faceCardHTML(settings.avatarId,{className:'is-small at-table'}):''}`;
 }
 function headScoreHTML(){
   if(!['tavern','duel'].includes(session.mode))return'';
   const score=session.scores?.p0||0;
-  return `<span class="head-score ${score?'':'zero'}" aria-label="${isEnglish()?`Your score: ${score}`:`הניקוד שלכם: ${score}`}">${coinPileHTML(score,'tiny')}<bdi>${score}</bdi></span>`;
+  return `<span class="head-score ${score?'':'zero'}" aria-label="${isEnglish()?`Your score: ${score}`:toYou(`הניקוד שלכם: ${score}`,`הניקוד שלך: ${score}`)}">${coinPileHTML(score,'tiny')}<bdi>${score}</bdi></span>`;
 }
 function statusHTML(){
   const en=isEnglish();if(!state.activePenalty){lastPenaltyShown=0;return'';}
@@ -1426,17 +1431,17 @@ function actionStripText(){
   if(state.phase!=='playing'||state.awaitingColor)return'';
   if(state.activePenalty&&humanTurn)return en?`Draw ${state.activePenalty.amount} — or answer with a Curse or King`:`למשוך ${state.activePenalty.amount} — או לענות בקללה או במלך`;
   if(state.freePlay&&humanTurn)return en?'Free play — any card':'מהלך חופשי — כל קלף';
-  if(state.mustPlayAgain&&humanTurn)return state.players[0].hand.length?(en?'Play again — or draw':'שחקו שוב — או משכו'):(en?'Quickstep cannot finish a hand — draw':'צעד זריז לא יכול לסיים יד — משכו');
-  if(eventBanner?.kind==='stop'){const target=state.players.find(p=>p.id===eventBanner.targetId);return eventBanner.targetId==='p0'?(en?'Your turn was skipped':'התור שלכם דולג'):(en?`${displayName(target)} is skipped`:`התור של ${displayName(target)} דולג`);}
+  if(state.mustPlayAgain&&humanTurn)return state.players[0].hand.length?(en?'Play again — or draw':toYou('שחקו שוב — או משכו','שחק שוב — או משוך','שחקי שוב — או משכי')):(en?'Quickstep cannot finish a hand — draw':toYou('צעד זריז לא יכול לסיים יד — משכו','צעד זריז לא יכול לסיים יד — משוך קלף','צעד זריז לא יכול לסיים יד — משכי קלף'));
+  if(eventBanner?.kind==='stop'){const target=state.players.find(p=>p.id===eventBanner.targetId);return eventBanner.targetId==='p0'?(en?'Your turn was skipped':toYou('התור שלכם דולג','התור שלך דולג')):(en?`${displayName(target)} is skipped`:`התור של ${displayName(target)} דולג`);}
   if(eventBanner?.kind==='reverse')return en?'Direction reversed':'כיוון המשחק התהפך';
   if(eventBanner?.kind==='color'&&state.activeColor)return en?`Colour is now ${colorName(state.activeColor)}`:`הצבע עכשיו ${colorName(state.activeColor)}`;
-  if(humanTurn&&(!state.taki?.open||crossbowAwaitsPickup(state))&&!getLegalCards(state,'p0').length)return en?'Nothing matches — draw a card':'אין קלף מתאים — משכו קלף';
+  if(humanTurn&&(!state.taki?.open||crossbowAwaitsPickup(state))&&!getLegalCards(state,'p0').length)return en?'Nothing matches — draw a card':toYou('אין קלף מתאים — משכו קלף','אין קלף מתאים — משוך קלף','אין קלף מתאים — משכי קלף');
   const last=state.players.slice(1).find(player=>player.hand.length===1);
   if(last)return en?`${displayName(last)} is down to the last card`:`ל${displayName(last)} נשאר קלף אחרון`;
   return'';
 }
 let choiceShown=false;
-function choiceHTML(){if(state.awaitingColor?.playerId!=='p0'){choiceShown=false;return'';}const en=isEnglish(),enter=choiceShown?'':'enter';choiceShown=true;return `<div class="color-choice ${enter}" role="dialog" aria-modal="true" aria-label="${en?'Choose a colour':'בחירת צבע'}"><div class="gem-ring"><span class="gem-title">${en?'Name the colour':'בחרו צבע'}</span><div class="gems">${DISPLAY_COLORS.map((c,n)=>`<button class="gem ${c}" data-color="${c}" style="--n:${n}"><i>${colorRuneHTML(c,'gem-rune')}</i><span>${colorName(c)}</span></button>`).join('')}</div></div></div>`;}
+function choiceHTML(){if(state.awaitingColor?.playerId!=='p0'){choiceShown=false;return'';}const en=isEnglish(),enter=choiceShown?'':'enter';choiceShown=true;return `<div class="color-choice ${enter}" role="dialog" aria-modal="true" aria-label="${en?'Choose a colour':'בחירת צבע'}"><div class="gem-ring"><span class="gem-title">${en?'Name the colour':toYou('בחרו צבע','בחר צבע','בחרי צבע')}</span><div class="gems">${DISPLAY_COLORS.map((c,n)=>`<button class="gem ${c}" data-color="${c}" style="--n:${n}"><i>${colorRuneHTML(c,'gem-rune')}</i><span>${colorName(c)}</span></button>`).join('')}</div></div></div>`;}
 function captionHTML(){return !settings.hideTableMessages&&captionLine?`<div class="table-caption" role="status">${captionLine}</div>`:'';}
 function roundMarkerHTML(){
   if(session.mode==='quick')return'';
@@ -1499,7 +1504,7 @@ function gameHTML(){
       ${lessonHTML()}
       ${hint?`<div class="turn-whisper" role="status">${hint}</div>`:''}
       ${quip?.player==='p0'?`<div class="human-quip">${quip.text}</div>`:''}
-      <div class="hand-frame"><span class="hand-overflow hand-overflow-start" aria-hidden="true"></span><div class="hand ${state.taki?.open?'taki-active':''} ${settings.playableHints?'hints':''}" data-hand-anchor role="group" aria-label="${en?`Your hand, ${cardCountLabel(shown.length)}`:`היד שלכם, ${cardCountLabel(shown.length)}`}">${handCards}</div><span class="hand-overflow hand-overflow-end" aria-hidden="true"></span></div>
+      <div class="hand-frame"><span class="hand-overflow hand-overflow-start" aria-hidden="true"></span><div class="hand ${state.taki?.open?'taki-active':''} ${settings.playableHints?'hints':''}" data-hand-anchor role="group" aria-label="${en?`Your hand, ${cardCountLabel(shown.length)}`:toYou(`היד שלכם, ${cardCountLabel(shown.length)}`,`היד שלך, ${cardCountLabel(shown.length)}`)}">${handCards}</div><span class="hand-overflow hand-overflow-end" aria-hidden="true"></span></div>
     </footer>
     ${roundCallHTML()}${resultStageHTML()}
   </section>${choiceHTML()}${sheetHTML()}</main>`;
@@ -1520,14 +1525,14 @@ function summaryHTML(){
   if(session.phase==='matchFinished'){
     const champion=session.roster.find(p=>p.id===session.championId);
     const title=session.mode==='duel'
-      ?(session.championId==='p0'?(en?'You won the Duel':'ניצחתם בדו־קרב'):(en?`${displayName(champion)} won the Duel`:`${displayName(champion)} ${isFeminine(champion)?'ניצחה':'ניצח'} בדו־קרב`))
-      :(session.championId==='p0'?(en?'You’re the Tavern Champion!':'אתם אלופי הפונדק!'):(en?`${displayName(champion)} takes the Tavern`:`${displayName(champion)} ${isFeminine(champion)?'אלופת':'אלוף'} הפונדק`));
+      ?(session.championId==='p0'?(en?'You won the Duel':toYou('ניצחתם בדו־קרב','ניצחת בדו־קרב')):(en?`${displayName(champion)} won the Duel`:`${displayName(champion)} ${isFeminine(champion)?'ניצחה':'ניצח'} בדו־קרב`))
+      :(session.championId==='p0'?(en?'You’re the Tavern Champion!':toYou('אתם אלופי הפונדק!','אתה אלוף הפונדק!','את אלופת הפונדק!')):(en?`${displayName(champion)} takes the Tavern`:`${displayName(champion)} ${isFeminine(champion)?'אלופת':'אלוף'} הפונדק`));
     const actions=session.mode==='duel'
       ?`<button class="primary-button" data-rematch>${en?'Rematch':'דו־קרב חוזר'}</button><button class="secondary-button" data-choose-opponent>${en?'Another opponent':'יריב אחר'}</button><button class="text-button" data-home>${en?'Leave the table':'לצאת מהשולחן'}</button>`
       :`<button class="primary-button" data-tavern>${en?'Another evening':'ערב נוסף'}</button><button class="text-button" data-home>${en?'Leave the table':'לצאת מהשולחן'}</button>`;
     const story=eveningStory(session),share=`<button class="secondary-button" data-share-evening aria-label="${session.mode==='duel'?(en?'Share the Duel':'לשתף את הדו־קרב'):(en?'Share the evening':'לשתף את הערב')}">${en?'Share':'לשתף'}</button>`;
     const hands=story?`<ol class="evening-rounds" aria-label="${en?'Who won each round':'מי ניצח בכל סיבוב'}">${story.rounds.map(hand=>{const who=session.roster.find(p=>p.id===hand.winnerId);return `<li class="${hand.winnerId===session.championId?'won':''}"><b${sheetFit(who)}>${sheetName(who)}</b><bdi>+${hand.points}</bdi></li>`;}).join('')}</ol>`:'';
-    return `<div class="result-slip ${slipEnter} final-slip ${session.championId==='p0'?'you-won':''}" role="dialog" aria-labelledby="result-title"><small>${session.mode==='duel'?(en?'Final score':'תוצאה סופית'):(en?'End of the evening':'סוף הערב')}</small><h2 id="result-title">${title}</h2>${story?`<p class="evening-story">${storyLine(story,settings.language)}</p>`:''}${partingHTML()}<ol class="standings">${scoreRows}</ol>${hands}${takingsHTML()}<div class="result-actions">${actions.replace('<button class="text-button"',`${share}<button class="text-button"`)}</div></div>`;
+    return `<div class="result-slip ${slipEnter} final-slip ${session.championId==='p0'?'you-won':''}" role="dialog" aria-labelledby="result-title">${settings.avatarId?faceCardHTML(settings.avatarId,{className:'is-small on-slip'}):''}<small>${session.mode==='duel'?(en?'Final score':'תוצאה סופית'):(en?'End of the evening':'סוף הערב')}</small><h2 id="result-title">${title}</h2>${story?`<p class="evening-story">${storyLine(story,settings.language)}</p>`:''}${partingHTML()}<ol class="standings">${scoreRows}</ol>${hands}${takingsHTML()}<div class="result-actions">${actions.replace('<button class="text-button"',`${share}<button class="text-button"`)}</div></div>`;
   }
   const losers=session.roster.filter(p=>p.id!==result.winnerId);
   const breakdown=losers.map(p=>`<span><small${sheetFit(p)}>${sheetName(p)}</small><bdi>${result.remaining[p.id]}</bdi></span>`).join('<i aria-hidden="true">+</i>');
@@ -1546,7 +1551,7 @@ async function shareTonight(button){
   const address=location.host+location.pathname.replace(/(index\.html)?$/,'').replace(/\/$/,''),line=storyLine(story,settings.language),title=root.querySelector('#result-title')?.textContent||'RUNES';
   let outcome='failed';
   try{
-    const blob=await drawEvening({rtl:!en,kicker:`${session.mode==='duel'?(en?'A Duel at the tavern':'דו־קרב בפונדק'):(en?'An evening at the tavern':'ערב בפונדק')} · ${new Date().toLocaleDateString(en?'en-GB':'he-IL',{day:'numeric',month:'long',year:'numeric'})}`,title,line,address,figures,
+    const blob=await drawEvening({rtl:!en,kicker:`${session.mode==='duel'?(en?'A Duel at the tavern':'דו־קרב בפונדק'):(en?'An evening at the tavern':'ערב בפונדק')} · ${new Date().toLocaleDateString(en?'en-GB':'he-IL',{day:'numeric',month:'long',year:'numeric'})}`,title,line,address,figures,you:settings.avatarId?avatarURL(settings.avatarId):'',
       rows:standings(session).map(p=>({name:sheetName(p),score:p.score,won:p.id===session.championId})),
       rounds:story.rounds.map(hand=>({name:shortName(session.roster.find(p=>p.id===hand.winnerId)),points:hand.points,won:hand.winnerId===session.championId}))});
     if(blob)outcome=await shareEvening(blob,{title:'RUNES',text:`${title} ${line}`,url:`${location.origin}${location.pathname}`});
@@ -1568,26 +1573,44 @@ function pauseHTML(){
   const body=`<div class="pause-actions"><button class="primary-button" data-close-sheet>${en?'Back to the table':'חזרה לשולחן'}</button><div class="pause-links"><button class="secondary-button" data-pause-nav="rules">${en?'House rules':'חוקי הבית'}</button><i aria-hidden="true">·</i><button class="secondary-button" data-pause-nav="settings">${en?'Settings':'הגדרות'}</button></div><button class="secondary-button" data-open-bar>${en?'Go to the bar':'לגשת לבר'}</button><button class="text-button" data-home>${en?'Save and leave the table':'לשמור ולקום מהשולחן'}</button></div>`;
   return sheetFrame('pause','pause-title',en?'The table waits':'השולחן ממתין',body,{closeLabel:en?'Return to the table':'חזרה לשולחן'});
 }
-// Who you have become here: what they call you, and what you drink.
-function identity(){
-  const en=isEnglish(),k=en?'en':'he',names=knownNames(tavernMemory).map(id=>`<b>${REPUTATIONS[id][k]}</b>`),drink=itemOf(favouriteOf(purse));
-  return `${names.length?(en?`They have called you ${joinNames(names)}. `:`קראו לכם כאן ${joinNames(names)}. `):''}${drink?(en?`Usually has the ${drink.name.en}.`:`בדרך כלל: ${drink.name.he}.`):''}`;
+// Your page, in sentences, each one read from the record: what they call you, since when, how often, what you drink.
+const onCards=()=>({name:settings.playerName,avatar:settings.avatarId});
+function knownAs(){
+  const en=isEnglish(),k=en?'en':'he',names=knownNames(tavernMemory),now=nameInUse(tavernMemory);if(!names.length)return'';
+  const current=now||names.at(-1),others=names.filter(id=>id!==current).map(id=>REPUTATIONS[id][k]);
+  return `${now?(en?`Known around here as <b>${REPUTATIONS[current].en}</b>`:`${toYou('הכינוי כאן:','מוכר כאן בתור','מוכרת כאן בתור')} <b>${REPUTATIONS[current].he}</b>`):(en?`They used to call you <b>${REPUTATIONS[current].en}</b>`:`פעם קראו ${toYou('לכם','לך')} כאן <b>${REPUTATIONS[current].he}</b>`)}${others.length?(en?`, and ${joinNames(others)}`:`, וגם ${joinNames(others)}`):''}`;
+}
+function yourFacts(){
+  const en=isEnglish(),m=tavernMemory,n=x=>`<bdi>${x}</bdi>`,drink=itemOf(favouriteOf(purse)),won=m.tavern.won;
+  return [
+    m.since?(en?`First sat down on ${new Date(m.since).toLocaleDateString('en-GB',{day:'numeric',month:'long'})}`:`ערב ראשון כאן: ${new Date(m.since).toLocaleDateString('he-IL',{day:'numeric',month:'long'})}`):'',
+    m.evenings?(en?(m.evenings===1?'One match so far':`${n(m.evenings)} matches so far`):(m.evenings===1?'משחק אחד עד עכשיו':`${n(m.evenings)} משחקים עד עכשיו`)):(en?'No matches yet':'עוד בלי משחקים'),
+    won?(en?`Tavern Champion ${won===1?'once':won===2?'twice':`${n(won)} times`}`:`${toYou('אליפות הפונדק:','אלוף הפונדק','אלופת הפונדק')} ${won===1?'פעם אחת':won===2?'פעמיים':`${n(won)} פעמים`}`):'',
+    drink?(en?`Usually orders the ${drink.name.en}`:`${toYou('המשקה הקבוע:','בדרך כלל מזמין','בדרך כלל מזמינה')} ${drink.name.he}`):'',
+    en?`${purse.coins===1?'One coin':`${n(purse.coins)} coins`} in your purse`:`${purse.coins===1?'מטבע אחד':`${n(purse.coins)} מטבעות`} בארנק`
+  ].filter(Boolean);
+}
+// The one line under your name at home. A page with no portrait says so, quietly, until it is signed.
+const placeOpen=()=>!!(settings.bookSigned||settings.playerName||settings.avatarId);
+function placeLine(){
+  const en=isEnglish(),m=tavernMemory,on=prefs();
+  if(!settings.bookSigned&&!settings.avatarId)return en?'Your page has no portrait yet':'עוד אין דיוקן בעמוד';
+  const rep=on.relationships?nameInUse(m):null,count=m.evenings?(en?(m.evenings===1?'One match':`<bdi>${m.evenings}</bdi> matches`):(m.evenings===1?'משחק אחד':`<bdi>${m.evenings}</bdi> משחקים`)):'';
+  return [rep&&REPUTATIONS[rep][en?'en':'he'],count].filter(Boolean).map((part,i,all)=>`<span>${part}${i<all.length-1?'<i> ·</i>':''}</span>`).join(' ')||(en?'A new face':'פנים חדשות');
 }
 const toldHTML=()=>toldNotes(tavernMemory,isEnglish()?'en':'he').map(({who,notes})=>`<details class="book-told"><summary>${anyName(who)} <small><bdi>${notes.length}</bdi></small></summary><ul class="book-lines">${notes.map(note=>`<li>${note}</li>`).join('')}</ul></details>`).join('');
 // Someone who has not heard that you changed your name is still using the old one.
-function callsYou(id){const calls=tavernMemory.people[id]?.calls,en=isEnglish();return calls&&calls!==settings.playerName&&prefs().memory?(en?`still calls you ${inLine(calls,'en')}`:`עדיין קורא לכם ${inLine(calls,'he')}`):'';}
-// The tavern's book (living/book.js): who knows you, what is still being told, how you play.
-function bookHTML(){
+function callsYou(id){const calls=tavernMemory.people[id]?.calls,en=isEnglish();return calls&&calls!==settings.playerName&&prefs().memory?(en?`still calls you ${inLine(calls,'en')}`:`עדיין קורא ${toYou('לכם','לך')} ${inLine(calls,'he')}`):'';}
+// The tavern's book (living/book.js): who knows you, what is still being told, how you play. It is the
+// chronicle in your place at the tavern; what it used to say about you alone is on your page.
+function chronicleHTML(){
   const en=isEnglish(),on=prefs(),book=bookOf(tavernMemory,{language:settings.language,name:personName,colourName:colorName,order:VOICED_OPPONENTS,relationships:on.relationships,keepsakes:on.keepsakes}),date=(at,options)=>new Date(at).toLocaleDateString(en?'en-GB':'he-IL',options),num=n=>`<bdi>${n}</bdi>`;
-  const since=book.since?(en?`You first sat down on ${date(book.since,{day:'numeric',month:'long'})}. `:`התיישבתם כאן לראשונה ב־${date(book.since,{day:'numeric',month:'long'})}. `):'';
-  const titles=book.tavern.won?(en?`${book.tavern.won===1?'One evening':`${num(book.tavern.won)} evenings`} as Tavern Champion. `:`${book.tavern.won===1?'ערב אחד':`${num(book.tavern.won)} ערבים`} בתור אלופי הפונדק. `):'';
-  const lede=`${settings.playerName?(en?`Signed, <b>${inLine(settings.playerName,'en')}</b>. `:`על החתום: <b>${inLine(settings.playerName,'he')}</b>. `):''}${since}${!book.evenings?(en?'No matches yet. ':'עוד בלי משחקים. '):en?(book.evenings===1?'One match so far. ':`${num(book.evenings)} matches so far. `):(book.evenings===1?'משחק אחד עד עכשיו. ':`${num(book.evenings)} משחקים עד עכשיו. `)}${titles}${identity()}`;
+  const lede=!book.evenings?(en?'No matches yet. What happens here will be written down.':'עוד בלי משחקים. מה שיקרה כאן ייכתב.'):'';
   const folk=book.people.map(p=>{const opponent=getDuelOpponent(p.id),pack=authoredCharacter(p.id),keep=p.keepsake&&KEEPSAKES[p.keepsake];
     const facts=[p.played?(en?`Duels ${num(p.won)}–${num(p.lost)}`:`דו־קרבות ${num(p.won)}–${num(p.lost)}`):'',p.sat?(en?`${p.sat===1?'one evening':`${num(p.sat)} evenings`} at the Tavern`:`${p.sat===1?'ערב אחד':`${num(p.sat)} ערבים`} בפונדק`):'',callsYou(p.id)].filter(Boolean).join(' · ');
     return `<li><span class="book-face portrait-card">${pack?`<span class="character-art-stage character-cameo character-${p.id}"><img class="character-art" src="${pack.expressionURL(pack.defaultExpression)}" alt="" loading="lazy"></span>`:characterArtHTML(opponent,{context:'cameo'})}</span><span class="book-person"><b>${p.name}</b>${p.words?`<em>${p.words}</em>`:''}<small>${facts}</small></span>${keep?`<img class="book-keepsake" src="./assets/props/${keep.art}" alt="${keep.name[en?'en':'he']}" title="${keep.name[en?'en':'he']}">`:''}</li>`;}).join('');
   const section=(title,inner)=>inner?`<section class="book-section"><h3>${title}</h3>${inner}</section>`:'',lines=items=>items.length?`<ul class="book-lines">${items.map(item=>`<li>${item}</li>`).join('')}</ul>`:'';
-  const body=`<p class="sheet-lede">${lede}</p>${on.memory?'':`<p class="book-closed">${en?'Character memory is off, so nobody is writing. Everything here is kept.':'זיכרון הדמויות כבוי, ולכן אף אחד לא כותב. כל מה שכאן נשמר.'}</p>`}${folk?`<ul class="book-people">${folk}</ul>`:''}${section(en?'Still being told':'עוד מספרים על זה',book.pages.length?`<ul class="book-pages">${book.pages.map(page=>`<li><time>${date(page.at,{day:'numeric',month:'short'})}</time><span>${page.text}</span></li>`).join('')}</ul>`:'')}${section(en?'What they’ve told you':'דברים שסיפרו לכם',toldHTML())}${section(en?'What they’ve noticed about you':'דברים ששמו לב אליהם',lines(book.habits))}${section(en?'Between the regulars':'בין הקבועים',lines(book.debts))}${book.keepsakes.length?section(en?'Left with you':'השאירו אצלכם',`<ul class="book-keepsakes">${book.keepsakes.map(item=>`<li><img src="./assets/props/${item.art}" alt=""><span><b>${item.name}</b>${item.why}</span></li>`).join('')}</ul>`):''}${book.bests.length?`<p class="book-bests">${book.bests.join(' · ')}</p>`:''}<div class="sheet-actions"><button class="primary-button" data-close-sheet>${en?'Close the book':'לסגור את הספר'}</button><button class="secondary-button" data-open-name>${settings.playerName?(en?'Change your name':'לשנות את השם'):(en?'Sign your name':'לחתום את השם')}</button>${forgetAsked?`<p class="forget-ask">${en?'Nobody here will remember you. Sure?':'אף אחד כאן לא יזכור אתכם. בטוח?'} <button class="text-button" data-forget="yes">${en?'Forget everything':'לשכוח הכול'}</button> <button class="text-button" data-forget="no">${en?'Keep it':'להשאיר'}</button></p>`:`<button class="text-button forget-link" data-forget="ask">${en?'Start a new book':'להתחיל ספר חדש'}</button>`}</div>`;
-  return sheetFrame('book','book-title',en?'The tavern’s book':'ספר הפונדק',body,{closeLabel:en?'Close the book':'לסגור את הספר'});
+  return `${lede?`<p class="sheet-lede">${lede}</p>`:''}${on.memory?'':`<p class="book-closed">${en?'Character memory is off, so nobody is writing. Everything here is kept.':'זיכרון הדמויות כבוי, ולכן אף אחד לא כותב. כל מה שכאן נשמר.'}</p>`}${folk?`<ul class="book-people">${folk}</ul>`:''}${section(en?'Still being told':'עוד מספרים על זה',book.pages.length?`<ul class="book-pages">${book.pages.map(page=>`<li><time>${date(page.at,{day:'numeric',month:'short'})}</time><span>${page.text}</span></li>`).join('')}</ul>`:'')}${section(en?'What they’ve told you':toYou('דברים שסיפרו לכם','דברים שסיפרו לך'),toldHTML())}${section(en?'What they’ve noticed about you':'דברים ששמו לב אליהם',lines(book.habits))}${section(en?'Between the regulars':'בין הקבועים',lines(book.debts))}${book.bests.length?`<p class="book-bests">${book.bests.join(' · ')}</p>`:''}<div class="sheet-actions">${forgetAsked?`<p class="forget-ask">${en?'Nobody here will remember you. Sure?':toYou('אף אחד כאן לא יזכור אתכם. בטוח?','אף אחד כאן לא יזכור אותך. אתה בטוח?','אף אחד כאן לא יזכור אותך. את בטוחה?')} <button class="text-button" data-forget="yes">${en?'Forget everything':'לשכוח הכול'}</button> <button class="text-button" data-forget="no">${en?'Keep it':'להשאיר'}</button></p>`:`<button class="text-button forget-link" data-forget="ask">${en?'Start a new book':'להתחיל ספר חדש'}</button>`}</div>`;
 }
 function rulesHTML(){
   const luckyTable=view==='game'&&!!state?.luckyDraw,en=isEnglish(),cards=en?[
@@ -1601,7 +1624,7 @@ function rulesHTML(){
     ['king.svg','King','Cancels everything — even a Curse — and gives you a free play of any card.']
   ]:[
     ['shield.svg','מגן','השחקן הבא מפסיד את התור. בדו־קרב משחקים שוב.'],
-    ['curse-plus-2.svg','קללה','תופסת את מקומו של ה־2. השחקן הבא לוקח 2 קלפים — אלא אם הוא עונה בקללה (והעונש גדל) או במלך (שמבטל אותו). היא יכולה להיות הקלף האחרון: מנצחים כשהקללה נעצרת, אלא אם היא חוזרת עד אליכם.'],
+    ['curse-plus-2.svg','קללה','תופסת את מקומו של ה־2. השחקן הבא לוקח 2 קלפים — אלא אם הוא עונה בקללה (והעונש גדל) או במלך (שמבטל אותו). היא יכולה להיות הקלף האחרון: מנצחים כשהקללה נעצרת, אלא אם היא חוזרת עד '+toYou('אליכם','אליך','אלייך')+'.'],
     ['turnabout.svg','שינוי כיוון','הופך את סדר המשחק. בדו־קרב אין לו השפעה.'],
     ['quickstep.svg','צעד זריז','משחקים קלף נוסף. הוא לא יכול להיות הקלף האחרון.'],
     ['crossbow.svg','קשת','דורכת את הצבע שלה: ממשיכים לשחק קלפים בצבע הזה ואז יורים. רק קלף הפעולה האחרון פועל. קשת שנורתה בלי קלף אחריה נשארת דרוכה לשחקן הבא.'],
@@ -1611,7 +1634,7 @@ function rulesHTML(){
   ];
   const ruleColors={'shield.svg':'blue','curse-plus-2.svg':'red','turnabout.svg':'green','quickstep.svg':'yellow','crossbow.svg':'red'},ruleTypes={'shield.svg':'stop','curse-plus-2.svg':'plus2','turnabout.svg':'reverse','quickstep.svg':'plus','crossbow.svg':'taki','runed-crossbow.svg':'superTaki','rune.svg':'changeColor','king.svg':'king'};
   const ruleCard=asset=>cardHTML({id:`rule-${asset}`,type:ruleTypes[asset],color:ruleColors[asset]||'wild',value:null},cardOptions({highlight:false})).replace(/^<button/,'<span').replace(/<\/button>$/,'</span>').replace(/ aria-label="[^"]*"/,' aria-hidden="true"');
-  const body=`<p class="sheet-lede">${en?`Match the colour, number or symbol. ${luckyTable?'Lucky draw is on: a drawn card that fits is played at once.':'A drawn card waits for your next turn.'} Empty your hand to win.`:`התאימו צבע, מספר או סמל. ${luckyTable?'משיכת מזל פועלת: קלף שנמשך ומתאים משוחק מיד.':'קלף שנמשך מחכה לתור הבא.'} מי שמרוקן את היד ראשון — מנצח.`}</p><div class="rule-colours" aria-label="${en?'The four colours':'ארבעת הצבעים'}">${DISPLAY_COLORS.map(c=>`<span class="rule-colour ${c}"><i>${colorRuneHTML(c,'rule-rune')}</i><b>${colorName(c)}</b></span>`).join('')}</div><div class="rule-grid">${cards.map(([asset,name,line])=>`<section class="rule-card">${ruleCard(asset)}<div><h3>${name}</h3><p>${line}</p></div></section>`).join('')}</div><section class="rule-scoring"><h3>${en?'Matches and scoring':'מבנה המשחק וניקוד'}</h3><p>${en?'Tavern Match and Duel last five rounds. The winner of each hand scores one point for every card left in the losing hands. A tie after round five is settled by one deciding hand. Quick Play is a single unscored hand for 2, 3, 4 or 6 players.':'משחק פונדק ודו־קרב נמשכים חמישה סיבובים. מנצח היד מקבל נקודה על כל קלף שנשאר בידיים המפסידות. שוויון אחרי הסיבוב החמישי מוכרע ביד אחת נוספת. משחק מהיר הוא יד אחת ללא ניקוד, ל־2, 3, 4 או 6 שחקנים.'}</p></section><div class="sheet-actions"><button class="primary-button" data-close-sheet>${view==='game'?(en?'Back to the table':'חזרה לשולחן'):(en?'Got it':'הבנתי')}</button></div>`;
+  const body=`<p class="sheet-lede">${en?`Match the colour, number or symbol. ${luckyTable?'Lucky draw is on: a drawn card that fits is played at once.':'A drawn card waits for your next turn.'} Empty your hand to win.`:`${toYou('התאימו','התאם','התאימי')} צבע, מספר או סמל. ${luckyTable?'משיכת מזל פועלת: קלף שנמשך ומתאים משוחק מיד.':'קלף שנמשך מחכה לתור הבא.'} מי שמרוקן את היד ראשון — מנצח.`}</p><div class="rule-colours" aria-label="${en?'The four colours':'ארבעת הצבעים'}">${DISPLAY_COLORS.map(c=>`<span class="rule-colour ${c}"><i>${colorRuneHTML(c,'rule-rune')}</i><b>${colorName(c)}</b></span>`).join('')}</div><div class="rule-grid">${cards.map(([asset,name,line])=>`<section class="rule-card">${ruleCard(asset)}<div><h3>${name}</h3><p>${line}</p></div></section>`).join('')}</div><section class="rule-scoring"><h3>${en?'Matches and scoring':'מבנה המשחק וניקוד'}</h3><p>${en?'Tavern Match and Duel last five rounds. The winner of each hand scores one point for every card left in the losing hands. A tie after round five is settled by one deciding hand. Quick Play is a single unscored hand for 2, 3, 4 or 6 players.':'משחק פונדק ודו־קרב נמשכים חמישה סיבובים. מנצח היד מקבל נקודה על כל קלף שנשאר בידיים המפסידות. שוויון אחרי הסיבוב החמישי מוכרע ביד אחת נוספת. משחק מהיר הוא יד אחת ללא ניקוד, ל־2, 3, 4 או 6 שחקנים.'}</p></section><div class="sheet-actions"><button class="primary-button" data-close-sheet>${view==='game'?(en?'Back to the table':'חזרה לשולחן'):(en?'Got it':'הבנתי')}</button></div>`;
   return sheetFrame('rules','rules-title',en?'House Rules':'חוקי הבית',body,{closeLabel:en?'Close rules':'לסגור את החוקים'});
 }
 function sheetHTML(){
@@ -1619,34 +1642,118 @@ function sheetHTML(){
   if(sheet==='pause')return pauseHTML();
   if(sheet==='rules')return rulesHTML();
   if(sheet==='quick')return quickSheetHTML();
-  if(sheet==='book')return bookHTML();
+  if(sheet==='place')return placeHTML();
   if(sheet==='abandon')return abandonHTML();
-  if(sheet==='name')return nameHTML();
+  if(sheet==='sign')return signHTML();
   if(sheet==='import')return importHTML();
   return settingsHTML();
 }
 let settingsPage=SETTINGS_PAGES[0],advancedOpen=false,resetAsked=false;
 function settingsHTML(){
   const en=isEnglish();
-  return sheetFrame('settings','settings-title',en?'Settings':'הגדרות',settingsBody({settings,on:prefs(),os:{motion:calmQuery.matches,contrast:contrastQuery.matches},haptics:hapticsSupported(),page:settingsPage,advanced:advancedOpen,resetAsked,fromGame:view==='game',version:APP_VERSION,progress:settingsPage==='progress'?progressPage({en,about:aboutProgress(hereNow()),code:carry.code,copied:carry.copied,locked:carryLocked(),undo:!!codeBefore(),fromGame:view==='game'}):''}),{closeLabel:en?'Close settings':'לסגור את ההגדרות'});
+  return sheetFrame('settings','settings-title',en?'Settings':'הגדרות',settingsBody({settings,on:prefs(),os:{motion:calmQuery.matches,contrast:contrastQuery.matches},haptics:hapticsSupported(),page:settingsPage,advanced:advancedOpen,resetAsked,fromGame:view==='game',version:APP_VERSION}),{closeLabel:en?'Close settings':'לסגור את ההגדרות'});
 }
-// ── Your name, and progress as a code ───────────────────────────────────────
-// Both open on a sheet of their own, over whatever was open (`cameFrom`), and go back to it.
-let cameFrom=null,nameDone='';
-const hereNow=()=>({name:settings.playerName,memory:tavernMemory,purse});
-function openOver(next,field){cameFrom=sheet;sheet=next;render();const input=root.querySelector(field);input?.focus({preventScroll:true});if(next==='name')input?.select();}
-function nameHTML(){const en=isEnglish();return sheetFrame('name','name-title',en?'What do they call you?':'איך קוראים לכם?',nameBody({en,name:settings.playerName,done:nameDone,silent:!prefs().text}),{closeLabel:en?'Close':'לסגור'});}
+// ── Your place at the tavern ────────────────────────────────────────────────
+// PLAYER_IDENTITY.md. One sheet for the pages about you (`placePage`), one for signing the book (`sign`).
+// They open over whatever was open (`cameFrom`) and go back to it. Both belong to the house, not the table:
+// nothing here opens during a match.
+const wideFolio=matchMedia('(min-width:900px) and (min-height:540px)');
+wideFolio.addEventListener?.('change',()=>{if(sheet==='place')render();});
+let cameFrom=null,placePage='you',sign=null;
+const hereNow=()=>({name:settings.playerName,avatar:settings.avatarId,address:settings.addressForm,memory:tavernMemory,purse});
+function openOver(next,field){cameFrom=sheet;sheet=next;render();focusSheetField(field);}
+function focusSheetField(field){const input=root.querySelector(field);input?.focus({preventScroll:true});if(input?.matches('.sign-input'))input.select();}
+function openPlace(page='you'){placePage=PLACE_PAGES.includes(page)?page:'you';forgetAsked=false;carry.copied='';cameFrom=null;sheet='place';render();requestAnimationFrame(()=>root.querySelector('.place-sheet .ribbons .on')?.focus({preventScroll:true}));}
+function placeHTML(){
+  const en=isEnglish(),wide=wideFolio.matches,page=wide&&placePage==='you'?'book':placePage,on=prefs();
+  const yours=yourPageHTML({en,...onCards(),form:settings.addressForm,known:knownAs(),facts:yourFacts()});
+  const leaf=page==='book'?chronicleHTML():page==='things'?belongingsHTML({en,off:!on.keepsakes,items:bookOf(tavernMemory,{language:settings.language,name:personName}).keepsakes.map(item=>({...item,when:item.at?new Date(item.at).toLocaleDateString(en?'en-GB':'he-IL',{day:'numeric',month:'long'}):''}))})
+    :page==='carry'?progressPage({en,about:aboutProgress(hereNow()),code:carry.code,copied:carry.copied,locked:carryLocked(),undo:!!codeBefore()}):'';
+  return sheetFrame('place','place-title',en?'Your place at the tavern':toYou('המקום שלכם בפונדק','המקום שלך בפונדק'),placeBody({en,page,wide,yours,leaf}),{closeLabel:en?'Close':'לסגור'});
+}
+// Signing: every step is written down as you leave it, so stopping halfway loses nothing. English has only
+// one form, so the Hebrew question is asked only where Hebrew is read; your page has it in both languages.
+function openSign(step=''){
+  const steps=step?[step]:['name','face',...(isEnglish()?[]:['form'])],avatar=settings.avatarId;
+  sign={steps,step:steps[0],done:null,word:'',touched:false,draft:{name:settings.playerName,avatar,tab:avatarOf(avatar)?.presentation||'masculine',form:settings.addressForm}};
+  openOver('sign',steps[0]==='name'?'.sign-input':'.face-pick[tabindex="0"]');
+}
+function signHTML(){
+  const en=isEnglish(),title=sign.done!==null?(en?'Signed':'חתום'):{name:en?'What do they call you?':toYou('איך קוראים לכם?','איך קוראים לך?'),face:en?'Which face is yours?':toYou('איזה דיוקן שלכם?','איזה דיוקן שלך?'),form:en?'How should the tavern address you?':toYou('איך לפנות אליכם?','איך לפנות אליך?','איך לפנות אלייך?')}[sign.step];
+  return sheetFrame('sign','form-title',title,signBody({en,...sign,silent:!prefs().text}),{closeLabel:en?'Close':'לסגור'});
+}
+function nextSign(){
+  const at=sign.steps.indexOf(sign.step),next=sign.steps[at+1];
+  if(next){
+    sign.step=next;
+    // The portrait may suggest a form, to somebody who has never chosen one. It is only a suggestion: they still sign it.
+    if(next==='form'&&!settings.bookSigned&&!sign.touched)sign.draft.form=settings.addressForm!=='neutral'?settings.addressForm:avatarOf(sign.draft.avatar)?.presentation||'neutral';
+    render();requestAnimationFrame(()=>focusSheetField('.form-choice .on,.face-pick[tabindex="0"]'));return;
+  }
+  // An edit goes straight back to the page. A name, or a whole signing, ends with a word from the house.
+  if(sign.steps.length===1&&sign.step!=='name'){closeSheet();return;}
+  sign.done=sign.word||(isEnglish()?'Hedda turns the book around and reads it. “Good. Now sit down.”':toYou('הֶדָה מסובבת את הספר וקוראת. ״יופי. עכשיו לשולחן.״','הֶדָה מסובבת את הספר וקוראת. ״יופי. עכשיו שב.״','הֶדָה מסובבת את הספר וקוראת. ״יופי. עכשיו שבי.״'));
+  tapFeedback('precise',settings);render();focusSheet();
+}
+function signStep(){
+  if(sign.step==='face')changeIdentity({avatarId:cleanAvatar(sign.draft.avatar)});
+  if(sign.step==='form')changeIdentity({addressForm:cleanAddress(sign.draft.form)});
+  if(sign.steps.length>1&&sign.step===sign.steps.at(-1))changeIdentity({bookSigned:true});
+  nextSign();
+}
 function signName(value){
-  const before=settings.playerName,name=cleanName(value);if(name===before){closeSheet();return;}
-  nameDone=slateLine(name,before,settings.language);tapFeedback('precise',settings);changeSettings({...settings,playerName:name},'.name-sheet .primary-button');
+  const before=settings.playerName,name=cleanName(value);sign.draft.name=name;
+  if(name===before&&sign.steps.length===1){closeSheet();return;}
+  if(name!==before){sign.word=slateLine(name,before,settings.language);changeIdentity({playerName:name});}
+  nextSign();
 }
+// Who you are is kept beside the preferences and is not one of them: a reset never touches it.
+function changeIdentity(change){settings={...settings,...change};setAddress(settings.addressForm);saveSettings(settings);}
+// Choosing a face moves nothing on the page: only the marks change.
+function pickFace(id,{focus=false}={}){
+  sign.draft.avatar=id;tapFeedback('play',settings);
+  root.querySelectorAll('[data-face]').forEach(node=>{const on=node.dataset.face===id;node.classList.toggle('on',on);node.setAttribute('aria-checked',on);node.tabIndex=on?0:-1;if(on&&focus)node.focus();});
+  root.querySelector('[data-face-caption]')?.replaceChildren(faceCaption(id,settings.language));
+}
+// Once somebody opens the box of portraits, the rest are fetched quietly, so all of them are there offline.
+let facesKept=false;
+function keepFaces(){
+  if(facesKept||navigator.connection?.saveData)return;facesKept=true;const waiting=AVATARS.map(item=>avatarURL(item.id));
+  const next=()=>{const url=waiting.shift();if(url)fetch(url).then(answer=>answer.blob()).then(next,()=>{facesKept=false;});};setTimeout(next,1200);
+}
+// Arrow keys walk through a group of choices; in Hebrew, left is onwards.
+function bindArrows(nodes,choose){
+  nodes.forEach((node,index)=>node.addEventListener('keydown',event=>{
+    const onward=isEnglish()?1:-1,step={ArrowRight:onward,ArrowLeft:-onward,ArrowDown:1,ArrowUp:-1}[event.key];if(!step)return;
+    event.preventDefault();choose(nodes[(index+step+nodes.length)%nodes.length]);}));
+}
+function bindPlace(){
+  root.querySelectorAll('[data-open-place]').forEach(b=>b.onclick=()=>openPlace(b.dataset.openPlace));
+  root.querySelectorAll('[data-open-sign]').forEach(b=>b.onclick=()=>openSign());
+  root.querySelectorAll('[data-sign-step]').forEach(b=>b.onclick=()=>openSign(b.dataset.signStep));
+  const ribbons=[...root.querySelectorAll('[data-place-page]')],turn=b=>{placePage=b.dataset.placePage;forgetAsked=false;carry.copied='';render();const open=root.querySelector('.place-sheet');if(open)open.scrollTop=0;root.querySelector(`[data-place-page="${placePage}"]`)?.focus({preventScroll:true});};
+  ribbons.forEach(b=>b.onclick=()=>turn(b));bindArrows(ribbons,turn);
+  const forms=[...root.querySelectorAll('[data-form]')],address=b=>{changeIdentity({addressForm:cleanAddress(b.dataset.form),bookSigned:true});render();root.querySelector(`[data-form="${settings.addressForm}"]`)?.focus({preventScroll:true});};
+  forms.forEach(b=>b.onclick=()=>address(b));bindArrows(forms,address);
+  if(sheet!=='sign')return;
+  const drafts=[...root.querySelectorAll('[data-draft-form]')],draft=b=>{sign.draft.form=b.dataset.draftForm;sign.touched=true;render();root.querySelector(`[data-draft-form="${sign.draft.form}"]`)?.focus({preventScroll:true});};
+  drafts.forEach(b=>b.onclick=()=>draft(b));bindArrows(drafts,draft);
+  const tabs=[...root.querySelectorAll('[data-face-tab]')],openTab=b=>{sign.draft.tab=b.dataset.faceTab;render();const open=root.querySelector('.sign-sheet');if(open)open.scrollTop=0;root.querySelector(`[data-face-tab="${sign.draft.tab}"]`)?.focus({preventScroll:true});};
+  tabs.forEach(b=>b.onclick=()=>openTab(b));bindArrows(tabs,openTab);
+  const faces=[...root.querySelectorAll('[data-face]')];faces.forEach(b=>b.onclick=()=>pickFace(b.dataset.face));bindArrows(faces,b=>pickFace(b.dataset.face,{focus:true}));if(faces.length)keepFaces();
+  root.querySelector('[data-sign-next]')?.addEventListener('click',signStep);
+  root.querySelector('[data-sign-back]')?.addEventListener('click',()=>{sign.step=sign.steps[sign.steps.indexOf(sign.step)-1];render();focusSheet();});
+  root.querySelector('[data-name-form]')?.addEventListener('submit',event=>{event.preventDefault();signName(event.currentTarget.elements.name.value);});
+  root.querySelector('[data-nameless]')?.addEventListener('click',()=>signName(''));
+}
+// ── Progress as a code ───────────────────────────────────────────────────────
 // `carry` is the code made here, and the one being read. `found` is what was in it, shown before anything changes.
 const blankCarry=()=>({code:'',copied:'',input:'',why:'',found:null,done:null,undoing:false});
 let carry=blankCarry(),carryRun=0;
 const carryLocked=()=>livingStore.readOnly||purseStore.readOnly;
 async function refreshCode(){
   if(carryLocked())return;const run=++carryRun,code=await writeCode(gatherProgress({memory:tavernMemory,purse,settings}));
-  if(run!==carryRun||sheet!=='settings'||settingsPage!=='progress')return;carry.code=code;
+  if(run!==carryRun||sheet!=='place')return;carry.code=code;
   // Filled in place: nothing under the player's finger moves.
   const box=root.querySelector('[data-code]'),button=root.querySelector('[data-copy-code]');if(box)box.value=code;if(button)button.disabled=false;
 }
@@ -1654,12 +1761,12 @@ async function copyCode(button){
   const box=root.querySelector('[data-code]');if(!carry.code||!box)return;let copied=false;
   try{await navigator.clipboard.writeText(carry.code);copied=true;}catch{box.focus({preventScroll:true});box.select();try{copied=document.execCommand('copy');}catch{/* the player can still copy what is selected */}}
   if(copied){carry.copied='yes';if(prefs().memory){tavernMemory.copiedAt=Date.now();saveTavern();}}else carry.copied='no';
-  if(button.isConnected)button.textContent=copied?(isEnglish()?'Copied':'הועתק'):(isEnglish()?'Select it and copy':'סמנו והעתיקו');
+  if(button.isConnected)button.textContent=copied?(isEnglish()?'Copied':'הועתק'):(isEnglish()?'Select it and copy':toYou('סמנו והעתיקו','סמן והעתק','סמני והעתיקי'));
 }
-function importHTML(){const en=isEnglish();return sheetFrame('import','import-title',carry.done?(en?'You’re in':'הגעתם'):carry.undoing?(en?'Bring it back':'להחזיר'):(en?'Use a code':'שימוש בקוד'),importBody({en,...carry,found:carry.found&&aboutProgress(carry.found),here:aboutProgress(hereNow()),waiting:!carry.done&&!!unfinishedMatch()}),{closeLabel:en?'Close':'לסגור'});}
+function importHTML(){const en=isEnglish();return sheetFrame('import','import-title',carry.done?(en?'You’re in':toYou('הגעתם','הגעת')):carry.undoing?(en?'Bring it back':'להחזיר'):(en?'Use a code':'שימוש בקוד'),importBody({en,...carry,found:carry.found&&aboutProgress(carry.found),here:aboutProgress(hereNow()),waiting:!carry.done&&!!unfinishedMatch()}),{closeLabel:en?'Close':'לסגור'});}
 async function checkCode(text,{undoing=false}={}){
-  const run=++carryRun,read=await readCode(text);if(run!==carryRun||!(sheet==='import'||undoing&&sheet==='settings'))return;
-  if(undoing){cameFrom='settings';sheet='import';carry.undoing=true;}
+  const run=++carryRun,read=await readCode(text);if(run!==carryRun||!(sheet==='import'||undoing&&sheet==='place'))return;
+  if(undoing){cameFrom='place';sheet='import';carry.undoing=true;}
   carry.why=read.ok?'':read.why;carry.found=read.ok?read.progress:null;render();focusSheet();
 }
 async function moveInNow(button){
@@ -1667,10 +1774,10 @@ async function moveInNow(button){
   // What is here now becomes the code that can bring it back.
   const before=await writeCode(gatherProgress({memory:tavernMemory,purse,settings})),done=sheet==='import'&&carry.found?moveIn(carry.found,{settings,before}):null;if(!done)return;
   if(!done.ok){carry.why='unsaved';render();return;}
-  settings=done.settings;tavernMemory=done.memory;purse=done.purse;closedBook=blankMemory();
+  settings=done.settings;setAddress(settings.addressForm);tavernMemory=done.memory;purse=done.purse;closedBook=blankMemory();
   // The old match belongs to the old tavern: nothing may write it down again.
   sessionEpoch++;transport?.disconnect();transport=null;session=null;state=null;tavernGuests=null;livingDirector=null;bar=null;
-  carry={...blankCarry(),done:{name:settings.playerName}};cameFrom=null;rerollDuelFeature();tapFeedback('coin',settings);render();focusSheet();
+  carry={...blankCarry(),done:onCards()};cameFrom=null;rerollDuelFeature();tapFeedback('coin',settings);render();focusSheet();
 }
 // Every change of settings goes through here, whatever made it (a switch, a preset, a reset), so each
 // takes effect at once and everywhere. Nothing here may touch the book, the records or a saved match.
@@ -1692,10 +1799,10 @@ const unfinishedMatch=()=>{const saved=readSavedSession();return saved&&saved.ph
 function requestStart(begin,button=null){if(settings.confirmLeave&&unfinishedMatch()){wantedStart=begin;sheet='abandon';render();focusSheet();return;}begin(button);}
 function abandonHTML(){
   const en=isEnglish(),saved=unfinishedMatch(),rival=saved?.mode==='duel'?displayOpponent(getDuelOpponent(saved.opponentId)).name:'';
-  const what=!saved?'':saved.mode==='duel'?(en?`A Duel with ${rival} is waiting`:`דו־קרב מול ${rival} מחכה לכם`):saved.mode==='tavern'?(en?'A Tavern Match is waiting':'משחק פונדק מחכה לכם'):(en?'A quick hand is waiting':'יד במשחק מהיר מחכה לכם');
+  const what=!saved?'':saved.mode==='duel'?(en?`A Duel with ${rival} is waiting`:`דו־קרב מול ${rival} מחכה ${toYou('לכם','לך')}`):saved.mode==='tavern'?(en?'A Tavern Match is waiting':toYou('משחק פונדק מחכה לכם','משחק פונדק מחכה לך')):(en?'A quick hand is waiting':toYou('יד במשחק מהיר מחכה לכם','יד במשחק מהיר מחכה לך'));
   const where=saved&&saved.mode!=='quick'?(en?`, round <bdi>${saved.round}</bdi> of <bdi>${saved.totalRounds}</bdi>`:`, סיבוב <bdi>${saved.round}</bdi> מתוך <bdi>${saved.totalRounds}</bdi>`):'';
   const body=`<p class="sheet-lede">${saved?`${what}${where}. `:''}${en?'A new match takes its place.':'משחק חדש יבוא במקומו.'}</p><div class="sheet-actions"><button class="primary-button" data-resume>${en?'Go back to it':'לחזור אליו'}</button><button class="secondary-button" data-abandon>${en?'Give it up and start the new one':'לוותר עליו ולהתחיל חדש'}</button></div>`;
-  return sheetFrame('abandon','abandon-title',en?'You’re still in a match':'אתם עדיין באמצע משחק',body,{closeLabel:en?'Never mind':'לא משנה'});
+  return sheetFrame('abandon','abandon-title',en?'You’re still in a match':toYou('אתם עדיין באמצע משחק','אתה עדיין באמצע משחק','את עדיין באמצע משחק'),body,{closeLabel:en?'Never mind':'לא משנה'});
 }
 
 let handScrollLeft=0,previousHandRects=new Map(),lastRenderedView=null;
@@ -1754,7 +1861,7 @@ function focusSheet(){requestAnimationFrame(()=>root.querySelector('.tavern-shee
 function rejectReason(card){
   const en=isEnglish();
   if(session?.phase!=='round'||state?.phase!=='playing')return en?'The hand is over':'היד הסתיימה';
-  if(currentPlayer(state).id!=='p0')return en?'Wait for your turn':'חכו לתור שלכם';
+  if(currentPlayer(state).id!=='p0')return en?'Wait for your turn':toYou('חכו לתור שלכם','חכה לתור שלך','חכי לתור שלך');
   if(state.activePenalty)return en?'Only a Curse or a King answers a Curse':'רק קללה או מלך עונים לקללה';
   if(state.taki?.open)return en?`The Crossbow takes only ${colorName(state.taki.color)}`:`הקשת דרוכה ל${colorName(state.taki.color)} בלבד`;
   const top=topCard(state),wanted=top.type===TYPES.NUMBER?String(top.value):cardLabel(top,settings.language),color=colorName(state.activeColor);
@@ -1766,7 +1873,7 @@ function bind(){
   root.querySelectorAll('[data-forget]').forEach(b=>b.onclick=()=>{const answer=b.dataset.forget;forgetAsked=answer==='ask';
     // A new book: the memory goes, and with it the duel tallies it was partly built from.
     if(answer==='yes'){tavernMemory=forgetLiving();settings.duelRecords={};settings.charactersMet={};settings.heardBanter=[];saveSettings(settings);clearSavedMatch();sheet=null;rerollDuelFeature();}
-    render();if(sheet==='book')requestAnimationFrame(()=>root.querySelector(answer==='ask'?'[data-forget="no"]':'[data-forget="ask"]')?.focus({preventScroll:true}));});
+    render();if(sheet==='place')requestAnimationFrame(()=>root.querySelector(answer==='ask'?'[data-forget="no"]':'[data-forget="ask"]')?.focus({preventScroll:true}));});
   root.querySelectorAll('[data-close-sheet]').forEach(b=>b.onclick=closeSheet);
   root.querySelectorAll('[data-pause-nav]').forEach(b=>b.onclick=()=>{sheet=b.dataset.pauseNav;render();focusSheet();});
   root.querySelector('[data-sheet-backdrop]')?.addEventListener('click',event=>{if(event.target===event.currentTarget)closeSheet();});
@@ -1783,9 +1890,7 @@ function bind(){
     b.onclick=()=>turn(b.dataset.settingsPage);
     b.onkeydown=event=>{const step={ArrowRight:1,ArrowLeft:-1}[event.key];if(!step)return;event.preventDefault();turn(SETTINGS_PAGES.at((SETTINGS_PAGES.indexOf(settingsPage)+step*(isEnglish()?1:-1)+SETTINGS_PAGES.length)%SETTINGS_PAGES.length));};
   });
-  root.querySelectorAll('[data-open-name]').forEach(b=>b.onclick=()=>openOver('name','.sign-input'));
-  root.querySelector('[data-name-form]')?.addEventListener('submit',event=>{event.preventDefault();signName(event.currentTarget.elements.name.value);});
-  root.querySelector('[data-nameless]')?.addEventListener('click',()=>signName(''));
+  bindPlace();
   root.querySelector('[data-code]')?.addEventListener('focus',event=>event.currentTarget.select());
   root.querySelector('[data-copy-code]')?.addEventListener('click',event=>void copyCode(event.currentTarget));
   root.querySelector('[data-open-import]')?.addEventListener('click',()=>{carry=blankCarry();openOver('import','[data-code-in]');});
@@ -1793,7 +1898,7 @@ function bind(){
   root.querySelector('[data-code-in]')?.addEventListener('input',event=>{carry.input=event.currentTarget.value;});
   root.querySelector('[data-check-code]')?.addEventListener('click',()=>void checkCode(carry.input));
   root.querySelector('[data-move-in]')?.addEventListener('click',event=>void moveInNow(event.currentTarget));
-  if(sheet==='settings'&&settingsPage==='progress')void refreshCode();
+  if(root.querySelector('[data-code]'))void refreshCode();
   root.querySelector('[data-advanced]')?.addEventListener('click',()=>{advancedOpen=!advancedOpen;render();requestAnimationFrame(()=>root.querySelector('[data-advanced]')?.focus({preventScroll:true}));});
   root.querySelectorAll('[data-reset]').forEach(b=>b.onclick=()=>{const answer=b.dataset.reset;resetAsked=answer==='ask';const focus=resetAsked?'[data-reset="no"]':'[data-reset="ask"]';if(answer==='yes')changeSettings(resetPreferences(settings),focus);else{render();requestAnimationFrame(()=>root.querySelector(focus)?.focus());}});
   root.querySelectorAll('[data-volume]').forEach(input=>{
@@ -1858,7 +1963,12 @@ function bindHand(){
     card.onpointercancel=e=>finish(e,true);
   });
 }
-function closeSheet(){if(['name','import'].includes(sheet)){const back=cameFrom,from=sheet;if(nameDone&&view==='bar')keeperTurn('enter');cameFrom=null;nameDone='';carryRun++;carry=blankCarry();sheet=back;render();requestAnimationFrame(()=>root.querySelector(from==='name'?'[data-open-name]':'[data-open-import]')?.focus({preventScroll:true}));return;}const opener=sheet;forgetAsked=false;resetAsked=false;wantedStart=null;sheet=view==='game'&&['rules','settings'].includes(opener)?'pause':null;if(view==='home'){audioSystem.stopAmbience();audioSystem.stopMusic();}render();if(opener==='pause')resumeGameTimers();requestAnimationFrame(()=>root.querySelector(`[data-open="${opener}"]`)?.focus({preventScroll:true}));}
+// Signing and using a code lie over another sheet (or the bar): closing them goes back to it.
+function closeOver(){
+  const back=cameFrom,from=sheet,step=sign?.step;if(from==='sign'&&sign.word&&view==='bar')keeperTurn('enter');cameFrom=null;sign=null;carryRun++;carry=blankCarry();sheet=back;render();
+  requestAnimationFrame(()=>root.querySelector(from==='import'?'[data-open-import],.place-door':`[data-sign-step="${step}"],.place-door`)?.focus({preventScroll:true}));
+}
+function closeSheet(){if(['sign','import'].includes(sheet)){closeOver();return;}const opener=sheet;forgetAsked=false;resetAsked=false;wantedStart=null;sheet=view==='game'&&['rules','settings'].includes(opener)?'pause':null;if(view==='home'){audioSystem.stopAmbience();audioSystem.stopMusic();}render();if(opener==='pause')resumeGameTimers();requestAnimationFrame(()=>root.querySelector(opener==='place'?'.place-door':`[data-open="${opener}"]`)?.focus({preventScroll:true}));}
 document.addEventListener('visibilitychange',()=>{if(document.hidden)pauseGameTimers();else if(view==='game'&&!sheet)resumeGameTimers();});
 document.addEventListener('keydown',event=>{if(!sheet)return;if(event.key==='Escape'){event.preventDefault();closeSheet();return;}if(event.key!=='Tab')return;const dialog=root.querySelector('[role="dialog"]');if(!dialog)return;const focusable=[...dialog.querySelectorAll('button:not([disabled]),input:not([disabled]),textarea,[tabindex]:not([tabindex="-1"])')];if(!focusable.length)return;const first=focusable[0],last=focusable.at(-1);if(event.shiftKey&&document.activeElement===first){event.preventDefault();last.focus();}else if(!event.shiftKey&&document.activeElement===last){event.preventDefault();first.focus();}});
 

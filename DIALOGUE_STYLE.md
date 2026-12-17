@@ -29,6 +29,8 @@ Read this with `WORLD_BIBLE.md` (facts, spoilers) before adding a written line. 
 - One person is holding the phone. Use singular words that are written the same for a man and a woman: ניצחת, לך, שלך, אותך, איתך, מולך.
 - Not the plural (אתם, לכם, ניצחתם), and not a word whose spelling has to choose (אתה; עליך / עלייך; אליך / אלייך; בעיניך / בעינייך).
 - No commands and no present-tense verb about the player: use an infinitive (כדאי לשבת), a noun (יש מקום) or turn the sentence round.
+- That is the neutral line, and every line needs one. Where a man or a woman would be spoken to more naturally in other words (שב, שבי),
+  add them to `dist/identity/address-lines.js` (`PLAYER_IDENTITY.md`).
 - The quieter regulars share some remarks between men and women, so those have no "אני" with a gendered verb.
 
 `tests/hebrew-address.js` and `tests/v131-dialogue.test.js` check what a machine can check.

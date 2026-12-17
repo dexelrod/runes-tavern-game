@@ -29,6 +29,7 @@ If the tests fail, fix them before pushing. Never push a red build to `main`.
 
 - `dist/living/` — memory, moments, written dialogue and the tavern's book; read `LIVING_TAVERN.md` before touching it
 - `dist/talk/` — conversations, stories, rumours and reputation; read `THE_REGULARS.md`, and check every new line against `WORLD_BIBLE.md` (spoilers)
+- `dist/identity/` — the player's portrait and form of address, and the Hebrew written for each; read `PLAYER_IDENTITY.md`
 - `dist/bar/` — the purse, the drinks and Hedda the innkeeper; read `TAVERN_BAR.md`
 
 ## Owner's local copy

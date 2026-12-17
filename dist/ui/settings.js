@@ -1,7 +1,7 @@
 // The settings sheet: one page of the house ledger. Pick a whole evening at the top, or turn to a
 // page and change one thing. Markup only; app.js owns the state and the handlers.
 import { PRESETS, presetOf } from '../platform/preferences.js';
-import { nameRow } from './progress.js';
+import { formOf, toYou } from '../identity/address.js';
 
 // [key, label, note] in English and Hebrew. A row under `more` sits behind "Advanced settings".
 const PAGES=Object.freeze([
@@ -15,10 +15,10 @@ const PAGES=Object.freeze([
     ['banter',['Banter between characters','שיחות בין הדמויות']]
   ],more:[]},
   {id:'tavern',tab:['Tavern','הפונדק'],title:['The Living Tavern','הפונדק החי'],rows:[
-    ['memory',['Character memory','זיכרון הדמויות'],['The regulars remember your evenings. Turning it off erases nothing.','הקבועים זוכרים את הערבים שלכם. כיבוי לא מוחק כלום.']],
+    ['memory',['Character memory','זיכרון הדמויות'],['The regulars remember your evenings. Turning it off erases nothing.',{neutral:'הקבועים זוכרים את הערבים שלכם. כיבוי לא מוחק כלום.',masculine:'הקבועים זוכרים את הערבים שלך. כיבוי לא מוחק כלום.',feminine:'הקבועים זוכרים את הערבים שלך. כיבוי לא מוחק כלום.'}]],
     ['relationships',['Relationships and rivalries','יחסים ויריבויות'],['Streaks, grudges and gossip.','רצפים, חשבונות פתוחים ורכילות.']],
-    ['adaptive',['Adaptive opponents','יריבים שלומדים אתכם'],['Some learn your habits. Nobody sees your cards.','חלקם לומדים את ההרגלים שלכם. אף אחד לא רואה את הקלפים.']],
-    ['keepsakes',['Keepsakes','מזכרות'],['Small things the regulars leave with you.','דברים קטנים שהקבועים משאירים אצלכם.']],
+    ['adaptive',['Adaptive opponents',{neutral:'יריבים שלומדים אתכם',masculine:'יריבים שלומדים אותך',feminine:'יריבים שלומדים אותך'}],['Some learn your habits. Nobody sees your cards.',{neutral:'חלקם לומדים את ההרגלים שלכם. אף אחד לא רואה את הקלפים.',masculine:'חלקם לומדים את ההרגלים שלך. אף אחד לא רואה את הקלפים שלך.',feminine:'חלקם לומדים את ההרגלים שלך. אף אחד לא רואה את הקלפים שלך.'}]],
+    ['keepsakes',['Keepsakes','מזכרות'],['Small things the regulars leave with you.',{neutral:'דברים קטנים שהקבועים משאירים אצלכם.',masculine:'דברים קטנים שהקבועים משאירים אצלך.',feminine:'דברים קטנים שהקבועים משאירים אצלך.'}]],
     ['reactions',['Dramatic reactions','תגובות דרמטיות'],['Big moments get an answer from the room.','החדר מגיב לרגעים הגדולים.']]
   ],more:['guests','pick']},
   {id:'visuals',tab:['Visuals','תצוגה'],title:['Visuals and accessibility','תצוגה ונגישות'],rows:[
@@ -38,12 +38,11 @@ const PAGES=Object.freeze([
   ],more:[
     ['brisk',['Brisk opponents','יריבים זריזים'],['The same decisions, less waiting.','אותן החלטות, פחות המתנה.']],
     ['hideTableMessages',['Hide table messages','הסתרת הודעות שולחן']]
-  ]},
-  {id:'progress',tab:['Progress','התקדמות'],title:['Your progress','ההתקדמות שלכם'],rows:[],more:[]}
+  ]}
 ]);
 export const SETTINGS_PAGES=PAGES.map(page=>page.id);
 const PRESET_COPY=Object.freeze({
-  immersive:[['Immersive','מלאה'],['The whole tavern: they talk, they remember, and they learn how you play.','כל הפונדק: הם מדברים, זוכרים ולומדים איך אתם משחקים.']],
+  immersive:[['Immersive','מלאה'],['The whole tavern: they talk, they remember, and they learn how you play.',{neutral:'כל הפונדק: הם מדברים, זוכרים ולומדים איך אתם משחקים.',masculine:'כל הפונדק: הם מדברים, זוכרים ולומדים איך אתה משחק.',feminine:'כל הפונדק: הם מדברים, זוכרים ולומדים איך את משחקת.'}]],
   classic:[['Classic','קלאסית'],['The characters and the cards. Every evening starts fresh.','הדמויות והקלפים. כל ערב מתחיל מחדש.']],
   minimal:[['Minimal','מינימלית'],['Just the cards. Quick turns, no talk, no show.','רק הקלפים. תורות מהירים, בלי דיבורים ובלי הצגות.']]
 });
@@ -57,13 +56,13 @@ function blockedBy(key,settings,on,os){
   if(key==='banter'&&!on.voice&&!on.text)return no('Needs voices or written dialogue','דורש קולות או דיאלוג כתוב');
   if(key==='tavernPickGuests'&&settings.tavernGuestMode==='off')return no('Needs voiced characters at the Tavern','דורש דמויות מדברות במשחק הפונדק');
   if(key==='cardMotion'&&on.calm)return no('Off while motion is reduced','כבוי כל עוד התנועה מצומצמת');
-  if(key==='reducedMotion'&&os.motion)return no('Your device asks for this','המכשיר שלכם מבקש את זה',true);
-  if(key==='highContrastCards'&&os.contrast)return no('Your device asks for this','המכשיר שלכם מבקש את זה',true);
+  if(key==='reducedMotion'&&os.motion)return no('Your device asks for this',toYou('המכשיר שלכם מבקש את זה','המכשיר שלך מבקש את זה'),true);
+  if(key==='highContrastCards'&&os.contrast)return no('Your device asks for this',toYou('המכשיר שלכם מבקש את זה','המכשיר שלך מבקש את זה'),true);
   return null;
 }
 
-export function settingsBody({settings,on,os={},haptics=true,page='audio',advanced=false,resetAsked=false,fromGame=false,version='',progress=''}){
-  const en=settings.language!=='he',say=pair=>pair?pair[en?0:1]:'',state=value=>value?(en?'On':'פועל'):(en?'Off':'כבוי');
+export function settingsBody({settings,on,os={},haptics=true,page='audio',advanced=false,resetAsked=false,fromGame=false,version=''}){
+  const en=settings.language!=='he',say=pair=>pair?formOf(pair[en?0:1]):'',state=value=>value?(en?'On':'פועל'):(en?'Off':'כבוי');
   const lever=(key,value,attribute,disabled=false)=>`<button class="switch ${value?'on':''}" role="switch" ${attribute} aria-labelledby="setting-${key}" aria-checked="${!!value}" ${disabled?'disabled':''}><i aria-hidden="true"></i><span class="switch-state">${state(value)}</span></button>`;
   const row=([key,label,note,volume])=>{
     if(key==='haptics'&&!haptics)return'';
@@ -85,8 +84,8 @@ export function settingsBody({settings,on,os={},haptics=true,page='audio',advanc
   return `<div class="setting-row language-row"><span class="setting-label" id="setting-language">${en?'Language':'שפה'}</span><div class="ink-choice" role="radiogroup" aria-labelledby="setting-language">${language('he','עברית')}<i aria-hidden="true">·</i>${language('en','English')}</div></div>
     <section class="preset-choice" aria-labelledby="setting-preset"><h3 id="setting-preset">${en?'The experience':'החוויה'}</h3><div class="presets" role="group" aria-labelledby="setting-preset" aria-describedby="preset-summary">${Object.keys(PRESETS).map(id=>`<button data-preset="${id}" aria-pressed="${chosen.id===id}" class="${chosen.id===id?'on':''}">${say(PRESET_COPY[id][0])}</button>`).join('')}</div><p id="preset-summary" class="preset-summary" role="status">${summary}</p></section>
     <div class="ink-tabs" role="tablist" aria-label="${en?'Settings pages':'עמודי ההגדרות'}">${PAGES.map(item=>`<button role="tab" id="tab-${item.id}" data-settings-page="${item.id}" aria-selected="${item===open}" aria-controls="settings-page" tabindex="${item===open?0:-1}" class="${item===open?'on':''}">${say(item.tab)}</button>`).join('')}</div>
-    <section class="settings-page" id="settings-page" role="tabpanel" aria-label="${say(open.title)}">${open.id==='tavern'?nameRow(settings.playerName||'',en):''}${open.id==='progress'?progress:''}${open.rows.map(row).join('')}${open.more.length?`<button class="text-button advanced-link" data-advanced aria-expanded="${advanced}">${en?'Advanced settings':'הגדרות מתקדמות'}</button>${advanced?`<div class="advanced-rows">${open.more.map(item=>typeof item==='string'?special[item]:row(item)).join('')}</div>`:''}`:''}</section>
+    <section class="settings-page" id="settings-page" role="tabpanel" aria-label="${say(open.title)}">${open.rows.map(row).join('')}${open.more.length?`<button class="text-button advanced-link" data-advanced aria-expanded="${advanced}">${en?'Advanced settings':'הגדרות מתקדמות'}</button>${advanced?`<div class="advanced-rows">${open.more.map(item=>typeof item==='string'?special[item]:row(item)).join('')}</div>`:''}`:''}${open.id==='tavern'&&!fromGame?`<p class="setting-note place-pointer">${en?'Your name, portrait and progress are on':'השם, הדיוקן וההתקדמות נמצאים'} <button class="text-button" data-open-place="you">${en?'your own page':toYou('בעמוד שלכם','בעמוד שלך')}</button></p>`:''}</section>
     <div class="sheet-actions"><button class="primary-button" data-close-sheet>${fromGame?(en?'Back to the pause menu':'חזרה לתפריט'):(en?'Done':'סיום')}</button>${resetAsked
-      ?`<p class="forget-ask">${en?'Put every setting back to how it came? Your records, the book and your language stay.':'להחזיר את כל ההגדרות למצב ההתחלתי? התוצאות, הספר והשפה נשארים.'} <button class="text-button" data-reset="yes">${en?'Reset settings':'לאפס'}</button> <button class="text-button" data-reset="no">${en?'Keep mine':'להשאיר'}</button></p>`
+      ?`<p class="forget-ask">${en?'Put every setting back to how it came? Your page, your records, the book and your language stay.':'להחזיר את כל ההגדרות למצב ההתחלתי? העמוד האישי, התוצאות, הספר והשפה נשארים.'} <button class="text-button" data-reset="yes">${en?'Reset settings':'לאפס'}</button> <button class="text-button" data-reset="no">${en?'Keep mine':'להשאיר'}</button></p>`
       :`<button class="text-button forget-link" data-reset="ask">${en?'Reset to defaults':'איפוס להגדרות ברירת המחדל'}</button>`}</div><p class="build-mark">RUNES v${version}</p>`;
 }

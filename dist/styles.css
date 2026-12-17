@@ -737,6 +737,7 @@ input[type=range]::-moz-range-thumb{width:14px;height:26px;border:0;border-radiu
   .hand-frame{padding-inline:clamp(16px,8vw,150px)}
   .player-place{position:absolute;bottom:calc(14px + var(--safe-bottom));inset-inline-end:clamp(12px,3vw,48px);display:flex;align-items:flex-end;gap:10px}
   .player-place .seat-score{position:static;font-size:clamp(15px,1.8vh,21px)}
+  .screen-game .face-card.at-table{--fw:clamp(44px,7.6vh,78px);inset-inline-start:clamp(14px,3vw,48px);bottom:calc(16px + var(--safe-bottom))}
   .seat-score{font-size:15px}
   .home-choices{width:min(100%,560px)}
   .screen-select{--rim:30%}
@@ -776,7 +777,8 @@ input[type=range]::-moz-range-thumb{width:14px;height:26px;border:0;border-radiu
    window height so 1366×768 and 2560×1440 frame the same shot. */
 @media (orientation:landscape) and (min-width:1000px) and (min-height:600px){
   .order-body{zoom:1.18}.bar-speech{font-size:20px}
-  .bar-door{position:absolute;inset-inline-end:calc(4vw + var(--safe-right));bottom:calc(clamp(10px,2.4vh,34px) + var(--safe-bottom));margin:0}.bar-door img{height:clamp(44px,7.4vh,76px)}.bar-door strong{font-size:clamp(20px,2.6vh,26px)}
+  .bar-door{position:absolute;inset-inline-end:calc(4vw + var(--safe-right));bottom:calc(clamp(10px,2.4vh,34px) + var(--safe-bottom));margin:0}
+  .place-door{position:absolute;inset-inline-start:calc(4vw + var(--safe-left));bottom:calc(clamp(10px,2.4vh,34px) + var(--safe-bottom));max-width:25vw;--fw:clamp(52px,8.4vh,96px)}.place-copy strong{font-size:clamp(20px,2.6vh,26px)}.place-copy small{font-size:clamp(14px,1.6vh,18px)}.bar-door img{height:clamp(44px,7.4vh,76px)}.bar-door strong{font-size:clamp(20px,2.6vh,26px)}
   .screen-home{--rim:42%;--rim-curve:9%;--sign-w:clamp(330px,50vh,640px)}
   .home-layer{padding-bottom:calc(clamp(14px,3vh,40px) + var(--safe-bottom))}
   .home-title{margin-top:clamp(18px,6vh,90px)}
@@ -853,7 +855,8 @@ input[type=range]::-moz-range-thumb{width:14px;height:26px;border:0;border-radiu
   .resume-copy strong{font-size:15px}.resume-copy small{font-size:12px}
   .home-tools{grid-area:tools;align-self:start;margin:6px 0 0}
   .screen-home:not(.has-resume) .home-tools{grid-area:slip;margin-top:20px}
-  .bar-door{grid-area:tools;align-self:center;margin:0 auto}.has-resume .bar-door{grid-area:4/1;align-self:start}
+  .home-doors{grid-area:tools;align-self:center;width:calc(var(--sign-w) + 90px);margin:0 auto}.has-resume .home-doors{grid-area:4/1;align-self:start}.place-door{--fw:34px}.place-quill{display:none}
+  .face-card.at-table,.face-card.on-slip{display:none}
   .screen-game .seat .table-drink.theirs{height:26px;top:calc(100% + 2px);bottom:auto;left:auto;right:2px}
   .bar-layer{--cy:51%;--cup:54px}.bar-speech{font-size:15px}.bar-layer:not(.has-guest) .bar-speech{bottom:26%}.order-people{grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:4px 10px}.order-people li{gap:8px;align-items:flex-start}
   .order-slip{width:min(96%,820px);max-height:37%}.order-body{grid-template-columns:minmax(0,1fr) auto auto;gap:4px 14px;padding-block:8px}.order-for{grid-column:2}.order-actions{grid-column:3;grid-row:1}.order-actions .primary-button{min-width:150px}
@@ -1237,7 +1240,7 @@ input[type=range]::-moz-range-thumb{width:14px;height:26px;border:0;border-radiu
 .book-bests{margin:18px 0 0;color:var(--ink-soft);font:500 14.5px/1.5 var(--display);text-align:center;text-wrap:balance}
 .forget-link{opacity:.75;font-size:14px}.forget-ask{margin:6px 0 0;font:500 15px/1.5 var(--display);text-align:center}
 /* Short phones: the slip keeps the result, the words and the plank; everything else is told elsewhere. */
-@media (orientation:portrait) and (max-height:720px){.final-slip .evening-rounds{display:none}.final-slip:has(.parting) .evening-story{display:none}.final-slip:has(.keepsake-note) .parting,.final-slip>small{display:none}.final-slip{padding-top:.6em}.final-slip .keepsake-note{padding:.2em .4em}.final-slip .standings li{padding-block:.1em}.final-slip .result-actions{gap:0 8px}.final-slip .result-actions :is(.secondary-button,.text-button){min-height:42px;padding-inline:2px;font-size:.84em}.table-lesson{bottom:calc(var(--card-w) * 1.4 + var(--hand-lift) + var(--safe-bottom));max-width:94vw;padding:6px 12px 5px;font-size:15px;line-height:1.25}
+@media (orientation:portrait) and (max-height:720px){.face-card.on-slip{display:none}.screen-home .home-doors{margin-top:0}.home-doors .place-door{--fw:32px;min-height:44px;padding-block:0}.home-doors .place-copy strong{font-size:17px}.final-slip .evening-rounds{display:none}.final-slip:has(.parting) .evening-story{display:none}.final-slip:has(.keepsake-note) .parting,.final-slip>small{display:none}.final-slip{padding-top:.6em}.final-slip .keepsake-note{padding:.2em .4em}.final-slip .standings li{padding-block:.1em}.final-slip .result-actions{gap:0 8px}.final-slip .result-actions :is(.secondary-button,.text-button){min-height:42px;padding-inline:2px;font-size:.84em}.table-lesson{bottom:calc(var(--card-w) * 1.4 + var(--hand-lift) + var(--safe-bottom));max-width:94vw;padding:6px 12px 5px;font-size:15px;line-height:1.25}
   .bar-layer{--cy:35%;--cup:50px}.bar-scene .bar-keeper{left:auto;inset-inline-start:-4%;translate:0 0;height:min(80%,56vw)}.bar-layer:not(.has-guest) .bar-speech{left:auto;right:auto;inset-inline-end:8px;top:calc(60px + var(--safe-top));max-width:50%;translate:0 0;font-size:15px}
   .order-body{gap:6px;padding-top:10px}.order-cup{width:60px;height:62px}.order-body h2{font-size:20px}.order-body .order-face{--face:40px}.order-people{gap:3px}.order-people q{font-size:15px;line-height:1.15}.order-actions:has([data-order-more]){flex-flow:row wrap;justify-content:center;gap:0 8px}.order-actions .order-note{width:100%;margin:0}.order-actions:has([data-order-more]) .primary-button{min-width:150px}.bar-door{margin-top:0;min-height:44px}.takings{min-height:40px;margin:0}.takings img{height:24px}.final-slip .standings{margin-block:.2em}.final-slip .keepsake-note{margin:0}.keepsake-row{margin-top:0}.home-choice{min-height:74px;padding-block:3px}.has-resume .keepsake-row{display:none}
   .talk-layer{--cy:33%;--cup:14px}.talk-layer .bar-keeper.talk-face{inset-inline-start:auto;left:50%;translate:-50% 0;height:min(94%,80vw)}.talk-words{min-height:4.2em}.order-body .they-said{font-size:18px;line-height:1.3}.say{min-height:42px;font-size:17px}.duel-other .random-regular{padding-inline:6px}
@@ -1257,8 +1260,8 @@ input[type=range]::-moz-range-thumb{width:14px;height:26px;border:0;border-radiu
 .steady-light .life-art i,.steady-light .fire-glow,.steady-light .table-light,.steady-light .pick-portrait{animation:none!important}.steady-light .l-ember,.steady-light .l-mote{display:none}.steady-light .scene-game:after{opacity:0}
 .still-cards :is(.discard.fresh>.card,.deck-settling,.shield-block-seal,.shield-block-label,.shield-blocked .hand-frame,.lucky-word){animation:none!important}.still-cards .card{transition:none}
 .still-faces .seat.rattled .seat-props,.still-faces .character-art{animation:none!important;transition:none}
-/* Signing the book and carrying a code (v128). These two sheets open at the top, clear of a phone's keyboard. */
-.name-wrap,.import-wrap{place-items:start center}
+/* Signing the book and carrying a code (v128). These sheets open at the top, clear of a phone's keyboard. */
+.sign-wrap,.import-wrap{place-items:start center}
 .ink-input{display:block;width:100%;padding:10px 12px;border:0;border-bottom:2px solid #6a4b2c99;border-radius:2px;background:#c3a77444;color:var(--ink);-webkit-user-select:text;user-select:text;-webkit-touch-callout:default}
 .sign-input,.signature{font:italic 600 30px/1.2 var(--display);text-align:center}
 .signature{margin:26px 0 4px;font-size:38px;overflow-wrap:anywhere}.sign-word{font-style:italic;text-align:center}
@@ -1267,3 +1270,55 @@ input[type=range]::-moz-range-thumb{width:14px;height:26px;border:0;border-radiu
 .progress-wrong{margin:8px 0 0;color:var(--wax);font:600 16px/1.35 var(--display)}
 .progress-actions{display:grid;gap:4px;justify-items:center;margin-top:12px}.progress-actions .primary-button{width:min(100%,320px)}
 .progress-swap{margin:14px 0}.progress-swap dt{color:var(--ink-soft);font:italic 600 15px/1.3 var(--display)}.progress-swap dd{margin:0 0 12px;font:500 18px/1.4 var(--display)}
+
+/* Your place at the tavern (v132): a card with your face, the book it lives in, and the box it came from. */
+.face-card{--fw:50px;position:relative;display:block;flex:none;width:var(--fw);aspect-ratio:4/5;overflow:hidden;border-radius:calc(var(--fw) * .05 + 1px);background:radial-gradient(ellipse at 50% 30%,#6a4526,#2a1709 78%)}
+.face-card img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;-webkit-user-drag:none}
+.face-card:after{content:"";position:absolute;inset:0;border-radius:inherit;box-shadow:inset 0 0 0 calc(var(--fw) * .022 + 1.5px) #ead9af,inset 0 0 0 calc(var(--fw) * .022 + 2.5px) #694c2eaa,inset 0 calc(var(--fw) * -.22) calc(var(--fw) * .2) calc(var(--fw) * -.14) #1a0d0599}
+/* Small cards come closer. Every portrait has its eyes on the same line, so one crop fits them all. */
+.face-card.is-small img{inset:-12% auto auto -25%;width:150%;height:150%}
+.face-card.is-sealed{background:linear-gradient(165deg,#6b2434,#3f1420)}.face-card.is-sealed img{inset:24% 19% auto;width:62%;height:auto;object-fit:contain;opacity:.85}
+.home-doors{container-type:inline-size;display:flex;align-items:center;justify-content:space-between;gap:10px;width:min(100%,460px);margin:6px auto 0}.home-doors .bar-door{flex:none;margin:0;padding-inline:6px}
+.place-door{--fw:46px;display:flex;align-items:center;gap:12px;min-width:0;min-height:48px;padding:2px 6px;border:0;background:none;color:var(--cream);text-align:start;text-shadow:0 2px 3px #000}
+.place-object{position:relative;flex:none;width:calc(var(--fw) * 1.62);height:calc(var(--fw) * 1.4);filter:drop-shadow(0 5px 5px #000a);transition:translate .2s ease}.place-door:hover .place-object{translate:0 -2px}
+.closed-book{position:absolute;inset:34% 3% 0 0;border-radius:3px 5px 5px 3px;background:linear-gradient(90deg,#1c0d06 0 9%,#0000 9% 11%,#0000),radial-gradient(ellipse at 60% 30%,#6b3c20,#3a1d0d 80%);box-shadow:inset 0 0 0 1px #8a5a2e55,inset 0 1px 0 #c98f5540,0 3px 0 -1px #d9c292,0 5px 0 -1px #a88c5c,0 7px 0 -1px #2b1409;rotate:-3deg}
+.place-object .face-card{position:absolute;inset:0 auto auto 14%;rotate:-6deg;box-shadow:0 2px 5px #000a}
+.place-quill{position:absolute;right:-4%;bottom:2%;width:calc(var(--fw) * .74);height:auto}
+.place-copy{display:grid;min-width:0;gap:3px}.place-copy strong{display:-webkit-box;overflow:hidden;-webkit-box-orient:vertical;-webkit-line-clamp:2;font:600 20px/1.15 var(--display);overflow-wrap:anywhere}.place-copy small{color:var(--cream-dim);font:500 14.5px/1.2 var(--display);text-wrap:balance}.place-copy small span{display:inline-block}.place-copy small i{font-style:normal}
+@container (max-width:320px){.place-door{gap:8px;padding-inline:0}.place-copy strong{font-size:17px}.place-copy small{font-size:13px}.place-copy small :is(span+span,i){display:none}.home-doors .bar-door{gap:7px;padding-inline:0}.home-doors .bar-door strong{font-size:17px}.home-doors .bar-door img{height:32px}}
+/* The folio: cloth ribbons to turn by, and on a wide table two leaves lying open. */
+.place-sheet{width:min(94vw,560px)}.ribbons{display:flex;gap:6px;margin:0 -4px 14px}
+.ribbons button{flex:1 1 0;min-width:0;min-height:44px;padding:4px 4px 10px;border:0;background:linear-gradient(#8d6a43,#7a5733);clip-path:polygon(0 0,100% 0,100% 100%,50% calc(100% - 8px),0 100%);color:#f6e8c6;font:600 clamp(13.5px,3.9vw,16.5px)/1.1 var(--display)}
+.ribbons button.on{padding-top:8px;background:linear-gradient(var(--wax),#5c1420);font-weight:700;text-decoration:underline;text-underline-offset:4px}.ribbons button:not(.on){margin-bottom:5px}
+.ribbons button:focus-visible{outline:2px solid #fff3d4;outline-offset:-6px}
+.leaf-title{margin:0 0 8px;font:700 22px/1.2 var(--display)}.leaf .code-box{font-size:15px}
+.your-leaf{display:grid;justify-items:center;text-align:center}.your-portrait{--fw:150px;padding:4px;border:0;background:none}.your-portrait .face-card{--fw:150px;rotate:-1.5deg;box-shadow:0 3px 0 #2a170e55,0 10px 14px #0007;transition:translate .18s ease}.your-portrait:hover .face-card{translate:0 -2px}
+.your-name{max-width:100%;margin:12px 0 0;font:italic 600 32px/1.15 var(--display);overflow-wrap:anywhere}.your-known{margin:4px 0 0;font:500 17px/1.35 var(--display);text-wrap:balance}
+.your-facts{margin:10px 0 2px;padding:0;list-style:none;color:var(--ink-soft);font:500 16.5px/1.5 var(--display)}.your-edits{display:flex;flex-wrap:wrap;justify-content:center;gap:0 10px}.your-edits .text-button{min-height:44px;padding-inline:8px}
+.your-form{width:100%;margin-top:6px;padding-top:12px;border-top:1px solid #6a4b2c40}.your-form p{margin:0 0 8px;color:var(--ink-soft);font:italic 600 16px/1.2 var(--display)}
+.form-choice{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.form-choice button{display:grid;gap:3px;align-content:center;min-height:62px;padding:8px 3px;border:0;border-radius:2px;background:#c3a77455;box-shadow:inset 0 0 0 1px #6a4b2c55;color:var(--ink-soft);text-align:center;direction:rtl}
+.form-choice b{font:600 17px/1.1 var(--display)}.form-choice span{font:500 14px/1.25 var(--display)}
+.form-choice .on{background:#fbf0d2;box-shadow:inset 0 0 0 2px var(--wax);color:var(--ink)}.form-choice .on b{font-weight:800}.form-choice .on b:before{content:"✓ ";color:var(--wax)}
+.belongings{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,10.5em),1fr));gap:18px 14px;margin:8px 0 0;padding:0;list-style:none}
+.belongings li{display:grid;justify-items:center;align-content:start;gap:3px;text-align:center}.belongings img{width:92px;height:92px;object-fit:contain;filter:drop-shadow(0 7px 6px #0007)}
+.belongings b{font:700 17px/1.2 var(--display)}.belongings span{font:italic 500 15.5px/1.3 var(--display);text-wrap:balance}.belongings small{color:var(--ink-soft);font:500 13.5px/1.3 var(--display)}
+.place-sheet:has(.is-open){width:min(94vw,1080px)}.place-sheet:has(.is-open) .ribbons{width:calc(58% - 12px);margin-inline-start:auto}
+.folio.is-open{display:grid;grid-template-columns:42% 58%;align-items:start}.folio.is-open .your-leaf{position:sticky;top:0;margin-top:-46px;padding-inline-end:30px}.folio.is-open .your-portrait .face-card{--fw:clamp(104px,18vh,170px)}
+.folio.is-open>#place-leaf{min-height:56vh;padding-inline-start:30px;border-inline-start:1px solid #6a4b2c55;box-shadow:inset 22px 0 24px -24px #4a2c1699}[dir=rtl] .folio.is-open>#place-leaf{box-shadow:inset -22px 0 24px -24px #4a2c1699}
+/* Signing. The box of portraits: cards laid out on the paper, the chosen one lifted and tied with a ribbon. */
+.sign-trail{display:flex;justify-content:center;gap:8px;margin:10px 0 2px}.sign-trail i{width:9px;height:9px;rotate:45deg;box-shadow:inset 0 0 0 1.5px var(--ink-soft)}.sign-trail .done{background:var(--ink-soft)}.sign-trail .now{background:var(--wax);box-shadow:none;scale:1.25}
+.sign-sheet:has(.face-grid){width:min(94vw,760px)}.face-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(28%,118px),1fr));gap:14px 10px;padding:12px 2px 4px}
+.face-pick{position:relative;display:grid;place-items:center;padding:0;border:0;background:none}.face-pick .face-card{--fw:min(100%,126px);border-radius:6px;box-shadow:0 2px 0 #2a170e55,0 5px 8px #0006;transition:translate .16s ease}
+.face-pick .face-card:after{box-shadow:inset 0 0 0 4px #ead9af,inset 0 0 0 5px #694c2eaa,inset 0 -26px 24px -16px #1a0d0599}.face-pick:hover .face-card{translate:0 -2px}
+.face-pick.on .face-card{translate:0 -5px;box-shadow:0 2px 0 #2a170e88,0 14px 16px #0009}.face-pick.on .face-card:after{box-shadow:inset 0 0 0 5px var(--wax),inset 0 0 0 6px #f3dba4,inset 0 -26px 24px -16px #1a0d0599}
+.face-pick.on:after{content:"✓";position:absolute;top:-9px;inset-inline-end:max(2px,calc(50% - 58px));width:30px;height:36px;padding-top:6px;background:var(--wax);clip-path:polygon(0 0,100% 0,100% 100%,50% 78%,0 100%);color:#f6e2b8;font:800 16px/1 var(--display);text-align:center}
+.face-pick:focus-visible{outline:3px solid var(--ink);outline-offset:4px;border-radius:6px}
+.face-actions{position:sticky;bottom:-16px;z-index:2;margin:10px -26px -16px;padding:6px 26px 14px;background:linear-gradient(#e2cb9800,#e2cb98 14px,#dfc58f)}.face-caption{min-height:1.3em;margin:10px 0 4px;font:italic 500 17px/1.3 var(--display);text-align:center}
+.signed-card{display:grid;place-items:center;margin-top:14px}.signed-card .face-card{--fw:132px;rotate:-2deg;box-shadow:0 8px 14px #0008}.signed-card+.signature{margin-top:14px}
+.about-place{display:flex;align-items:center;gap:12px}.about-place small{display:block;color:var(--ink-soft);font-size:.86em}.about-place .face-card{--fw:48px}
+.place-pointer{margin:12px 0 0;font-size:15px}.place-pointer .text-button{min-height:44px;padding-inline:4px;font-size:inherit}
+/* At the table you are a small card by your hand, and on the last slip one in the corner. Never a figure. */
+.face-card.at-table{--fw:34px;position:absolute;z-index:1;inset-inline-start:calc(12px + var(--safe-left));bottom:calc(var(--card-w) * 1.4 + var(--hand-lift) + 18px + var(--safe-bottom));rotate:-4deg;box-shadow:0 4px 6px #000a;pointer-events:none}
+.face-card.on-slip{--fw:2.9em;position:absolute;top:.75em;inset-inline-start:.8em;rotate:-4deg;box-shadow:0 3px 5px #0007}
+.order-body .you-said{display:flex;align-items:center;gap:9px}.you-said .is-tiny{--fw:26px}

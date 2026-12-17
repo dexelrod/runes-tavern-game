@@ -24,3 +24,6 @@
 - Source files in the owner's folder that are deliberately not in the game: Veyra's v111 retirements
   (`VEYRA_RETIRED` and four exchanges), `ragna_player_draw_01` (deleted from the script), the
   Halden pack (unfinished, not voiced), older card SVG drafts, and reference/contact sheets.
+
+## Player portraits (v132)
+`dist/assets/portraits/`: 41 WebP files, 600 × 750, transparent, about 80 KB each, exactly as supplied. The list is `dist/identity/avatars.js`; the rules are in `PLAYER_IDENTITY.md`.

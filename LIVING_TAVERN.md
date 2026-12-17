@@ -23,7 +23,7 @@ greetings, reactions, conversations, the opponents' play, the home screen and th
 - Written lines need "Character voices & reactions" and "Captions" on.
 - A line rests for 6 matches after it is heard, a conversation for 10.
 - Relationships are read from what happened (`bondOf`). There are no points, levels or unlocks to grind.
-- Hebrew never guesses the player's gender.
+- Hebrew never guesses the player's gender. It uses the form they chose, and neutral wording otherwise (`PLAYER_IDENTITY.md`).
 - New line: add it to `lines.js` with a face from that character's set. The tests check faces, both languages, length and placeholders.
 
 ## Fair play
@@ -41,7 +41,7 @@ anyone who is nowhere near winning, and the Bounty Hunter goes for whoever is cl
 - New key `taki-pocket-living`, with the previous good copy in `taki-pocket-living-prev`.
 - Duel records from earlier versions are adopted. Matches saved in v120 resume as they were.
 - Damaged data falls back to the previous copy. Data from a newer version is never overwritten.
-- "Start a new book" (bottom of the book) forgets everything, after asking.
+- "Start a new book" (bottom of the chronicle, in your place at the tavern) forgets everything, after asking.
 
 ## Settings (v122)
 
@@ -73,7 +73,8 @@ every line about a name. `settings.playerName` is the name; `person.calls` is wh
 
 `platform/progress.js`, with the sheets in `ui/progress.js`: `RUNES1.` + packed record + checksum.
 
-- It carries the book, purse, Duel records, name, lessons and running jokes. It leaves out settings and a match in progress.
+- It is a page of your place at the tavern since v132, not of Settings.
+- It carries the book, purse, Duel records, name, portrait, form of address, lessons and running jokes. It leaves out settings and a match in progress.
 - Reading: checksum, then the same cleaners that read storage. Never use a field that skipped `cleanProgress`.
 - `moveIn` writes everything or nothing. The replaced progress is kept as a code in `taki-pocket-before-code`, for one undo.
 - A new field to carry: add it to both `gatherProgress` and `cleanProgress`. Raise `PROGRESS_VERSION` only if old readers would misread it.

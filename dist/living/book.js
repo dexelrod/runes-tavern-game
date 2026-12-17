@@ -3,11 +3,12 @@
 // noticed about how you play. Text only; app.js lays it on the parchment.
 import { bondOf, habitsOf, isVoicedPerson } from './memory.js';
 import { BOND_WORDS, KEEPSAKES, PLAIN_BOND } from './lines.js';
+import { addressed } from '../identity/address.js';
 
 const FEMALE=new Set(['aila','ron','bran','sela','ragna','veyra']);
 const join=(names,he)=>names.length<2?names[0]||'':he?`${names.slice(0,-1).join(', ')} ו${names.at(-1)}`:`${names.slice(0,-1).join(', ')} and ${names.at(-1)}`;
 
-export function bondWords(id,person,language='en'){const bond=bondOf(person);if(bond==='stranger')return null;return (BOND_WORDS[id]||PLAIN_BOND)[bond]?.[language==='he'?'he':'en']||null;}
+export function bondWords(id,person,language='en'){const bond=bondOf(person);if(bond==='stranger')return null;const words=(BOND_WORDS[id]||PLAIN_BOND)[bond];return (language==='he'?addressed(words?.he):words?.en)||null;}
 
 // One remembered moment, as one sentence. `name(id)` is the person's name in the player's language.
 export function pageSentence(page,{language='en',name}){
@@ -95,5 +96,5 @@ export function bookOf(memory,{language='en',name,colourName,order=[],relationsh
   if(b.haul)bests.push(he?`הקללה הכבדה ביותר שספגת: ${b.haul}`:`The heaviest Curse you took: ${b.haul}`);
   if(b.escape)bests.push(he?`היד הגדולה ביותר שיצאת ממנה: ${b.escape} קלפים`:`The biggest hand you got out of: ${b.escape} cards`);
   return {evenings:memory.evenings,since:memory.since,tavern:{...memory.tavern},duels:{...memory.duels},quick:{...memory.quick},hands:memory.hands,handsWon:memory.handsWon,people,pages,habits:habitSentences(memory,{language,colourName}),debts,bests,
-    keepsakes:(keepsakes?memory.keepsakes:[]).map(item=>({id:item.id,at:item.at,art:KEEPSAKES[item.id].art,name:KEEPSAKES[item.id].name[he?'he':'en'],why:KEEPSAKES[item.id].why[he?'he':'en']}))};
+    keepsakes:(keepsakes?memory.keepsakes:[]).map(item=>({id:item.id,at:item.at,art:KEEPSAKES[item.id].art,name:KEEPSAKES[item.id].name[he?'he':'en'],why:he?addressed(KEEPSAKES[item.id].why.he):KEEPSAKES[item.id].why.en}))};
 }

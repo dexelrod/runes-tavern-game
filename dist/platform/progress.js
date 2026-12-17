@@ -2,13 +2,15 @@
 //
 //   RUNES1.<z|p><base64url of the record><7 characters of checksum>
 //
-// The line carries what the tavern knows (the book, the purse, Duel records, your name, what
-// you have been taught). It leaves out what belongs to a device: settings, and a match that is
+// The line carries what the tavern knows (the book, the purse, Duel records, your name, portrait and
+// form of address, what you have been taught). It leaves out what belongs to a device: settings, and a match that is
 // still being played. Everything read from a line is treated as a stranger's handwriting: it is
 // checked, then rebuilt field by field by the same cleaners that read storage.
 import { PEOPLE, LIVING_BACKUP, LIVING_KEY, LIVING_VERSION, blankMemory, cleanMemory } from '../living/memory.js';
 import { PURSE_BACKUP, PURSE_KEY, PURSE_VERSION, cleanPurse } from '../bar/purse.js';
 import { cleanName } from '../living/names.js';
+import { cleanAvatar } from '../identity/avatars.js';
+import { cleanAddress } from '../identity/address.js';
 
 export const PROGRESS_VERSION=1,BEFORE_KEY='taki-pocket-before-code',SETTINGS_KEY='taki-pocket-settings',MATCH_KEY='taki-pocket-match';
 const MARK='RUNES',SUM=7,LIMIT={text:120000,record:400000};
@@ -21,17 +23,17 @@ const trim=value=>JSON.parse(JSON.stringify(value,(key,item)=>typeof item==='num
 export function gatherProgress({memory,purse,settings,at=Date.now()}){
   // Only lines still resting are worth carrying, and the ledger's job (nothing is paid twice) ends with this device.
   const {arrivedAt,copiedAt,...book}=memory,lines=Object.fromEntries(Object.entries(memory.lines).filter(([,night])=>memory.evenings+1-night<12));
-  return trim({v:PROGRESS_VERSION,at,name:cleanName(settings.playerName),memory:{...book,lines},
+  return trim({v:PROGRESS_VERSION,at,name:cleanName(settings.playerName),avatar:cleanAvatar(settings.avatarId),address:cleanAddress(settings.addressForm),memory:{...book,lines},
     purse:{...purse,ledger:[],table:{you:null,guests:{}}},records:settings.duelRecords||{},heard:settings.heardBanter||[],met:Object.keys(settings.charactersMet||{}).filter(id=>settings.charactersMet[id]),taught:settings.lessonsTaught||[],title:settings.gorvanTitleStep||0});
 }
 // → a progress record made only of valid parts, or null.
 export function cleanProgress(value){
   const raw=object(value),memory=cleanMemory(raw.memory),purse=cleanPurse(raw.purse);if(raw.v!==PROGRESS_VERSION||!memory||!purse)return null;
   const records={};for(const id of PEOPLE){const record=object(object(raw.records)[id]),played=int(record.played);if(played)records[id]={played,won:Math.min(played,int(record.won))};}
-  return {v:PROGRESS_VERSION,at:int(raw.at,8.64e15),name:cleanName(raw.name),memory:{...memory,arrivedAt:0,copiedAt:0},purse:{...purse,ledger:[],table:{you:null,guests:{}}},records,heard:ids(raw.heard,400),met:list(raw.met).filter(id=>PEOPLE.includes(id)),taught:ids(raw.taught,60),title:int(raw.title,4)};
+  return {v:PROGRESS_VERSION,at:int(raw.at,8.64e15),name:cleanName(raw.name),avatar:cleanAvatar(raw.avatar),address:cleanAddress(raw.address),memory:{...memory,arrivedAt:0,copiedAt:0},purse:{...purse,ledger:[],table:{you:null,guests:{}}},records,heard:ids(raw.heard,400),met:list(raw.met).filter(id=>PEOPLE.includes(id)),taught:ids(raw.taught,60),title:int(raw.title,4)};
 }
 // The few facts that tell one tavern from another.
-export function aboutProgress({name,memory,purse}){return {name,matches:memory.evenings,wins:memory.duels.won+memory.tavern.won+memory.quick.won,coins:purse.coins,keepsakes:memory.keepsakes.length};}
+export function aboutProgress({name,avatar='',address='neutral',memory,purse}){return {name,avatar,address,matches:memory.evenings,wins:memory.duels.won+memory.tavern.won+memory.quick.won,coins:purse.coins,keepsakes:memory.keepsakes.length};}
 
 /* ───────────── The line itself ───────────── */
 function checksum(bytes){ // FNV-1a, 32 bits, in seven characters
@@ -76,7 +78,7 @@ export async function readCode(text){
 // kept so the move can be taken back. → {ok, memory, purse, settings}
 export function moveIn(progress,{settings,before='',at=Date.now(),storage=globalThis.localStorage}){
   const memory={...blankMemory(),...progress.memory,arrivedAt:at},purse=progress.purse;
-  const next={...settings,playerName:progress.name,duelRecords:progress.records,heardBanter:progress.heard,charactersMet:Object.fromEntries(progress.met.map(id=>[id,true])),lessonsTaught:progress.taught,gorvanTitleStep:progress.title};
+  const next={...settings,playerName:progress.name,avatarId:progress.avatar,addressForm:progress.address,bookSigned:!!progress.avatar||progress.address!=='neutral',duelRecords:progress.records,heardBanter:progress.heard,charactersMet:Object.fromEntries(progress.met.map(id=>[id,true])),lessonsTaught:progress.taught,gorvanTitleStep:progress.title};
   // The backups follow, so a damaged copy can never bring the old tavern back.
   const writes={[BEFORE_KEY]:before||null,[MATCH_KEY]:null,[LIVING_KEY]:JSON.stringify(memory),[LIVING_BACKUP]:JSON.stringify(memory),[PURSE_KEY]:JSON.stringify(purse),[PURSE_BACKUP]:JSON.stringify(purse),[SETTINGS_KEY]:JSON.stringify(next)};
   const was={},put=(key,value)=>value===null?storage.removeItem(key):storage.setItem(key,value);

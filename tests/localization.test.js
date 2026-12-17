@@ -58,8 +58,7 @@ test('player-facing copy uses the RUNES vocabulary',async()=>{
   const source=await readFile(new URL('../dist/app.js',import.meta.url),'utf8');
   for(const stale of [/Riposte/,/קוויקסטפ/,/Tavern Game/,/Done — close/,/'(Red|Yellow|Green|Blue)'/])assert.doesNotMatch(source,stale);
   for(const term of ['Crossbow loaded','קשת דרוכה','Keep playing ${color} cards','אפשר להמשיך עם קלפי ${color}','Fire','לירות'])assert.ok(source.includes(term),`missing ${term}`);
-  assert.match(source,/ניצחתם בסיבוב/,'Hebrew addresses the player in the plural');
-  assert.doesNotMatch(source,/'ניצחת בסיבוב'/);
+  assert.match(source,/toYou\('ניצחתם בסיבוב','ניצחת בסיבוב'\)/,'the plural is the neutral form; somebody who chose one is spoken to as one person');
 });
 
 test('Hebrew round announcements use natural verbs and gender',async()=>{

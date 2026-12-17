@@ -36,7 +36,7 @@ test('v105 Shield: being skipped shows a "Blocked" seal over your hand that surv
   const app=read('../dist/app.js'),css=read('../dist/styles.css');
   assert.match(app,/if\(stop&&stop\.skipped==='p0'\)startShieldBlock\(played\?\.playerId\)/);
   assert.match(app,/--sb-t:\$\{-Math\.round\(performance\.now\(\)-shieldBlock\.at\)\}ms/,'resumed from its start time, not restarted');
-  assert.match(app,/'Blocked':'נחסמתם'/);
+  assert.match(app,/'Blocked':toYou\('נחסמתם','נחסמת'\)/);
   assert.match(css,/\.shield-block\{/);assert.match(css,/@keyframes shield-block-slam/);
   assert.match(css,/\.reduced-motion \.shield-block-seal,[^{]*\{animation:none!important\}/,'reduced motion: static seal');
 });
