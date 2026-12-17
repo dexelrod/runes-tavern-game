@@ -17,8 +17,8 @@ A player can have a name, a portrait and a form of address. All three are option
 - **Signing** (`openSign`): name, portrait, form of address. Each step is saved as you leave it. `openSign('name')`, `'face'` edits one thing.
   English has one form, so English players sign in two steps; the form is on Your page in both languages.
 - **The pages** (`openPlace`): Your page, The chronicle (the tavern's book), Belongings, Progress. On a wide window Your page stays open on one leaf.
-- **Elsewhere**: a small card by your hand, the corner of the last slip, the shared picture, beside your words in a conversation, progress previews.
-  It is left out on short landscape phones, and off the slip on short portrait ones. Cards and controls come first.
+- **Elsewhere**: the corner of the last slip, the shared picture, beside your words in a conversation, progress previews.
+  It is left off the slip on short phones. It is never shown during play (removed in v133 at the owner's request): the table belongs to the cards.
 - Nothing here opens during a match, so nothing can be imported during one.
 
 ## What is saved

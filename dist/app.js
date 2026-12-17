@@ -1405,7 +1405,7 @@ const guestGlass=player=>session.mode==='quick'?null:purse.table.guests[player.d
 function seatsHTML(players){const layout=SEAT_LAYOUTS[players.length]||SEAT_LAYOUTS[5];return players.map((player,index)=>seatHTML(player,layout[index]||'n')).join('');}
 function playerPlaceHTML(player){
   const scored=['tavern','duel'].includes(session.mode);
-  return `<div class="player-place" aria-hidden="true">${scored?seatScoreHTML(player):''}</div>${settings.avatarId?faceCardHTML(settings.avatarId,{className:'is-small at-table'}):''}`;
+  return `<div class="player-place" aria-hidden="true">${scored?seatScoreHTML(player):''}</div>`;
 }
 function headScoreHTML(){
   if(!['tavern','duel'].includes(session.mode))return'';
